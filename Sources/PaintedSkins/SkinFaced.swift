@@ -27,7 +27,10 @@ struct SkinPaint: ViewModifier {
         content
             .modifier(SkinInked(face: face))
             .modifier(SkinCut(shape: face.shape))
-            .background { SkinFaceView(face.layers, tint: tint) }
+            .background {
+                SkinFaceView(face.layers, tint: tint)
+                    .ignoresSafeArea(.container, edges: face.runsUnderSafeArea ? .all : [])
+            }
             .overlay { SkinFaceView(face.front, tint: tint) }
             .overlay { SkinOutline(face: face) }
     }

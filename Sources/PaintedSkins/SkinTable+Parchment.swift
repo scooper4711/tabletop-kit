@@ -14,8 +14,7 @@ extension SkinTable {
     private static let surfaces: [SkinSlot: SkinFace] = [
         .background: SkinFace([SkinLayer(.piece("parchment-background"), middle: .covering)],
                               ground: 0x21232F, ink: bright),
-        .bar: SkinFace([SkinLayer(.shaded("parchment-bar", 0x4A3A2E), caps: .all(0.1), tallest: 80)],
-                       ground: 0x4A3A2E, ink: bright),
+        .bar: bar,
         // The name sits on the ribbon's banner, its upper half, so its tails hang below.
         .title: SkinFace([SkinLayer(.piece("parchment-ribbon"), caps: .init(horizontal: 0.62, vertical: 0))
             .reaching(.init(top: 0.2, bottom: 1.2, sides: 1.3))],
@@ -23,6 +22,14 @@ extension SkinTable {
         .panel: SkinFace([SkinLayer(.piece("parchment-panel"), caps: .all(0.22), tallest: 174)],
                          ground: 0xD3B486, ink: .init(primary: 0x342010, secondary: 0x4F3820, accent: 0x7A2410))
     ]
+
+    private static let bar: SkinFace = {
+        var face = SkinFace([SkinLayer(.shaded("parchment-bar", 0x4A3A2E),
+                                        caps: .all(0.1), tallest: 80)],
+                            ground: 0x4A3A2E, ink: bright)
+        face.runsUnderSafeArea = true
+        return face
+    }()
 
     private static let rows: [SkinSlot: SkinFace] = {
         let plate = SkinLayer(.piece("parchment-row"), caps: .all(0.2), tallest: 80)

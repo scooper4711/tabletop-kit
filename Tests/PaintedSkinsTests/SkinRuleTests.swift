@@ -69,6 +69,11 @@ struct SkinRuleTests {
         #expect(!panel.isTextShadowed && panel.shape == .rectangle && panel.front.isEmpty)
     }
 
+    @Test("Only a bar's face runs on under the status bar or the home indicator", arguments: tables)
+    func safeArea(table: SkinTable) {
+        #expect(table.faces.filter(\.value.runsUnderSafeArea).map(\.key) == [.bar])
+    }
+
     @Test("An app's own faces join a table and win over the shared ones")
     func adding() {
         let strip = SkinSlot(rawValue: "strip")

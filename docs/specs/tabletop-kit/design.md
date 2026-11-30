@@ -397,6 +397,7 @@ everything about campaigns and fights stay in Turnkeeper.
 - A face sets one foreground level, the primary ink. With a second, macOS fills bordered buttons and pop-ups with it,
   under text in the first. A face that doesn't shadow its text has no shadow effect at all, as a panel may hold a web
   view or a whole page.
+- A bar's face runs on under the status bar and the home indicator (`runsUnderSafeArea`), as the system's does.
 - `skinListRow(_:on:flat:)` paints through `listRowBackground`. A row's background sees only the environment set above
   the list, so the row reads `\.skin` in its content and hands it on, and one list can mix skins. It lies on the
   ground's color, which hides the system's selection at the face's corners.

@@ -15,13 +15,19 @@ extension SkinTable {
         .background: SkinFace([SkinLayer(.piece("starship-background"), middle: .covering),
                                SkinLayer(.color(0x08141E, opacity: 0.47))],
                               ground: 0x12171C, ink: bright),
-        .bar: SkinFace([SkinLayer(.color(0x101418, opacity: 1)), SkinLayer(.line(0x28B0D6, thickness: 2))],
-                       ground: 0x101418, ink: bright),
+        .bar: bar,
         .title: SkinFace([], ground: 0x101418, ink: bright),
         .panel: SkinFace([SkinLayer(.piece("starship-panel"), caps: .all(0.2), tallest: 72, middle: .tiled),
                           SkinLayer(.shaded("starship-panel-edge", 0x5096B0), caps: .all(0.2), tallest: 74)],
                          ground: 0x1F1B16, ink: bright)
     ]
+
+    private static let bar: SkinFace = {
+        var face = SkinFace([SkinLayer(.color(0x101418, opacity: 1)), SkinLayer(.line(0x28B0D6, thickness: 2))],
+                            ground: 0x101418, ink: bright)
+        face.runsUnderSafeArea = true
+        return face
+    }()
 
     private static let rows: [SkinSlot: SkinFace] = {
         // Drawn small, so that the plates at its ends leave a row's icon alone.

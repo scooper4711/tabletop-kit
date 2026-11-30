@@ -61,6 +61,9 @@ public struct SkinFace: Sendable, Equatable {
     public var shape = SkinShape.rectangle
     /// Whether text gets a thin dark shadow.
     public var isTextShadowed = false
+    /// Whether what it paints runs on under the status bar or the home indicator when it lies at the screen's edge, as
+    /// a system bar's background does. Its content stays where it is.
+    public var runsUnderSafeArea = false
 
     public init(_ layers: [SkinLayer], ground: HexColor, ink: SkinInk) {
         self.layers = layers
