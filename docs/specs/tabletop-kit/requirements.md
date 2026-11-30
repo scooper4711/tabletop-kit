@@ -124,7 +124,8 @@ share. It contains no Paizo art or text.
 - R5a.2 A skin changes how a screen is painted, not what is on it or where: no component changes a view's size, its
   title, its identifiers or what VoiceOver says. In Flat a component shows exactly the app's own drawing.
 - R5a.3 The apps share the tables, the list of pieces and the components: background, bar, title, panel, row, number
-  box, portrait, chip, gauge, list row, button and menu. Each app adds its own slots, faces and pieces.
+  box, portrait, chip, gauge, list row, button, toggle and
+  menu. Each app adds its own slots, faces and pieces.
 - R5a.4 A skin is whole or it isn't used: without every piece a game's skin needs, that game is Flat. One app's missing
   piece doesn't matter to another app, nor one skin's to the other skin.
 - R5a.5 Text on a face has a contrast of at least 4.5 to 1: primary, secondary and accent ink. Everything inside a face

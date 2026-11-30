@@ -196,6 +196,21 @@ struct SkinComponentTests {
         }
     }
 
+    @Test("A painted toggle shows whether it is on, and measures what the system's does")
+    func toggle() throws {
+        try withSkins { (skin: Skin) throws in
+            @MainActor func toggle(_ isOn: Bool) -> some View {
+                Toggle(isOn: .constant(isOn)) { Color.clear.frame(width: 60, height: 30) }
+                    .skinToggle { $0.toggleStyle(.button) }.environment(\.skin, skin)
+            }
+            let off = try #require(skin.face(.button)).ground
+            let on = try #require(skin.face(.buttonPrimary)).ground
+            #expect(try difference(toggle(false), from: off) < 0.03)
+            #expect(try difference(toggle(true), from: on) < 0.03)
+            #expect(measure(toggle(true)) == measure(toggle(true).environment(\.skin, .flat)))
+        }
+    }
+
     @Test("A painted button's shortcut presses that button, not the hidden one that sizes it")
     func shortcut() throws {
         try withSkins { (skin: Skin) throws in

@@ -387,7 +387,8 @@ everything about campaigns and fights stay in Turnkeeper.
   panel is stretched: its paper's middle doesn't repeat, and tiled it shows as a grid.
 - `SkinArtManifest` lists the shared pieces. It only grows, since an app's kit and its `Artwork` submodule don't move
   together, and each pack path is one whole literal, which toolkit-artwork's `sync.py` reads.
-- `SkinArt` decodes each piece once and makes one tinted copy per color.
+- `SkinArt` decodes each piece once and keeps tinted copies in an `NSCache` of 64 MB.
+- A painted toggle has a style of its own (`skinToggle`): a `ButtonStyle` can't see whether a toggle is on.
 - A component is given the app's flat drawing as a closure over the view and shows it when its slot has no face.
   `skinFace(_:tint:flat:)` is the general one. Painted, the face is a background and an overlay.
 - A painted button is sized by a hidden system button in the same style, since a `ButtonStyle` loses the system's
