@@ -117,6 +117,23 @@ share. It contains no Paizo art or text.
 - R5.6 The apps share one view that loads a creature's art at full size from a loader they supply, so a card
   back's art is drawn the same way in each.
 
+## R5a Painted skins (`PaintedSkins`, tabletop-kit#124)
+- R5a.1 Turnkeeper and Chronicle Keeper can be painted with art from the user's own Rexard packs: Parchment for
+  Pathfinder, Starship for Starfinder. The user's choice is the style, Painted or Flat; each app keeps it under its
+  own key and decides what an unset one means.
+- R5a.2 A skin changes how a screen is painted, not what is on it or where: no component changes a view's size, its
+  title, its identifiers or what VoiceOver says. In Flat a component shows exactly the app's own drawing.
+- R5a.3 The apps share the tables, the list of pieces and the components: background, bar, title, panel, row, number
+  box, portrait, chip, gauge, button and menu. Each app adds its own slots, faces and pieces.
+- R5a.4 A skin is whole or it isn't used: without every piece a game's skin needs, that game is Flat. One app's missing
+  piece doesn't matter to the other app, nor one skin's to the other skin.
+- R5a.5 Text on a face has a contrast of at least 4.5 to 1: primary, secondary and accent ink. Everything inside a face
+  gets the color scheme its ink needs, in light and dark. With Increase Contrast faces are outlined.
+- R5a.6 A skin can be set on any part of a screen, and two can show at once.
+- R5a.7 A panel can be any height: its corners keep their proportions.
+- R5a.8 No Rexard art is in this repository, in tests either. `SkinArtImport` copies the pieces from the packs into an
+  app's folder.
+
 ## R6a Empty window (`AppNotices`)
 - R6a.1 A newly opened window of Pluck and Mapsmith, before a file is open, shows the same view: a title, the
   app's symbol, one line saying what the app does with the file and that it can be dropped, and the buttons Open…

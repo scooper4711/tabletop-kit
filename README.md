@@ -17,6 +17,8 @@ Swift libraries shared by three of the [Tableside Toolkit](#the-apps) apps,
   and a glossary of what the creatures link to).
 - **BattleCards** draws a creature's battle card, front and back, with its template and conditions applied, in a
   look of its own; the card art comes from your own Rexard packs.
+- **PaintedSkins** paints Turnkeeper's and Chronicle Keeper's screens with your own Rexard packs, as a choice beside
+  the apps' flat look. **ArtPieces** copies and recolors the pieces.
 - **CreatureArt** keeps the art library that Turnkeeper and Field Guide read from your PDFs.
 - **SharedLibraries** keeps the art library and creature library the three apps share in the toolkit's App Group:
   an SQLite database that two apps can write at once, telling the others of each change.
