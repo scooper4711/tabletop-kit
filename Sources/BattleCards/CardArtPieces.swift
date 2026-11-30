@@ -1,3 +1,4 @@
+import ArtPieces
 import CoreGraphics
 import ImageIO
 import SwiftUI
@@ -7,13 +8,7 @@ import SwiftUI
 /// color instead.
 public struct CardArtPieces: Sendable {
     /// One piece: its name in the folder, where it is among the user's packs, and any retouching it gets.
-    public struct Piece: Sendable, Equatable {
-        public let name: String
-        /// The file's path inside the folder of Rexard packs, as Humble Bundle's downloads unpack.
-        public let packPath: String
-        /// Parts of the art covered with others as it is copied.
-        public var patches: [ArtPatch] = []
-    }
+    public typealias Piece = ArtPiece
 
     /// Every piece the cards use.
     public static let manifest: [Piece] = [

@@ -44,4 +44,10 @@ struct CardArtCopierTests {
     func noFolder() {
         #expect(CardArtPieces(folder: nil).image("parchment") == nil)
     }
+
+    @Test("The level shield's rivets are covered")
+    func shieldPatches() {
+        let shield = CardArtPieces.manifest.first { $0.name == "level-shield" }
+        #expect(shield?.patches == CardArtPieces.shieldWithoutRivets && shield?.patches.count == 3)
+    }
 }
