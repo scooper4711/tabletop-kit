@@ -58,6 +58,8 @@ public struct SkinFace: Sendable, Equatable {
     /// The color text sits on: the mean color of what the layers paint, before any tint.
     public var ground: HexColor
     public var ink: SkinInk
+    /// Drawn along the edges, over the layers and under nothing: an edge takes no space.
+    public var frame: SkinFrame?
     public var shape = SkinShape.rectangle
     /// Whether text gets a thin dark shadow.
     public var isTextShadowed = false
@@ -69,7 +71,7 @@ public struct SkinFace: Sendable, Equatable {
     }
 
     /// The names of the pieces it draws.
-    public var pieces: [String] { (layers + front).compactMap(\.piece) }
+    public var pieces: [String] { (layers + front).compactMap(\.piece) + (frame?.pieces ?? []) }
 
     /// The color text sits on when a view asks for a tint. Shading is centered on the color, so the color stands for
     /// the painted face.

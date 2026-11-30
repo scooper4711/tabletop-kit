@@ -34,7 +34,15 @@ public enum SkinArtManifest {
         ArtPiece(name: "parchment-gauge-fill", packPath: "fantasygui/fantasy_gui_png/scale_02_06.png"),
         ArtPiece(name: "parchment-gauge-alarm", packPath: "fantasygui/fantasy_gui_png/scale_03_05.png"),
         ArtPiece(name: "parchment-gauge-edge", packPath: "fantasygui/fantasy_gui_png/scale_02_04.png"),
-        ArtPiece(name: "parchment-button", packPath: "fantasygui/fantasy_gui_png/button_01.png", finish: .shading)
+        ArtPiece(name: "parchment-button", packPath: "fantasygui/fantasy_gui_png/button_01.png", finish: .shading),
+        ArtPiece(name: "parchment-torn", packPath: "fantasygui/fantasy_gui_png/bg_01.png"),
+        ArtPiece(name: "parchment-stone", packPath: "fantasygui/fantasy_gui_png/slot_04.png"),
+        ArtPiece(name: "parchment-rail", packPath: "fantasygui/fantasy_gui_png/frame_01_05.png"),
+        ArtPiece(name: "parchment-stud", packPath: "fantasygui/fantasy_gui_png/frame_01_01.png"),
+        ArtPiece(name: "parchment-pennant", packPath: "fantasygui/fantasy_gui_png/banner_01_01.png"),
+        ArtPiece(name: "parchment-banner", packPath: "fantasybanners/Flags/flag_02_blue01.png", largestSide: 560),
+        ArtPiece(name: "parchment-banner-red", packPath: "fantasybanners/Flags/flag_02_red.png", largestSide: 560),
+        ArtPiece(name: "parchment-list-header", packPath: "fantasygui/fantasy_gui_png/text_bg_04.png")
     ]
 
     /// Space Depot UI.
@@ -52,6 +60,17 @@ public enum SkinArtManifest {
         ArtPiece(name: "starship-gauge-track", packPath: "spacedepotui/SpaceDepotUI_png/hp_01.png"),
         ArtPiece(name: "starship-gauge-fill", packPath: "spacedepotui/SpaceDepotUI_png/hp_02.png", finish: .shading),
         ArtPiece(name: "starship-button", packPath: "spacedepotui/SpaceDepotUI_png/button_01_04.png",
+                 finish: .shading),
+        ArtPiece(name: "starship-bracket-top-left", packPath: "spacedepotui/SpaceDepotUI_png/frame_01_03.png"),
+        ArtPiece(name: "starship-bracket-top-right", packPath: "spacedepotui/SpaceDepotUI_png/frame_01_04.png"),
+        ArtPiece(name: "starship-bracket-bottom-left", packPath: "spacedepotui/SpaceDepotUI_png/frame_01_05.png"),
+        ArtPiece(name: "starship-bracket-bottom-right", packPath: "spacedepotui/SpaceDepotUI_png/frame_01_06.png"),
+        ArtPiece(name: "starship-rail", packPath: "spacedepotui/SpaceDepotUI_png/frame_br_01.png"),
+        ArtPiece(name: "starship-rail-corner", packPath: "spacedepotui/SpaceDepotUI_png/frame_br_02.png"),
+        ArtPiece(name: "starship-level", packPath: "spacedepotui/SpaceDepotUI_png/ava_04_03.png"),
+        ArtPiece(name: "starship-level-frame", packPath: "spacedepotui/SpaceDepotUI_png/ava_04_04.png"),
+        ArtPiece(name: "starship-plate", packPath: "spacedepotui/SpaceDepotUI_png/el_12_01.png"),
+        ArtPiece(name: "starship-plate-frame", packPath: "spacedepotui/SpaceDepotUI_png/el_12_03.png",
                  finish: .shading)
     ]
 }

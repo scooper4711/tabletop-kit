@@ -29,6 +29,7 @@ struct SkinPaint: ViewModifier {
             .modifier(SkinCut(shape: face.shape))
             .background { SkinFaceView(face.layers, tint: tint) }
             .overlay { SkinFaceView(face.front, tint: tint) }
+            .overlay { if let frame = face.frame { SkinFrameView(frame: frame) } }
             .overlay { SkinOutline(face: face) }
     }
 }

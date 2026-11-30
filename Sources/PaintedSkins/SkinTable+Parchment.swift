@@ -5,10 +5,12 @@ extension SkinTable {
     public static let parchment = SkinTable(id: .parchment, faces: surfaces
         .merging(rows) { _, last in last }
         .merging(details) { _, last in last }
-        .merging(buttons) { _, last in last })
+        .merging(buttons) { _, last in last }
+        .merging(parchmentEdges) { _, last in last }
+        .merging(parchmentHanging) { _, last in last })
 
     private static let bright = SkinInk(primary: 0xFFF4DC, secondary: 0xDCC8AA, accent: 0xFFD27A)
-    private static let brown = SkinInk(primary: 0x2C1C0C, secondary: 0x382210, accent: 0x521205)
+    static let brown = SkinInk(primary: 0x2C1C0C, secondary: 0x382210, accent: 0x521205)
     private static let darkBrown = SkinInk(primary: 0x1C1006, secondary: 0x22150A, accent: 0x3C0A02)
 
     private static let surfaces: [SkinSlot: SkinFace] = [

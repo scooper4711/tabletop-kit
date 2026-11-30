@@ -1,0 +1,46 @@
+import ArtPieces
+import CoreGraphics
+
+/// Parchment's edges, and what hangs from them.
+extension SkinTable {
+    private static let paper = SkinInk(primary: 0x342010, secondary: 0x4F3820, accent: 0x7A2410)
+
+    static let parchmentEdges: [SkinSlot: SkinFace] = [
+        .subject: torn(SkinFrame(edge: .ring(SkinLayer(.piece("parchment-stone"), caps: .all(0.12), tallest: 230)),
+                                 reach: 5)),
+        .section: torn(SkinFrame(edge: .rails("parchment-rail", isUpright: true, thickness: 9),
+                                 corners: .studs("parchment-stud"), cornerSize: CGSize(width: 17, height: 17),
+                                 reach: 3)),
+        .groupHeader: SkinFace([SkinLayer(.piece("parchment-row"), caps: .all(0.2), tallest: 60)],
+                               ground: 0xB28763, ink: brown),
+        .field: SkinFace([SkinLayer(.piece("parchment-number-box"), caps: .all(0.2), tallest: 60)],
+                         ground: 0xB7966E, ink: .only(0x2A1A0A)),
+        .listHeader: SkinFace([SkinLayer(.piece("parchment-list-header"), caps: .all(0.3))],
+                              ground: 0x551013, ink: .only(0xFFE2B4))
+    ]
+
+    static let parchmentHanging: [SkinSlot: SkinFace] = [
+        .level: hung([SkinLayer(.piece("parchment-pennant"))], ground: 0xB02823),
+        .standing: hung([flag("parchment-banner")], ground: 0x1F6C79),
+        .standingAlternate: hung([flag("parchment-banner-red")], ground: 0xAE1435)
+    ]
+
+    /// Torn parchment inside a frame.
+    private static func torn(_ frame: SkinFrame) -> SkinFace {
+        var face = SkinFace([SkinLayer(.piece("parchment-torn"), caps: .all(0.14), tallest: 260)],
+                            ground: 0xD7B789, ink: paper)
+        face.frame = frame
+        return face
+    }
+
+    /// The picture's own margins fall outside the view.
+    private static func flag(_ name: String) -> SkinLayer {
+        SkinLayer(.piece(name)).reaching(.init(top: 0.07, bottom: 0.03, sides: 0))
+    }
+
+    private static func hung(_ layers: [SkinLayer], ground: HexColor) -> SkinFace {
+        var face = SkinFace(layers, ground: ground, ink: .only(0xFFFFFF))
+        face.isTextShadowed = true
+        return face
+    }
+}

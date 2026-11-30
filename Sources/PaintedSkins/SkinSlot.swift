@@ -10,6 +10,16 @@ public struct SkinSlot: RawRepresentable, Hashable, Sendable {
     public static let bar = SkinSlot(rawValue: "bar")
     public static let title = SkinSlot(rawValue: "title")
     public static let panel = SkinSlot(rawValue: "panel")
+    /// The one thing a pane shows (`SkinEdge.subject`).
+    public static let subject = SkinSlot(rawValue: "subject")
+    /// A part of a screen that holds many things (`SkinEdge.section`).
+    public static let section = SkinSlot(rawValue: "section")
+    public static let groupHeader = SkinSlot(rawValue: "groupHeader")
+    public static let listHeader = SkinSlot(rawValue: "listHeader")
+    public static let level = SkinSlot(rawValue: "level")
+    public static let standing = SkinSlot(rawValue: "standing")
+    public static let standingAlternate = SkinSlot(rawValue: "standingAlternate")
+    public static let field = SkinSlot(rawValue: "field")
     public static let row = SkinSlot(rawValue: "row")
     public static let rowSelected = SkinSlot(rawValue: "rowSelected")
     public static let rowActed = SkinSlot(rawValue: "rowActed")
