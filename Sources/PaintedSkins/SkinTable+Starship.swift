@@ -24,7 +24,8 @@ extension SkinTable {
     ]
 
     private static let rows: [SkinSlot: SkinFace] = {
-        let plate = SkinLayer(.piece("starship-row"), caps: .all(0.3), tallest: 80)
+        // Drawn small, so that the plates at its ends leave a row's icon alone.
+        let plate = SkinLayer(.piece("starship-row"), caps: .init(horizontal: 0.55, vertical: 0.3), tallest: 26)
         let selected = SkinLayer(.piece("starship-row-selected"), caps: .all(0.28), tallest: 80)
         let acted = SkinInk(primary: 0x96ACB8, secondary: 0x8CA4B0, accent: 0x28C0E8)
         return [

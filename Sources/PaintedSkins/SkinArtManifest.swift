@@ -1,6 +1,6 @@
 import ArtPieces
 
-/// The pieces both apps share. An app's own are in a list of its own (`ArtPiece.list(at:)`).
+/// The pieces the apps share. An app's own are in a list of its own (`ArtPiece.list(at:)`).
 ///
 /// The list only grows: an app may be on an older kit than its `Artwork` submodule, or the other way around, so a
 /// piece leaves only once every app has moved past it. Each pack path is written out whole, in one literal:

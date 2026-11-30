@@ -63,6 +63,12 @@ struct SkinRuleTests {
         for state in SkinRowState.allCases { #expect(SkinTable.starship.faces[state.slot] != nil) }
     }
 
+    @Test("A panel neither shadows nor cuts what is in it, which may be a web view", arguments: tables)
+    func panel(table: SkinTable) throws {
+        let panel = try #require(table.faces[.panel])
+        #expect(!panel.isTextShadowed && panel.shape == .rectangle && panel.front.isEmpty)
+    }
+
     @Test("An app's own faces join a table and win over the shared ones")
     func adding() {
         let strip = SkinSlot(rawValue: "strip")

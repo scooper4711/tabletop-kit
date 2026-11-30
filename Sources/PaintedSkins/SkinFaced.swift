@@ -39,11 +39,26 @@ struct SkinInked: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .foregroundStyle(face.ink.primary.color, face.ink.secondary.color)
+            // One level only: macOS fills a bordered button or a pop-up with the second, under text in the first.
+            .foregroundStyle(face.ink.primary.color)
             .tint(face.ink.accent.color)
-            .shadow(color: .black.opacity(face.isTextShadowed ? 0.6 : 0), radius: 0.5, y: 1)
+            .modifier(SkinTextShadow(isShadowed: face.isTextShadowed))
             .environment(\.colorScheme, face.colorScheme)
             .environment(\.skinInk, face.ink)
+    }
+}
+
+/// A thin dark shadow under text. Without one there is no effect at all, not a clear one: a panel may hold a web view
+/// or a whole page, which an effect would draw offscreen first.
+struct SkinTextShadow: ViewModifier {
+    let isShadowed: Bool
+
+    func body(content: Content) -> some View {
+        if isShadowed {
+            content.shadow(color: .black.opacity(0.6), radius: 0.5, y: 1)
+        } else {
+            content
+        }
     }
 }
 

@@ -14,7 +14,7 @@ simulator.
 | `CreatureImport` | The pf2e repository's creatures, conditions and glossary, written for `Bestiary` to load |
 | `BattleCards` | SwiftUI card fronts and backs, card text, glossary popovers, fonts, and `CardArtImport` |
 | `ArtPieces` | Copying, patching, shading and tinting pieces of the Rexard packs, without SwiftUI |
-| `PaintedSkins` | The painted skins of Turnkeeper and Chronicle Keeper, and `SkinArtImport` |
+| `PaintedSkins` | The apps' painted skins, and `SkinArtImport` |
 | `AppNotices` | The About screen with Paizo's required notices |
 
 ## Paizo pawn PDFs
@@ -394,6 +394,12 @@ everything about campaigns and fights stay in Turnkeeper.
   padding; a menu by a hidden menu, which on the Mac has an arrow. The hidden ones take no taps and no shortcuts.
 - `skinInk(_:flat:)` gives text a face's secondary or accent ink. It has to be asked for: a `Text`'s own
   `.foregroundStyle(.secondary)` is half the primary ink whatever levels it inherits, and a `Link` ignores the tint.
+- A face sets one foreground level, the primary ink. With a second, macOS fills bordered buttons and pop-ups with it,
+  under text in the first. A face that doesn't shadow its text has no shadow effect at all, as a panel may hold a web
+  view or a whole page.
+- `skinListRow(_:on:flat:)` paints through `listRowBackground`. A row's background sees only the environment set above
+  the list, so the row reads `\.skin` in its content and hands it on, and one list can mix skins. It lies on the
+  ground's color, which hides the system's selection at the face's corners.
 - `SkinArtImport PACKS OUTPUT [EXTRA_PIECES.json]` copies the manifest and an app's pieces, 1.2 MB without any.
 
 ## About screen (`AppNotices`)

@@ -18,7 +18,7 @@ extension SkinTable {
                        ground: 0x4A3A2E, ink: bright),
         // The name sits on the ribbon's banner, its upper half, so its tails hang below.
         .title: SkinFace([SkinLayer(.piece("parchment-ribbon"), caps: .init(horizontal: 0.62, vertical: 0))
-            .reaching(.init(top: 0.2, bottom: 1.2, sides: 1.6))],
+            .reaching(.init(top: 0.2, bottom: 1.2, sides: 1.3))],
                          ground: 0xDABA8D, ink: .init(primary: 0x342010, secondary: 0x4A3018, accent: 0x7A2410)),
         .panel: SkinFace([SkinLayer(.piece("parchment-panel"), caps: .all(0.22), tallest: 174)],
                          ground: 0xD3B486, ink: .init(primary: 0x342010, secondary: 0x4F3820, accent: 0x7A2410))

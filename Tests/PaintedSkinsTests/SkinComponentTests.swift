@@ -131,6 +131,24 @@ struct SkinComponentTests {
         }
     }
 
+    @Test("A pop-up or bordered button on a face has room for its ink: its fill isn't one of the inks")
+    func systemControls() throws {
+        // Only Parchment: the test art's solid squares fill Starship's panel with its edge's color.
+        try withSkins { (skin: Skin) throws in
+            guard skin.id == .parchment, let face = skin.face(.panel) else { return }
+            let button = Button(action: {}, label: { Color.clear.frame(width: 60, height: 30) })
+                .buttonStyle(.bordered).skinPanel { $0 }.environment(\.skin, skin)
+            let window = NSWindow(contentRect: CGRect(origin: .zero, size: box), styleMask: .borderless,
+                                  backing: .buffered, defer: false)
+            let hosting = NSHostingView(rootView: button.frame(width: box.width, height: box.height))
+            window.contentView = hosting
+            hosting.layoutSubtreeIfNeeded()
+            let picture = try #require(hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds))
+            hosting.cacheDisplay(in: hosting.bounds, to: picture)
+            for ink in face.ink.all { #expect(try difference(picture, from: ink) > 0.15) }
+        }
+    }
+
     @Test("No component changes a view's size")
     func sameSize() throws {
         let text = Text("Goblin Warrior").padding(8)
@@ -141,6 +159,7 @@ struct SkinComponentTests {
             { AnyView(text.skinRow(.selected) { $0 }.environment(\.skin, $0)) },
             { AnyView(text.skinNumberBox { $0 }.environment(\.skin, $0)) },
             { AnyView(text.skinPortrait { $0 }.environment(\.skin, $0)) },
+            { AnyView(text.skinListRow(.waiting) { $0 }.environment(\.skin, $0)) },
             { AnyView(text.skinChip(.color(0x7E46BE)) { $0 }.environment(\.skin, $0)) }
         ]
         try withSkins { (skin: Skin) throws in
