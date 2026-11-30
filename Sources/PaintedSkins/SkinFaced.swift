@@ -1,0 +1,97 @@
+import ArtPieces
+import SwiftUI
+
+/// A view with a slot's face, or the app's own drawing when the skin has no face there.
+struct SkinFaced<Content: View, Flat: View>: View {
+    let slot: SkinSlot
+    let tint: SkinTint
+    let content: Content
+    let flat: Flat
+    @Environment(\.skin) private var skin
+
+    var body: some View {
+        if let face = skin.face(slot) {
+            content.modifier(SkinPaint(face: face, tint: tint))
+        } else {
+            flat
+        }
+    }
+}
+
+/// Paints a face around a view. It is all background and overlay, so the view measures what it did.
+struct SkinPaint: ViewModifier {
+    let face: SkinFace
+    let tint: SkinTint
+
+    func body(content: Content) -> some View {
+        content
+            .modifier(SkinInked(face: face))
+            .modifier(SkinCut(shape: face.shape))
+            .background { SkinFaceView(face.layers, tint: tint) }
+            .overlay { SkinFaceView(face.front, tint: tint) }
+            .overlay { SkinOutline(face: face) }
+    }
+}
+
+/// Gives a view a face's ink, and the color scheme that ink needs, whichever the device is in.
+struct SkinInked: ViewModifier {
+    let face: SkinFace
+
+    func body(content: Content) -> some View {
+        content
+            .foregroundStyle(face.ink.primary.color, face.ink.secondary.color)
+            .tint(face.ink.accent.color)
+            .shadow(color: .black.opacity(face.isTextShadowed ? 0.6 : 0), radius: 0.5, y: 1)
+            .environment(\.colorScheme, face.colorScheme)
+            .environment(\.skinInk, face.ink)
+    }
+}
+
+/// With Increase Contrast, a face gets an outline in its ink.
+struct SkinOutline: View {
+    let face: SkinFace
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    var body: some View {
+        if contrast == .increased, !face.layers.isEmpty {
+            SkinContentShape(shape: face.shape)
+                .stroke(face.ink.primary.color, lineWidth: 1)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+/// Cuts content to a face's shape. A rectangle cuts nothing off: shadows and focus rings may reach past it.
+struct SkinCut: ViewModifier {
+    let shape: SkinShape
+
+    func body(content: Content) -> some View {
+        if shape == .rectangle {
+            content
+        } else {
+            content.clipShape(SkinContentShape(shape: shape))
+        }
+    }
+}
+
+/// A face's outline.
+struct SkinContentShape: Shape {
+    let shape: SkinShape
+
+    func path(in rect: CGRect) -> Path {
+        switch shape {
+        case .rectangle: return Path(rect)
+        case .circle: return Path(ellipseIn: rect)
+        case .hexagon: return hexagon(in: rect)
+        }
+    }
+
+    private func hexagon(in rect: CGRect) -> Path {
+        let points = [(0.5, 0), (1, 0.25), (1, 0.75), (0.5, 1), (0, 0.75), (0, 0.25)]
+        return Path { path in
+            path.addLines(points.map { CGPoint(x: rect.minX + rect.width * $0.0, y: rect.minY + rect.height * $0.1) })
+            path.closeSubpath()
+        }
+    }
+}

@@ -1,0 +1,37 @@
+import ArtPieces
+
+/// An app's skins: the shared tables with its own faces added, and the extra pieces it needs. Whether a skin's art is
+/// complete is decided here, so one app's missing piece can't turn another app flat.
+public struct SkinCatalog: Sendable {
+    private let tables: [SkinID: SkinTable]
+    private let extraPieces: Set<String>
+
+    /// - Parameters:
+    ///   - tables: The painted skins' tables.
+    ///   - extraPieces: The names of pieces the app draws outside its tables, such as icons.
+    public init(tables: [SkinTable] = [.parchment, .starship], extraPieces: Set<String> = []) {
+        self.tables = Dictionary(tables.map { ($0.id, $0) }) { _, last in last }
+        self.extraPieces = extraPieces
+    }
+
+    /// Whether every piece a skin needs is there. A skin is whole or it isn't used.
+    @MainActor
+    public func hasArt(for id: SkinID, in art: SkinArt) -> Bool {
+        guard let table = tables[id], id != .flat else { return false }
+        return table.pieces.union(extraPieces).allSatisfy(art.hasPiece)
+    }
+
+    /// The painted skins that can be used. Without any, an app offers no choice of style.
+    @MainActor
+    public func completeSkins(in art: SkinArt) -> Set<SkinID> {
+        Set(SkinID.allCases.filter { hasArt(for: $0, in: art) })
+    }
+
+    /// The skin for a style and a game, flat when its art isn't complete.
+    @MainActor
+    public func skin(_ style: SkinStyle, for game: SkinGame, art: SkinArt) -> Skin {
+        let request = SkinRequest(style: style, game: game, completeSkins: completeSkins(in: art))
+        guard let table = tables[SkinID.resolve(request)] else { return .flat }
+        return Skin(table: table, art: art)
+    }
+}
