@@ -62,14 +62,14 @@ public struct SkinStanding<Symbol: View, Flat: View>: View {
     public var body: some View {
         if let face = skin.face(slot) {
             VStack(spacing: 1) {
-                symbol.frame(height: 40)
-                Text(words.number).font(.title2.bold()).monospacedDigit()
+                symbol.frame(height: 34)
+                Text(words.number).font(.title3.bold()).monospacedDigit()
                 Text(words.name).font(.caption2.bold()).multilineTextAlignment(.center).lineLimit(2)
                     .minimumScaleFactor(0.8)
                 Text(words.status).font(.caption2.bold())
             }
-            .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 22)
-            .frame(width: 140, height: 160)
+            .padding(.horizontal, 17).padding(.top, 12).padding(.bottom, 20)
+            .frame(width: 118, height: 142)
             .modifier(SkinPaint(face: face, tint: .standard))
             .accessibilityElement(children: .combine)
         } else {
