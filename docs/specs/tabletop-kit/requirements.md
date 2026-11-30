@@ -133,7 +133,12 @@ share. It contains no Paizo art or text.
 - R5a.7 A panel can be any height: its corners keep their proportions.
 - R5a.8 No Rexard art is in this repository, in tests either. `SkinArtImport` copies the pieces from the packs into an
   app's folder.
-
+- R5a.20 An edge says what it holds: `subject` is the one thing a pane shows, `section` a part of a screen that holds
+  many things, `note` words or a part of a larger thing. The three differ in every skin. Frames don't nest, and state is
+  never shown by an edge. In a compact width a frame keeps its top and bottom and loses its sides and corners. A frame's
+  corners keep their size at any height, and it takes no space.
+- R5a.21 A level hangs on a pennant (Parchment) or in a hexagon (Starship); a standing (symbol, number, name, status) on
+  a banner or an octagon plate.
 ## R6a Empty window (`AppNotices`)
 - R6a.1 A newly opened window of Pluck and Mapsmith, before a file is open, shows the same view: a title, the
   app's symbol, one line saying what the app does with the file and that it can be dropped, and the buttons Open…
