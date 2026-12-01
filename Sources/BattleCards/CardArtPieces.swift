@@ -61,10 +61,29 @@ public struct CardArtPieces: Sendable {
     /// A piece's image; nil when it is missing. A scale above 1 draws it smaller, shrinking a stretched frame's
     /// corners.
     public func image(_ name: String, scale: CGFloat = 1) -> Image? {
-        guard let url = folder?.appendingPathComponent(name + ".png"),
-              let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+        folder.flatMap { Self.cache.image(at: $0.appendingPathComponent(name + ".png")) }
+            .map { Image(decorative: $0, scale: scale) }
+    }
+
+    /// A card asks for its pieces each time it is drawn, which it is at every step of a drag that resizes it.
+    static let cache = CardArtCache()
+}
+
+/// The pieces read from their files, emptied when memory runs low. A missing one is looked for again each time.
+/// `NSCache` can be used from any thread.
+final class CardArtCache: @unchecked Sendable {
+    private let images = NSCache<NSURL, CGImage>()
+
+    init() {
+        images.totalCostLimit = 64 << 20
+    }
+
+    func image(at url: URL) -> CGImage? {
+        if let known = images.object(forKey: url as NSURL) { return known }
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
               let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
-        return Image(decorative: image, scale: scale)
+        images.setObject(image, forKey: url as NSURL, cost: image.bytesPerRow * image.height)
+        return image
     }
 }
 
