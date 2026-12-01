@@ -22,7 +22,18 @@ public struct SkinFaceView: View {
         .accessibilityHidden(true)
     }
 
+    @ViewBuilder
     private func placed(_ layer: SkinLayer, in view: CGSize) -> some View {
+        if layer.cut == .rectangle {
+            reaching(layer, in: view)
+        } else {
+            reaching(layer, in: view)
+                .frame(width: view.width, height: view.height, alignment: .topLeading)
+                .clipShape(SkinContentShape(shape: layer.cut))
+        }
+    }
+
+    private func reaching(_ layer: SkinLayer, in view: CGSize) -> some View {
         let reach = layer.reach
         let size = CGSize(width: view.width + 2 * reach.sides * view.height,
                           height: view.height * (1 + reach.top + reach.bottom))
@@ -38,12 +49,17 @@ public struct SkinFaceView: View {
             color.color.opacity(opacity)
         case .line(let color, let thickness):
             color.color.frame(height: thickness).frame(maxHeight: .infinity, alignment: .bottom)
+        case .tintedOutline(let standard, let thickness):
+            SkinContentShape(shape: layer.cut)
+                .strokeBorder(color(standard, of: layer).color, lineWidth: thickness)
+        case .outline(let color, let thickness):
+            SkinContentShape(shape: layer.cut).strokeBorder(color.color, lineWidth: thickness)
         case .piece(let name):
             image(skin.art.piece(name), layer: layer, size: size)
         case .shaded(let name, let color):
             image(skin.art.piece(name, tinted: color), layer: layer, size: size)
         case .tinted(let name, let standard):
-            image(skin.art.piece(name, tinted: color(standard)), layer: layer, size: size)
+            image(skin.art.piece(name, tinted: color(standard, of: layer)), layer: layer, size: size)
         }
     }
 
@@ -68,8 +84,8 @@ public struct SkinFaceView: View {
             .interpolation(.high)
     }
 
-    private func color(_ standard: HexColor) -> HexColor {
-        guard case .color(let color) = tint else { return standard }
-        return color
+    private func color(_ standard: HexColor, of layer: SkinLayer) -> HexColor {
+        guard case .color(let color) = tint else { return standard.scaled(by: layer.shade) }
+        return color.scaled(by: layer.shade)
     }
 }

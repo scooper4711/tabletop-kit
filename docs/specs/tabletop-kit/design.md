@@ -387,7 +387,8 @@ everything about campaigns and fights stay in Turnkeeper.
   panel is stretched: its paper's middle doesn't repeat, and tiled it shows as a grid.
 - `SkinArtManifest` lists the shared pieces. It only grows, since an app's kit and its `Artwork` submodule don't move
   together, and each pack path is one whole literal, which toolkit-artwork's `sync.py` reads.
-- `SkinArt` decodes each piece once and makes one tinted copy per color.
+- `SkinArt` decodes each piece once and keeps tinted copies in an `NSCache` of 64 MB.
+- A painted toggle has a style of its own (`skinToggle`): a `ButtonStyle` can't see whether a toggle is on.
 - A component is given the app's flat drawing as a closure over the view and shows it when its slot has no face.
   `skinFace(_:tint:flat:)` is the general one. Painted, the face is a background and an overlay.
 - A painted button is sized by a hidden system button in the same style, since a `ButtonStyle` loses the system's
@@ -397,7 +398,16 @@ everything about campaigns and fights stay in Turnkeeper.
 - A face sets one foreground level, the primary ink. With a second, macOS fills bordered buttons and pop-ups with it,
   under text in the first. A face that doesn't shadow its text has no shadow effect at all, as a panel may hold a web
   view or a whole page.
-- `skinListRow(_:on:flat:)` paints through `listRowBackground`. A row's background sees only the environment set above
+- A bar's face runs on under the status bar and the home indicator (`runsUnderSafeArea`), as the system's does.
+- A layer can be cut to a shape of the view it is in: a Starship row is a rounded piece reaching out past the view, cut
+  to a hexagon, with an outline drawn around it. Parchment's banner is the title's ribbon with its tails cut off. A
+  row's content isn't cut, so the app pads it clear of the points.
+- A row's look (`SkinRowLook`) and tint are the caller's. Each state shades the tint (`SkinLayer.shade`), so one color
+  gives three; brightening stops short of white. `SkinFace.ink(_:)` picks the first of its inks that is readable on the
+  tint. A row's last two are white and black, one of which is readable on any color.
+- `skinPopover(flat:)` paints through `presentationBackground`, which is outside the content's environment, so it hands
+  the skin on.
+- `skinListRow(_:look:tint:on:flat:)` paints through `listRowBackground`. A row's background sees only the environment set above
   the list, so the row reads `\.skin` in its content and hands it on, and one list can mix skins. It lies on the
   ground's color, which hides the system's selection at the face's corners.
 - `SkinArtImport PACKS OUTPUT [EXTRA_PIECES.json]` copies the manifest and an app's pieces, 1.2 MB without any.

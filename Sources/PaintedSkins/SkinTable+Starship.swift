@@ -15,25 +15,46 @@ extension SkinTable {
         .background: SkinFace([SkinLayer(.piece("starship-background"), middle: .covering),
                                SkinLayer(.color(0x08141E, opacity: 0.47))],
                               ground: 0x12171C, ink: bright),
-        .bar: SkinFace([SkinLayer(.color(0x101418, opacity: 1)), SkinLayer(.line(0x28B0D6, thickness: 2))],
-                       ground: 0x101418, ink: bright),
+        .bar: bar,
         .title: SkinFace([], ground: 0x101418, ink: bright),
+        .popover: SkinFace([SkinLayer(.piece("starship-panel"), caps: .all(0.2), tallest: 72, middle: .tiled)
+                                .reaching(.all(0.3))], ground: 0x1F1B16, ink: bright),
         .panel: SkinFace([SkinLayer(.piece("starship-panel"), caps: .all(0.2), tallest: 72, middle: .tiled),
                           SkinLayer(.shaded("starship-panel-edge", 0x5096B0), caps: .all(0.2), tallest: 74)],
                          ground: 0x1F1B16, ink: bright)
     ]
 
-    private static let rows: [SkinSlot: SkinFace] = {
-        // Drawn small, so that the plates at its ends leave a row's icon alone.
-        let plate = SkinLayer(.piece("starship-row"), caps: .init(horizontal: 0.55, vertical: 0.3), tallest: 26)
-        let selected = SkinLayer(.piece("starship-row-selected"), caps: .all(0.28), tallest: 80)
-        let acted = SkinInk(primary: 0x96ACB8, secondary: 0x8CA4B0, accent: 0x28C0E8)
-        return [
-            .row: SkinFace([plate], ground: 0x191817, ink: bright),
-            .rowSelected: SkinFace([selected], ground: 0x3C9DAC, ink: dark),
-            .rowActed: SkinFace([plate], ground: 0x191817, ink: acted)
-        ]
+    private static let bar: SkinFace = {
+        var face = SkinFace([SkinLayer(.color(0x101418, opacity: 1)), SkinLayer(.line(0x28B0D6, thickness: 2))],
+                            ground: 0x101418, ink: bright)
+        face.runsUnderSafeArea = true
+        return face
     }()
+
+    private static let rows: [SkinSlot: SkinFace] = {
+        let waiting = hexagon(.tinted("starship-button", standard: 0x10384A), edge: 0x2EA8CC)
+        let acted = hexagon(.tinted("starship-button", standard: 0x2C424E), edge: 0x3E5560, shade: 0.55)
+        let selected = SkinFace([plate(.piece("starship-row-selected")),
+                                 SkinLayer(.outline(0x9CF0FF, thickness: 2.5)).cut(to: .plate)],
+                                ground: 0x3C9DAC, ink: dark)
+        var row = SkinFace(waiting, ground: 0x10384A, ink: .init(primary: 0xE0EEF4, secondary: 0xB4C8D2,
+                                                                accent: 0x5AD0F0))
+        var rowActed = SkinFace(acted, ground: 0x18242B, ink: .init(primary: 0x96ACB8, secondary: 0x8CA4B0,
+                                                                   accent: 0x28C0E8))
+        row.otherInks = [dark] + SkinInk.plain
+        rowActed.otherInks = [bright, dark] + SkinInk.plain
+        return [.row: row, .rowSelected: selected, .rowActed: rowActed,
+                .bannerRow: row, .bannerRowSelected: selected, .bannerRowActed: rowActed]
+    }()
+
+    private static func hexagon(_ paint: SkinLayer.Paint, edge: HexColor, shade: Double = 1) -> [SkinLayer] {
+        [plate(paint).shaded(by: shade), SkinLayer(.outline(edge, thickness: 2.5)).cut(to: .plate)]
+    }
+
+    /// A rounded piece cut to a hexagon. It reaches out so that only its middle shows, without its own rim.
+    private static func plate(_ paint: SkinLayer.Paint) -> SkinLayer {
+        SkinLayer(paint, caps: .all(0.28), tallest: 80).reaching(.all(0.2)).cut(to: .plate)
+    }
 
     private static let details: [SkinSlot: SkinFace] = [
         .numberBox: SkinFace([SkinLayer(.piece("starship-number-box"), caps: .all(0.25))],

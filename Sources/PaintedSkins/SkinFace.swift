@@ -19,6 +19,9 @@ public struct SkinInk: Sendable, Equatable {
         SkinInk(primary: color, secondary: color, accent: color)
     }
 
+    /// White and black: one of the two is readable on any color.
+    static let plain = [SkinInk.only(0xFFFFFF), .only(0x000000)]
+
     var all: [HexColor] { SkinInkRole.allCases.map { self[$0] } }
 }
 
@@ -47,6 +50,10 @@ public enum SkinShape: Sendable {
     case circle
     /// Points at the top and bottom.
     case hexagon
+    /// Points at the sides, as far out as a third of its height or a little less.
+    case plate
+    /// Narrower at the bottom.
+    case banner
 }
 
 /// How a slot is painted in one skin.
@@ -60,11 +67,16 @@ public struct SkinFace: Sendable, Equatable {
     public var ink: SkinInk
     /// Drawn along the edges, over the layers and under nothing: an edge takes no space.
     public var frame: SkinFrame?
+    /// The inks for tints that `ink` doesn't read on.
+    public var otherInks: [SkinInk] = []
     public var shape = SkinShape.rectangle
     /// How far above its middle a level's or a standing's words are.
     public var contentOffset: CGFloat = 0
     /// Whether text gets a thin dark shadow.
     public var isTextShadowed = false
+    /// Whether what it paints runs on under the status bar or the home indicator when it lies at the screen's edge, as
+    /// a system bar's background does. Its content stays where it is.
+    public var runsUnderSafeArea = false
 
     public init(_ layers: [SkinLayer], ground: HexColor, ink: SkinInk) {
         self.layers = layers
@@ -78,13 +90,29 @@ public struct SkinFace: Sendable, Equatable {
     /// The color text sits on when a view asks for a tint. Shading is centered on the color, so the color stands for
     /// the painted face.
     public func ground(_ tint: SkinTint) -> HexColor {
-        guard case .color(let color) = tint, isTintable else { return ground }
-        return color
+        guard case .color(let color) = tint, let layer = tintedLayer else { return ground }
+        return color.scaled(by: layer.shade)
+    }
+
+    /// The ink for a tint: the first that is readable on it, the face's own before the others, else the one that reads
+    /// best.
+    public func ink(_ tint: SkinTint) -> SkinInk {
+        let inks = [ink] + otherInks
+        return inks.first { contrast(of: $0, tint) >= Contrast.readable }
+            ?? inks.max { contrast(of: $0, tint) < contrast(of: $1, tint) } ?? ink
+    }
+
+    /// The face as a tint makes it: its ground, and the ink for it.
+    func tinted(_ tint: SkinTint) -> SkinFace {
+        var face = self
+        face.ground = ground(tint)
+        face.ink = ink(tint)
+        return face
     }
 
     /// The least contrast any of its inks has on it. Text needs `Contrast.readable`.
     public func leastContrast(_ tint: SkinTint = .standard) -> Double {
-        ink.all.map { Contrast.ratio($0, ground(tint)) }.min() ?? 1
+        contrast(of: ink(tint), tint)
     }
 
     /// The color scheme its ink needs: dark for light ink, so the system's own colors read on it too.
@@ -92,8 +120,12 @@ public struct SkinFace: Sendable, Equatable {
         Contrast.luminance(ink.primary) > Contrast.luminance(ground) ? .dark : .light
     }
 
-    private var isTintable: Bool {
-        layers.contains { layer in
+    private func contrast(of ink: SkinInk, _ tint: SkinTint) -> Double {
+        ink.all.map { Contrast.ratio($0, ground(tint)) }.min() ?? 1
+    }
+
+    private var tintedLayer: SkinLayer? {
+        layers.first { layer in
             if case .tinted = layer.paint { return true }
             return false
         }

@@ -8,15 +8,11 @@ import SwiftUI
 /// tinted copy made once. Any number of skins can draw from it.
 @MainActor
 public final class SkinArt {
-    private struct TintedName: Hashable {
-        let name: String
-        let color: HexColor
-    }
-
     private let folder: URL?
     private var found: [String: Bool] = [:]
     private var pieces: [String: CGImage?] = [:]
-    private var tinted: [TintedName: CGImage?] = [:]
+    /// Emptied when memory runs low, and kept to about 64 MB if an app asks for more colors than a palette's.
+    private let tinted = SkinArt.makeCache()
 
     /// Art without any pieces.
     public nonisolated static let none = SkinArt()
@@ -53,11 +49,17 @@ public final class SkinArt {
     }
 
     func piece(_ name: String, tinted color: HexColor) -> CGImage? {
-        let key = TintedName(name: name, color: color)
-        if let known = tinted[key] { return known }
-        let image = piece(name).flatMap { ArtShading.tinted($0, with: color) }
-        tinted[key] = .some(image)
+        let key = "\(name)#\(color.value)" as NSString
+        if let known = tinted.object(forKey: key) { return known }
+        guard let image = piece(name).flatMap({ ArtShading.tinted($0, with: color) }) else { return nil }
+        tinted.setObject(image, forKey: key, cost: image.bytesPerRow * image.height)
         return image
+    }
+
+    private nonisolated static func makeCache() -> NSCache<NSString, CGImage> {
+        let cache = NSCache<NSString, CGImage>()
+        cache.totalCostLimit = 64 << 20
+        return cache
     }
 
     private func source(_ name: String) -> CGImageSource? {

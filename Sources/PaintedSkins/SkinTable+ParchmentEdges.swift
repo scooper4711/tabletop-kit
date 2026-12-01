@@ -5,6 +5,8 @@ import CoreGraphics
 extension SkinTable {
     private static let paper = SkinInk(primary: 0x342010, secondary: 0x4F3820, accent: 0x7A2410)
 
+    private static let brown = SkinInk(primary: 0x2C1C0C, secondary: 0x382210, accent: 0x521205)
+
     static let parchmentEdges: [SkinSlot: SkinFace] = [
         .subject: torn(SkinFrame(
             edge: .ring(SkinLayer(.piece("parchment-stone"), caps: .all(0.12), tallest: 230)),

@@ -40,6 +40,14 @@ struct SkinCatalogTests {
         #expect(SkinCatalog(extraPieces: ["icon"]).hasArt(for: .parchment, in: SkinArt(folder: files.folder)))
     }
 
+    @Test("An extra piece of one skin doesn't matter to the other")
+    func extrasBySkin() throws {
+        let files = try TestArt()
+        defer { files.remove() }
+        let catalog = SkinCatalog(extraPiecesBySkin: [.starship: ["badge"]])
+        #expect(catalog.completeSkins(in: SkinArt(folder: files.folder)) == [.parchment])
+    }
+
     @Test("Without art there is only flat")
     func none() {
         #expect(SkinCatalog().completeSkins(in: .none).isEmpty && SkinArt.none.image("parchment-bar") == nil)

@@ -66,3 +66,15 @@ struct SkinGroupTests {
         #expect(catalog.missingPieces(for: .flat, in: art).isEmpty)
     }
 }
+
+extension SkinGroupTests {
+    @MainActor @Test("A skin lacks its own extras, and not the other skin's")
+    func extrasBySkin() throws {
+        let files = try TestArt(SkinArtManifest.pieces.map(\.name))
+        defer { files.remove() }
+        let art = SkinArt(folder: files.folder)
+        let catalog = SkinCatalog(extraPiecesBySkin: [.starship: ["star"]])
+        #expect(catalog.missingPieces(for: .starship, in: art) == ["star"])
+        #expect(!catalog.hasArt(for: .starship, in: art) && catalog.hasArt(for: .parchment, in: art))
+    }
+}

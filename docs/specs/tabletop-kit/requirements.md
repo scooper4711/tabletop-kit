@@ -124,7 +124,7 @@ share. It contains no Paizo art or text.
 - R5a.2 A skin changes how a screen is painted, not what is on it or where: no component changes a view's size, its
   title, its identifiers or what VoiceOver says. In Flat a component shows exactly the app's own drawing.
 - R5a.3 The apps share the tables, the list of pieces and the components: background, bar, title, panel, row, number
-  box, portrait, chip, gauge, list row, button and menu. Each app adds its own slots, faces and pieces.
+  box, portrait, chip, gauge, list row, button, toggle, menu and the ground of a popover. Each app adds its own slots, faces and pieces.
 - R5a.4 A skin is whole or it isn't used: without every piece a game's skin needs, that game is Flat. One app's missing
   piece doesn't matter to another app, nor one skin's to the other skin.
 - R5a.5 Text on a face has a contrast of at least 4.5 to 1: primary, secondary and accent ink. Everything inside a face
@@ -133,6 +133,9 @@ share. It contains no Paizo art or text.
 - R5a.7 A panel can be any height: its corners keep their proportions.
 - R5a.8 No Rexard art is in this repository, in tests either. `SkinArtImport` copies the pieces from the packs into an
   app's folder.
+- R5a.9 Rows are name plates: carved stone in Parchment, crimson unless the app asks for another color, and hexagons in
+  Starship. An app can have a list in Parchment's paper banners instead, also in its own color; Starship draws its
+  plates for them. A row's ink is the one that reads on its color.
 - R5a.20 An edge says what it holds: `subject` is the one thing a pane shows, `section` a part of a screen that holds
   many things, `note` words or a part of a larger thing. The three differ in every skin. Frames don't nest, and state is
   never shown by an edge. A frame's corners keep their size at any height, its rails repeat rather than stretch, and it
@@ -140,9 +143,8 @@ share. It contains no Paizo art or text.
   width, as a Mac's size class is always regular. An app may pad by the edge's insets (`skinEdgePadding`), zero in Flat:
   the one place where a style moves content.
 - R5a.21 A level hangs on a pennant (Parchment) or in a hexagon (Starship); a standing (symbol, number, name, status) on
-  a banner or an octagon plate. A standing takes the width it is offered, from 88 to 118
-  points, and its words shrink with it; a row that doesn't fit is the app's to scroll or wrap.
-  VoiceOver says what the flat drawing says. Flat keeps the app's own size.
+  a banner or an octagon plate. A standing takes the width it is offered, from 88 to 118 points, and
+  its words shrink with it; a row that doesn't fit is the app's to scroll or wrap. VoiceOver says what the flat drawing says. Flat keeps the app's own size.
 - R5a.22 Edges, forms (group header, list header, field), levels and standings are groups an app opts into, each with
   its own faces and pieces. An app that doesn't ask for a group is never Flat for want of its art, and the import
   doesn't report that group's pieces as missing. An app can ask which pieces a skin lacks.

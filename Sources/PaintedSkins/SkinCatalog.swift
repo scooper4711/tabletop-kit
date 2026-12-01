@@ -5,13 +5,17 @@ import ArtPieces
 public struct SkinCatalog: Sendable {
     private let tables: [SkinID: SkinTable]
     private let extraPieces: Set<String>
+    private let extraPiecesBySkin: [SkinID: Set<String>]
 
     /// - Parameters:
     ///   - tables: The painted skins' tables.
-    ///   - extraPieces: The names of pieces the app draws outside its tables, such as icons.
-    public init(tables: [SkinTable] = [.parchment, .starship], extraPieces: Set<String> = []) {
+    ///   - extraPieces: The names of pieces the app draws outside its tables in every skin, such as icons.
+    ///   - extraPiecesBySkin: Those it draws in one skin only, which the other doesn't need.
+    public init(tables: [SkinTable] = [.parchment, .starship], extraPieces: Set<String> = [],
+                extraPiecesBySkin: [SkinID: Set<String>] = [:]) {
         self.tables = Dictionary(tables.map { ($0.id, $0) }) { _, last in last }
         self.extraPieces = extraPieces
+        self.extraPiecesBySkin = extraPiecesBySkin
     }
 
     /// Whether every piece a skin needs is there. A skin is whole or it isn't used.
@@ -25,7 +29,8 @@ public struct SkinCatalog: Sendable {
     @MainActor
     public func missingPieces(for id: SkinID, in art: SkinArt) -> [String] {
         guard let table = tables[id], id != .flat else { return [] }
-        return table.pieces.union(extraPieces).filter { !art.hasPiece($0) }.sorted()
+        let needed = table.pieces.union(extraPieces).union(extraPiecesBySkin[id] ?? [])
+        return needed.filter { !art.hasPiece($0) }.sorted()
     }
 
     /// The painted skins that can be used. Without any, an app offers no choice of style.

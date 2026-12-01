@@ -5,6 +5,12 @@ import SwiftUI
 /// slot: `.skinBar { $0.background(.bar) }`. Painted, the flat drawing isn't there, so it should only draw: padding,
 /// frames and fonts go on the view before it, or the two styles would measure differently.
 ///
+/// Changing the style moves what is inside a component to another branch, so its `@State`, focus and scroll position
+/// start over. Keep state that has to live through that above the component.
+///
+/// A tint comes from a fixed palette: each color of a piece is a picture that is made once and kept. One worked out
+/// from a value, such as a share, would make a picture for each value.
+///
 /// A component sets the ink and the color scheme of what is inside it. Attach a sheet or a popover outside it, or
 /// the sheet takes that color scheme too.
 extension View {
@@ -30,8 +36,9 @@ extension View {
     }
 
     /// A row of a list to pick from.
-    public func skinRow<Flat: View>(_ state: SkinRowState, @ViewBuilder flat: (Self) -> Flat) -> some View {
-        skinFace(state.slot, flat: flat)
+    public func skinRow<Flat: View>(_ state: SkinRowState, look: SkinRowLook = .plate, tint: SkinTint = .standard,
+                                    @ViewBuilder flat: (Self) -> Flat) -> some View {
+        skinFace(look.slot(state), tint: tint, flat: flat)
     }
 
     /// A box around a number.

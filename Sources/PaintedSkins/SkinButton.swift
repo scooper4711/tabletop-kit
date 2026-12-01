@@ -22,11 +22,17 @@ public enum SkinButtonRole: Sendable, Hashable {
 }
 
 extension View {
-    /// Paints a button, or a toggle with `.toggleStyle(.button)`. Flat applies the style it has in the app:
+    /// Paints a button. Flat applies the style it has in the app:
     /// `.skinButton(.primary) { $0.buttonStyle(.borderedProminent) }`. Painted, it measures what a bordered button
     /// does, at any control size.
     public func skinButton<Flat: View>(_ role: SkinButtonRole, @ViewBuilder flat: (Self) -> Flat) -> some View {
         SkinButtonFaced(role: role, content: self, flat: flat(self))
+    }
+
+    /// Paints a toggle shown as a button: in the primary button's face while it is on, as a button's style can't tell.
+    /// Flat applies what it has in the app: `.skinToggle { $0.toggleStyle(.button) }`.
+    public func skinToggle<Flat: View>(@ViewBuilder flat: (Self) -> Flat) -> some View {
+        SkinToggleFaced(content: self, flat: flat(self))
     }
 
     /// Paints a menu. Painted, it measures what a bordered menu does, with the arrow a Mac's has.
@@ -62,6 +68,34 @@ private struct SkinMenuFaced<Content: View, Flat: View>: View {
         } else {
             flat
         }
+    }
+}
+
+private struct SkinToggleFaced<Content: View, Flat: View>: View {
+    let content: Content
+    let flat: Flat
+    @Environment(\.skin) private var skin
+
+    var body: some View {
+        if let off = skin.face(.button), let on = skin.face(.buttonPrimary) {
+            content.toggleStyle(SkinToggleStyle(on: on, off: off))
+        } else {
+            flat
+        }
+    }
+}
+
+/// A painted toggle. VoiceOver and UI tests get the system's, with its value.
+struct SkinToggleStyle: ToggleStyle {
+    let on: SkinFace
+    let off: SkinFace
+
+    func makeBody(configuration: Configuration) -> some View {
+        Button(action: { configuration.isOn.toggle() }, label: { configuration.label })
+            .buttonStyle(SkinButtonStyle(face: configuration.isOn ? on : off, tint: .standard))
+            .accessibilityRepresentation {
+                Toggle(isOn: configuration.$isOn) { configuration.label }.toggleStyle(.button)
+            }
     }
 }
 

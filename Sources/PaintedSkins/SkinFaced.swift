@@ -25,12 +25,15 @@ struct SkinPaint: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .modifier(SkinInked(face: face))
+            .modifier(SkinInked(face: face.tinted(tint)))
             .modifier(SkinCut(shape: face.shape))
-            .background { SkinFaceView(face.layers, tint: tint) }
+            .background {
+                SkinFaceView(face.layers, tint: tint)
+                    .ignoresSafeArea(.container, edges: face.runsUnderSafeArea ? .all : [])
+            }
             .overlay { SkinFaceView(face.front, tint: tint) }
             .overlay { if let frame = face.frame { SkinFrameView(frame: frame) } }
-            .overlay { SkinOutline(face: face) }
+            .overlay { SkinOutline(face: face.tinted(tint)) }
     }
 }
 
@@ -68,9 +71,14 @@ struct SkinOutline: View {
     let face: SkinFace
     @Environment(\.colorSchemeContrast) private var contrast
 
+    /// The shape its content is cut to, or else the one its plate is.
+    private var outline: SkinShape {
+        face.shape == .rectangle ? face.layers.first?.cut ?? .rectangle : face.shape
+    }
+
     var body: some View {
         if contrast == .increased, !face.layers.isEmpty {
-            SkinContentShape(shape: face.shape)
+            SkinContentShape(shape: outline)
                 .stroke(face.ink.primary.color, lineWidth: 1)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
@@ -92,21 +100,34 @@ struct SkinCut: ViewModifier {
 }
 
 /// A face's outline.
-struct SkinContentShape: Shape {
+struct SkinContentShape: InsettableShape {
     let shape: SkinShape
+    var inset: CGFloat = 0
 
-    func path(in rect: CGRect) -> Path {
+    func inset(by amount: CGFloat) -> SkinContentShape {
+        SkinContentShape(shape: shape, inset: inset + amount)
+    }
+
+    func path(in frame: CGRect) -> Path {
+        let rect = frame.insetBy(dx: inset, dy: inset)
         switch shape {
         case .rectangle: return Path(rect)
         case .circle: return Path(ellipseIn: rect)
-        case .hexagon: return hexagon(in: rect)
+        case .hexagon:
+            return polygon([(0.5, 0), (1, 0.25), (1, 0.75), (0.5, 1), (0, 0.75), (0, 0.25)], in: rect)
+        case .plate:
+            let point = min(rect.height * 0.3, rect.width * 0.4) / max(rect.width, 1)
+            return polygon([(0, 0.5), (point, 0), (1 - point, 0), (1, 0.5), (1 - point, 1), (point, 1)], in: rect)
+        case .banner:
+            let slope = min(rect.height * 0.2, rect.width * 0.4) / max(rect.width, 1)
+            return polygon([(0, 0), (1, 0), (1 - slope, 1), (slope, 1)], in: rect)
         }
     }
 
-    private func hexagon(in rect: CGRect) -> Path {
-        let points = [(0.5, 0), (1, 0.25), (1, 0.75), (0.5, 1), (0, 0.75), (0, 0.25)]
-        return Path { path in
-            path.addLines(points.map { CGPoint(x: rect.minX + rect.width * $0.0, y: rect.minY + rect.height * $0.1) })
+    /// Its corners, as fractions of the rectangle.
+    private func polygon(_ corners: [(CGFloat, CGFloat)], in rect: CGRect) -> Path {
+        Path { path in
+            path.addLines(corners.map { CGPoint(x: rect.minX + rect.width * $0.0, y: rect.minY + rect.height * $0.1) })
             path.closeSubpath()
         }
     }
