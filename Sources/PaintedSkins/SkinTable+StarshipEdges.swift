@@ -1,19 +1,22 @@
 import ArtPieces
 import CoreGraphics
 
-/// Starship's edges, and what hangs from them.
+/// Starship's groups: an app adds the ones it uses (`SkinTable.adding`).
 extension SkinTable {
     static let starshipEdges: [SkinSlot: SkinFace] = [
         .subject: metal(
             [ground, SkinLayer(.shaded("starship-panel-edge", 0x5096B0), caps: .all(0.2), tallest: 74)],
-            frame: SkinFrame(
-                edge: .line(SkinLayer(.color(0x000000, opacity: 0))),
-                corners: .each(["starship-bracket-top-left", "starship-bracket-top-right",
-                                "starship-bracket-bottom-left", "starship-bracket-bottom-right"]),
-                cornerSize: CGSize(width: 34, height: 39), reach: 5)),
+            frame: SkinFrame(edge: .none, narrowEdge: .outline(0x8FA3AE, thickness: 3))
+                .with(.each(["starship-bracket-top-left", "starship-bracket-top-right",
+                             "starship-bracket-bottom-left", "starship-bracket-bottom-right"]),
+                      size: CGSize(width: 34, height: 39)).reaching(5)),
         .section: metal([ground], frame: SkinFrame(
-            edge: .rails("starship-rail", isUpright: false, thickness: 4), corners: .mirrored("starship-rail-corner"),
-            cornerSize: CGSize(width: 64, height: 64), reach: 2)),
+            edge: .rails("starship-rail", isUpright: false, thickness: 4),
+            narrowEdge: .rails("starship-rail", isUpright: false, thickness: 3))
+            .with(.mirrored("starship-rail-corner"), size: CGSize(width: 64, height: 64)).reaching(2))
+    ]
+
+    static let starshipForms: [SkinSlot: SkinFace] = [
         .groupHeader: header,
         .field: SkinFace([SkinLayer(.piece("starship-number-box"), caps: .all(0.25), tallest: 60)],
                          ground: 0x403524, ink: .only(0xF0E2BE)),
@@ -21,12 +24,12 @@ extension SkinTable {
                               ground: 0x061622, ink: .only(0x28C0E8))
     ]
 
-    static let starshipHanging: [SkinSlot: SkinFace] = [
+    static let starshipLevels: [SkinSlot: SkinFace] = [
         .level: SkinFace([SkinLayer(.piece("starship-level")), SkinLayer(.piece("starship-level-frame"))],
-                         ground: 0x29261E, ink: starshipInk),
-        .standing: plate,
-        .standingAlternate: plate
+                         ground: 0x29261E, ink: starshipInk)
     ]
+
+    static let starshipStandings: [SkinSlot: SkinFace] = [.standing: plate, .standingAlternate: plate]
 
     private static let starshipInk = SkinInk(primary: 0xE0EEF4, secondary: 0x96AEBA, accent: 0x28C0E8)
     private static let ground = SkinLayer(.piece("starship-panel"), caps: .all(0.2), tallest: 72, middle: .tiled)

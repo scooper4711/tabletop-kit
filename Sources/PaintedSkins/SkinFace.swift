@@ -61,6 +61,8 @@ public struct SkinFace: Sendable, Equatable {
     /// Drawn along the edges, over the layers and under nothing: an edge takes no space.
     public var frame: SkinFrame?
     public var shape = SkinShape.rectangle
+    /// How far above its middle a level's or a standing's words are.
+    public var contentOffset: CGFloat = 0
     /// Whether text gets a thin dark shadow.
     public var isTextShadowed = false
 

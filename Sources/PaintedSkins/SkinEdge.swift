@@ -24,4 +24,34 @@ extension View {
     public func skinEdge<Flat: View>(_ edge: SkinEdge, @ViewBuilder flat: (Self) -> Flat) -> some View {
         skinFace(edge.slot, flat: flat)
     }
+
+    /// Room inside an edge, for the form its panel's width gives it. The view fills the width it is offered. In Flat
+    /// it is left as it is.
+    public func skinEdgePadding(_ edge: SkinEdge) -> some View {
+        modifier(SkinEdgePadding(edge: edge))
+    }
+}
+
+private struct SkinEdgePadding: ViewModifier {
+    let edge: SkinEdge
+    @Environment(\.skin) private var skin
+    @State private var width = CGFloat.infinity
+
+    func body(content: Content) -> some View {
+        if let face = skin.face(edge.slot) {
+            content
+                .padding(face.edgeInset(forWidth: width))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        } else {
+            content
+        }
+    }
+}
+
+extension SkinFace {
+    /// The room inside its edge at a width. A face without a frame keeps the room a narrow frame needs.
+    func edgeInset(forWidth width: CGFloat) -> CGFloat {
+        frame?.form(forWidth: width).inset ?? 14
+    }
 }

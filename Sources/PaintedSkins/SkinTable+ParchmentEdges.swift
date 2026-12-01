@@ -1,16 +1,21 @@
 import ArtPieces
 import CoreGraphics
 
-/// Parchment's edges, and what hangs from them.
+/// Parchment's groups: an app adds the ones it uses (`SkinTable.adding`).
 extension SkinTable {
     private static let paper = SkinInk(primary: 0x342010, secondary: 0x4F3820, accent: 0x7A2410)
 
     static let parchmentEdges: [SkinSlot: SkinFace] = [
-        .subject: torn(SkinFrame(edge: .ring(SkinLayer(.piece("parchment-stone"), caps: .all(0.12), tallest: 230)),
-                                 reach: 5)),
-        .section: torn(SkinFrame(edge: .rails("parchment-rail", isUpright: true, thickness: 9),
-                                 corners: .studs("parchment-stud"), cornerSize: CGSize(width: 17, height: 17),
-                                 reach: 3)),
+        .subject: torn(SkinFrame(
+            edge: .ring(SkinLayer(.piece("parchment-stone"), caps: .all(0.12), tallest: 230)),
+            narrowEdge: .ring(SkinLayer(.piece("parchment-stone"), caps: .all(0.12), tallest: 110))).reaching(5)),
+        .section: torn(SkinFrame(
+            edge: .rails("parchment-rail", isUpright: true, thickness: 9),
+            narrowEdge: .rails("parchment-rail", isUpright: true, thickness: 5))
+            .with(.studs("parchment-stud"), size: CGSize(width: 17, height: 17)).reaching(3))
+    ]
+
+    static let parchmentForms: [SkinSlot: SkinFace] = [
         .groupHeader: SkinFace([SkinLayer(.piece("parchment-row"), caps: .all(0.2), tallest: 60)],
                                ground: 0xB28763, ink: brown),
         .field: SkinFace([SkinLayer(.piece("parchment-number-box"), caps: .all(0.2), tallest: 60)],
@@ -19,10 +24,13 @@ extension SkinTable {
                               ground: 0x551013, ink: .only(0xFFE2B4))
     ]
 
-    static let parchmentHanging: [SkinSlot: SkinFace] = [
-        .level: hung([SkinLayer(.piece("parchment-pennant"))], ground: 0xB02823),
-        .standing: hung([flag("parchment-banner")], ground: 0x1F6C79),
-        .standingAlternate: hung([flag("parchment-banner-red")], ground: 0xAE1435)
+    static let parchmentLevels: [SkinSlot: SkinFace] = [
+        .level: hung([SkinLayer(.piece("parchment-pennant"))], ground: 0xB02823, contentOffset: 6)
+    ]
+
+    static let parchmentStandings: [SkinSlot: SkinFace] = [
+        .standing: hung([flag("parchment-banner")], ground: 0x1F6C79, contentOffset: 8),
+        .standingAlternate: hung([flag("parchment-banner-red")], ground: 0xAE1435, contentOffset: 8)
     ]
 
     /// Torn parchment inside a frame.
@@ -38,9 +46,10 @@ extension SkinTable {
         SkinLayer(.piece(name)).reaching(.init(top: 0.07, bottom: 0.03, sides: 0))
     }
 
-    private static func hung(_ layers: [SkinLayer], ground: HexColor) -> SkinFace {
+    private static func hung(_ layers: [SkinLayer], ground: HexColor, contentOffset: CGFloat) -> SkinFace {
         var face = SkinFace(layers, ground: ground, ink: .only(0xFFFFFF))
         face.isTextShadowed = true
+        face.contentOffset = contentOffset
         return face
     }
 }

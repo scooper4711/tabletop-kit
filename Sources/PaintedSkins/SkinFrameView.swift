@@ -1,49 +1,42 @@
 import SwiftUI
 
-/// Draws a frame around a view. Decoration: nothing taps it and VoiceOver doesn't see it.
-///
-/// In a compact width only the top and bottom are drawn: the meaning stays, and the sides' width goes to the text.
+/// Draws a frame around a view, in the form its width asks for. Decoration: nothing taps it and VoiceOver doesn't see
+/// it.
 struct SkinFrameView: View {
     let frame: SkinFrame
-    @Environment(\.skin) private var skin
-    #if os(iOS)
-    @Environment(\.horizontalSizeClass) private var sizeClass
-    #endif
 
     var body: some View {
-        if isCompact {
-            // Drawn wider than the view, so that the sides and corners fall outside, and cut there.
-            drawing.padding(.horizontal, -sideOverhang).clipShape(OpenSides(reach: frame.reach + 4))
-                .allowsHitTesting(false).accessibilityHidden(true)
-        } else {
-            drawing.allowsHitTesting(false).accessibilityHidden(true)
+        GeometryReader { geometry in
+            let form = frame.form(forWidth: geometry.size.width)
+            SkinFrameDrawing(frame: form).padding(-form.reach)
         }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
+}
 
-    private var isCompact: Bool {
-        #if os(iOS)
-        sizeClass == .compact
-        #else
-        false
-        #endif
-    }
+/// One form of a frame.
+private struct SkinFrameDrawing: View {
+    let frame: SkinFrame
+    @Environment(\.skin) private var skin
 
-    private var sideOverhang: CGFloat { max(frame.cornerSize.width, 24) + frame.reach }
-
-    private var drawing: some View {
+    var body: some View {
         ZStack {
             edge
             corners
         }
-        .padding(-frame.reach)
     }
 
     @ViewBuilder private var edge: some View {
         switch frame.edge {
-        case .ring(let layer), .line(let layer):
+        case .none:
+            Color.clear
+        case .ring(let layer):
             SkinFaceView([layer])
         case let .rails(name, isUpright, thickness):
             SkinRails(piece: skin.art.piece(name), isUpright: isUpright, thickness: thickness)
+        case let .outline(color, thickness):
+            Rectangle().strokeBorder(color.color, lineWidth: thickness)
         }
     }
 
@@ -51,12 +44,11 @@ struct SkinFrameView: View {
         switch frame.corners {
         case .none:
             EmptyView()
-        case .studs(let name):
-            let half = CGSize(width: frame.cornerSize.width / 2, height: frame.cornerSize.height / 2)
+        case .studs(let name), .studsInside(let name):
+            let offset = frame.studOffset
             ForEach(SkinCorner.allCases, id: \.self) { corner in
-                corner.placed(image(name)
-                    .offset(x: corner.isLeading ? -half.width + 5 : half.width - 5,
-                            y: corner.isTop ? -half.height + 5 : half.height - 5))
+                corner.placed(image(name).offset(x: corner.isLeading ? offset.width : -offset.width,
+                                                 y: corner.isTop ? offset.height : -offset.height))
             }
         case .mirrored(let name):
             ForEach(SkinCorner.allCases, id: \.self) { corner in
@@ -120,18 +112,12 @@ private struct SkinRails: View {
         }
     }
 
+    /// The piece repeated along a length, at the scale that gives its thickness.
     private func rail(_ piece: CGImage, along length: CGFloat, turned degrees: Double) -> some View {
-        Image(decorative: piece, scale: 1).resizable().interpolation(.high)
+        let pixels = CGFloat(isUpright ? piece.width : piece.height)
+        return Image(decorative: piece, scale: pixels / thickness).resizable(resizingMode: .tile)
+            .interpolation(.high)
             .frame(width: isUpright ? thickness : length, height: isUpright ? length : thickness)
             .rotationEffect(.degrees(degrees))
-    }
-}
-
-/// A view's own width, and this much more above and below.
-private struct OpenSides: Shape {
-    let reach: CGFloat
-
-    func path(in rect: CGRect) -> Path {
-        Path(rect.insetBy(dx: 0, dy: -reach))
     }
 }
