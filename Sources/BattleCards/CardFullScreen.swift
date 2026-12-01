@@ -1,10 +1,29 @@
+import Foundation
 import Observation
 import SwiftUI
 
 /// Where a Mac window shows a card full screen: an overlay that fills the window, over everything in it.
+///
+/// It knows whose card it shows: when one page replaces another, the arriving page's card is presented before the
+/// leaving page dismisses its own.
 @MainActor @Observable
 final class CardFullScreenHost {
-    var content: AnyView?
+    private(set) var content: AnyView?
+    @ObservationIgnored private var owner: UUID?
+
+    func present(_ card: some View, for owner: UUID) {
+        content = AnyView(card)
+        self.owner = owner
+    }
+
+    /// Dismisses the owner's card; false when it isn't showing.
+    @discardableResult
+    func dismiss(for owner: UUID) -> Bool {
+        guard self.owner == owner else { return false }
+        content = nil
+        self.owner = nil
+        return true
+    }
 }
 
 extension EnvironmentValues {

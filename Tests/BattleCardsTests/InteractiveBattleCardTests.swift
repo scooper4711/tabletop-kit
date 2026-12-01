@@ -107,28 +107,65 @@ struct InteractiveBattleCardTests {
         #expect(!closed)
     }
 
-    @Test("A page without a card opens one in its host, and closes it there", arguments: [true, false])
-    func opensFromPage(isHosted: Bool) async throws {
+    @Test("A page without a card opens one in its host, and closes it there")
+    func opensFromPage() async throws {
         let model = CardPageModel()
         let host = CardFullScreenHost()
-        let page = CardPage(model: model).environment(\.cardFullScreenHost, isHosted ? host : nil)
-        let window = try await showInWindow(page)
+        let window = try await showInWindow(CardPage(model: model).environment(\.cardFullScreenHost, host))
         #expect(host.content == nil)
         model.isOpen = true
         try await Task.sleep(for: .milliseconds(300))
-        // Without a host it is a sheet, which doesn't attach in a test process.
-        #expect((host.content != nil) == isHosted)
+        #expect(host.content != nil)
         #expect(window.contentView != nil)
         model.isOpen = false
         try await Task.sleep(for: .milliseconds(300))
         #expect(host.content == nil)
     }
 
+    // The sheet doesn't attach in a test process, so this can't see the card.
+    @Test("Opening and closing without a host doesn't crash")
+    func opensWithoutHost() async throws {
+        let model = CardPageModel()
+        let window = try await showInWindow(CardPage(model: model))
+        model.isOpen = true
+        try await Task.sleep(for: .milliseconds(300))
+        model.isOpen = false
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(window.contentView != nil)
+    }
+
+    @Test("A page that replaces one with an open card keeps its own open", arguments: [true, false])
+    func replacingPageKeepsItsCard(sharesFlag: Bool) async throws {
+        let model = CardSwapModel(sharesFlag: sharesFlag)
+        let host = CardFullScreenHost()
+        let window = try await showInWindow(CardSwap(model: model).environment(\.cardFullScreenHost, host))
+        #expect(host.content != nil)
+        model.showsSecond = true
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(host.content != nil && model.isSecondOpen)
+        model.isSecondOpen = false
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(host.content == nil)
+        #expect(window.contentView != nil)
+    }
+
+    @Test("A card re-created while it is open closes")
+    func recreatedCardCloses() async throws {
+        let model = CardTurnModel()
+        let host = CardFullScreenHost()
+        let window = try await showInWindow(CardTurns(model: model).environment(\.cardFullScreenHost, host))
+        #expect(host.content != nil)
+        model.turn = 2
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(host.content == nil)
+        #expect(window.contentView != nil)
+    }
+
     @Test("A page that is left closes its card, and one that appears leaves another's open")
     func leavingPageClosesCard() async throws {
         let model = CardPageModel()
         let host = CardFullScreenHost()
-        host.content = AnyView(Color.white)
+        host.present(Color.white, for: UUID())
         let window = try await showInWindow(CardPage(model: model).environment(\.cardFullScreenHost, host))
         #expect(host.content != nil)
         model.isOpen = true
@@ -170,5 +207,50 @@ private struct CardPage: View {
         if model.isShown {
             Color.white.battleCardFullScreen(isPresented: $model.isOpen) { Color.red } back: { Color.blue }
         }
+    }
+}
+
+@MainActor @Observable
+private final class CardSwapModel {
+    let sharesFlag: Bool
+    var showsSecond = false
+    var isFirstOpen = true
+    private var isOwnOpen = true
+
+    init(sharesFlag: Bool) {
+        self.sharesFlag = sharesFlag
+    }
+
+    var isSecondOpen: Bool {
+        get { sharesFlag ? isFirstOpen : isOwnOpen }
+        set { if sharesFlag { isFirstOpen = newValue } else { isOwnOpen = newValue } }
+    }
+}
+
+/// Two pages, each with a card that is open when the page appears.
+private struct CardSwap: View {
+    @Bindable var model: CardSwapModel
+
+    var body: some View {
+        if model.showsSecond {
+            Color.white.battleCardFullScreen(isPresented: $model.isSecondOpen) { Color.red } back: { Color.blue }
+        } else {
+            Color.black.battleCardFullScreen(isPresented: $model.isFirstOpen) { Color.red } back: { Color.blue }
+        }
+    }
+}
+
+@MainActor @Observable
+private final class CardTurnModel {
+    var turn = 1
+}
+
+/// A card per turn, as in Turnkeeper's card panel. Only the first turn's starts full screen.
+private struct CardTurns: View {
+    let model: CardTurnModel
+
+    var body: some View {
+        InteractiveBattleCard(front: Color.white, back: Color.black, hasBack: true, isFullScreen: model.turn == 1)
+            .id(model.turn)
     }
 }
