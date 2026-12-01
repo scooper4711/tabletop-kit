@@ -359,6 +359,9 @@ everything about campaigns and fights stay in Turnkeeper.
   column width, and the card back's proportions) and scales it to fit the space, so the text grows with the
   card instead of running in long lines at its column size. A pinch (`MagnifyGesture`, past 1.2 to
   open, under 0.8 to close) and Escape work too. Callers reset a card's flip with `.id(_:)`.
+- `battleCardFullScreen(isPresented:front:back:)` opens a card from a page that doesn't show it. It and
+  `InteractiveBattleCard` share `CardFullScreenPresenter`, which leaves the host alone until its card has been open,
+  and closes the card when the page is left.
 - `ArtPicture(path:)` draws a `CGImage` at full size from the `artPictureLoader` environment value, a closure the
   app sets (Turnkeeper reads its art store, Field Guide its art model), with a progress view while it loads.
 - `CardArtCopier.copy(from:to:)` finds each piece, matching each path part without regard to case, scales any

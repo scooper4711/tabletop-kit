@@ -107,6 +107,38 @@ struct InteractiveBattleCardTests {
         #expect(!closed)
     }
 
+    @Test("A page without a card opens one in its host, and closes it there", arguments: [true, false])
+    func opensFromPage(isHosted: Bool) async throws {
+        let model = CardPageModel()
+        let host = CardFullScreenHost()
+        let page = CardPage(model: model).environment(\.cardFullScreenHost, isHosted ? host : nil)
+        let window = try await showInWindow(page)
+        #expect(host.content == nil)
+        model.isOpen = true
+        try await Task.sleep(for: .milliseconds(300))
+        // Without a host it is a sheet, which doesn't attach in a test process.
+        #expect((host.content != nil) == isHosted)
+        #expect(window.contentView != nil)
+        model.isOpen = false
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(host.content == nil)
+    }
+
+    @Test("A page that is left closes its card, and one that appears leaves another's open")
+    func leavingPageClosesCard() async throws {
+        let model = CardPageModel()
+        let host = CardFullScreenHost()
+        host.content = AnyView(Color.white)
+        let window = try await showInWindow(CardPage(model: model).environment(\.cardFullScreenHost, host))
+        #expect(host.content != nil)
+        model.isOpen = true
+        try await Task.sleep(for: .milliseconds(300))
+        model.isShown = false
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(host.content == nil && !model.isOpen)
+        #expect(window.contentView != nil)
+    }
+
     @Test("Art loads from the app's loader once the picture is on screen")
     func loadsArt() async throws {
         let picture = ArtPicture(path: "ogre")
@@ -122,5 +154,21 @@ struct InteractiveBattleCardTests {
         #expect(await ArtPictureLoader.none.load("anything") == nil)
         let loader = ArtPictureLoader { $0 == "ogre" ? squareImage(side: 4) : nil }
         #expect(await loader.load("ogre") != nil)
+    }
+}
+
+@MainActor @Observable
+private final class CardPageModel {
+    var isOpen = false
+    var isShown = true
+}
+
+private struct CardPage: View {
+    @Bindable var model: CardPageModel
+
+    var body: some View {
+        if model.isShown {
+            Color.white.battleCardFullScreen(isPresented: $model.isOpen) { Color.red } back: { Color.blue }
+        }
     }
 }
