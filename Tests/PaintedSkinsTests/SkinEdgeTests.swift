@@ -5,7 +5,7 @@ import Testing
 
 @Suite("Edges, and what hangs from them")
 struct SkinEdgeTests {
-    static let tables = [SkinTable.parchment, .starship]
+    static let tables = SkinTable.painted.map(\.withAllGroups)
 
     @Test("The three edges differ in every skin", arguments: tables)
     func edgesDiffer(table: SkinTable) throws {
@@ -26,7 +26,7 @@ struct SkinEdgeTests {
     func framesNeedTheirPieces(table: SkinTable) throws {
         let frame = try #require(table.faces[.section]?.frame)
         #expect(!frame.pieces.isEmpty && table.pieces.isSuperset(of: frame.pieces))
-        #expect(Set(SkinArtManifest.pieces.map(\.name)).isSuperset(of: table.pieces))
+        #expect(SkinTable.allPieces.isSuperset(of: table.pieces))
     }
 
     @Test("Every kind of frame names its pieces, in both forms")

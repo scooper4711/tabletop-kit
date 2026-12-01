@@ -17,8 +17,15 @@ public struct SkinCatalog: Sendable {
     /// Whether every piece a skin needs is there. A skin is whole or it isn't used.
     @MainActor
     public func hasArt(for id: SkinID, in art: SkinArt) -> Bool {
-        guard let table = tables[id], id != .flat else { return false }
-        return table.pieces.union(extraPieces).allSatisfy(art.hasPiece)
+        tables[id] != nil && id != .flat && missingPieces(for: id, in: art).isEmpty
+    }
+
+    /// The pieces a skin lacks, by name: why an app is Flat when Painted is chosen. Only pieces the app's own tables
+    /// and extras ask for count.
+    @MainActor
+    public func missingPieces(for id: SkinID, in art: SkinArt) -> [String] {
+        guard let table = tables[id], id != .flat else { return [] }
+        return table.pieces.union(extraPieces).filter { !art.hasPiece($0) }.sorted()
     }
 
     /// The painted skins that can be used. Without any, an app offers no choice of style.

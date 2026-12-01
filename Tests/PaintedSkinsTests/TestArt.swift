@@ -10,7 +10,7 @@ import UniformTypeIdentifiers
 struct TestArt {
     let folder = FileManager.default.temporaryDirectory.appendingPathComponent("SkinArt-\(UUID())")
 
-    init(_ names: some Sequence<String> = SkinArtManifest.pieces.map(\.name)) throws {
+    init(_ names: some Sequence<String> = SkinTable.allPieces) throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         for name in names { try add(name) }
     }
@@ -32,5 +32,15 @@ struct TestArt {
 
     func remove() {
         try? FileManager.default.removeItem(at: folder)
+    }
+}
+
+extension SkinTable {
+    /// The table with every group an app can opt into.
+    var withAllGroups: SkinTable { SkinGroup.allCases.reduce(self) { $0.adding($1) } }
+
+    static let painted: [SkinTable] = [.parchment, .starship]
+    static var allPieces: Set<String> {
+        Set((SkinArtManifest.pieces + SkinGroup.allCases.flatMap(\.pieces)).map(\.name))
     }
 }

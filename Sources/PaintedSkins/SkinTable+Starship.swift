@@ -5,11 +5,7 @@ extension SkinTable {
     public static let starship = SkinTable(id: .starship, faces: surfaces
         .merging(rows) { _, last in last }
         .merging(details) { _, last in last }
-        .merging(buttons) { _, last in last }
-        .merging(starshipEdges) { _, last in last }
-        .merging(starshipForms) { _, last in last }
-        .merging(starshipLevels) { _, last in last }
-        .merging(starshipStandings) { _, last in last })
+        .merging(buttons) { _, last in last })
 
     private static let bright = SkinInk(primary: 0xE0EEF4, secondary: 0x8CA4B0, accent: 0x28C0E8)
     private static let dark = SkinInk.only(0x041A24)
