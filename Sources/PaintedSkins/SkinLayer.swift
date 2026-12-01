@@ -14,6 +14,10 @@ public struct SkinLayer: Sendable, Equatable {
         case color(HexColor, opacity: Double)
         /// A line this many points thick along the bottom.
         case line(HexColor, thickness: CGFloat)
+        /// A line this many points thick around the layer's shape, in the color the view asks for, or in this one.
+        case tintedOutline(standard: HexColor, thickness: CGFloat)
+        /// The same, always in the same color.
+        case outline(HexColor, thickness: CGFloat)
     }
 
     /// How a piece fills what its corners leave.
@@ -68,6 +72,10 @@ public struct SkinLayer: Sendable, Equatable {
     public var tallest = CGFloat.infinity
     public var middle = Middle.stretched
     public var reach = Reach.none
+    /// The shape of the view it draws in. What it draws outside is cut off; its reach is too.
+    public var cut = SkinShape.rectangle
+    /// How bright the color of a tinted layer or an outline is, as a factor of it.
+    public var shade = 1.0
 
     public init(_ paint: Paint, caps: Caps = .none, tallest: CGFloat = .infinity, middle: Middle = .stretched) {
         self.paint = paint
@@ -83,11 +91,25 @@ public struct SkinLayer: Sendable, Equatable {
         return layer
     }
 
+    /// The layer cut to a shape.
+    public func cut(to shape: SkinShape) -> SkinLayer {
+        var layer = self
+        layer.cut = shape
+        return layer
+    }
+
+    /// The layer with its color brighter or darker, whichever color a view asks for.
+    public func shaded(by factor: Double) -> SkinLayer {
+        var layer = self
+        layer.shade = factor
+        return layer
+    }
+
     /// The name of the piece it draws, if it draws one.
     public var piece: String? {
         switch paint {
         case .piece(let name), .shaded(let name, _), .tinted(let name, _): return name
-        case .color, .line: return nil
+        case .color, .line, .outline, .tintedOutline: return nil
         }
     }
 
@@ -95,7 +117,7 @@ public struct SkinLayer: Sendable, Equatable {
     public var shadingPiece: String? {
         switch paint {
         case .shaded(let name, _), .tinted(let name, _): return name
-        case .piece, .color, .line: return nil
+        case .piece, .color, .line, .outline, .tintedOutline: return nil
         }
     }
 }

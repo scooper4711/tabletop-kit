@@ -36,8 +36,9 @@ extension View {
     }
 
     /// A row of a list to pick from.
-    public func skinRow<Flat: View>(_ state: SkinRowState, @ViewBuilder flat: (Self) -> Flat) -> some View {
-        skinFace(state.slot, flat: flat)
+    public func skinRow<Flat: View>(_ state: SkinRowState, look: SkinRowLook = .plate, tint: SkinTint = .standard,
+                                    @ViewBuilder flat: (Self) -> Flat) -> some View {
+        skinFace(look.slot(state), tint: tint, flat: flat)
     }
 
     /// A box around a number.
