@@ -70,6 +70,7 @@ public struct CardArtPieces: Sendable {
 }
 
 /// The pieces read from their files, emptied when memory runs low. A missing one is looked for again each time.
+/// A file rewritten while the app runs keeps its old image.
 /// `NSCache` can be used from any thread.
 final class CardArtCache: @unchecked Sendable {
     private let images = NSCache<NSURL, CGImage>()

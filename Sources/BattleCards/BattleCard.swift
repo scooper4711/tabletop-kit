@@ -2,7 +2,8 @@ import Bestiary
 import SwiftUI
 
 /// A creature's battle card in its game's look, with the template and conditions applied. Its UI art comes from
-/// the `cardArt` environment value, its links from `glossary`.
+/// the `cardArt` environment value, its links from `glossary`. A card that scrolls takes the size it is offered: give it
+/// one where nothing else does, as in a scroll view.
 public struct BattleCard: View {
     let creature: Creature
     let template: CreatureTemplate
