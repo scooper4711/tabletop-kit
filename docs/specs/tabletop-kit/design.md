@@ -399,7 +399,15 @@ everything about campaigns and fights stay in Turnkeeper.
   under text in the first. A face that doesn't shadow its text has no shadow effect at all, as a panel may hold a web
   view or a whole page.
 - A bar's face runs on under the status bar and the home indicator (`runsUnderSafeArea`), as the system's does.
-- `skinListRow(_:on:flat:)` paints through `listRowBackground`. A row's background sees only the environment set above
+- A layer can be cut to a shape of the view it is in: a Starship row is a rounded piece reaching out past the view, cut
+  to a hexagon, with an outline drawn around it. Parchment's banner is the title's ribbon with its tails cut off. A
+  row's content isn't cut, so the app pads it clear of the points.
+- A row's look (`SkinRowLook`) and tint are the caller's. Each state shades the tint (`SkinLayer.shade`), so one color
+  gives three; brightening stops short of white. `SkinFace.ink(_:)` picks the first of its inks that is readable on the
+  tint. A row's last two are white and black, one of which is readable on any color.
+- `skinPopover(flat:)` paints through `presentationBackground`, which is outside the content's environment, so it hands
+  the skin on.
+- `skinListRow(_:look:tint:on:flat:)` paints through `listRowBackground`. A row's background sees only the environment set above
   the list, so the row reads `\.skin` in its content and hands it on, and one list can mix skins. It lies on the
   ground's color, which hides the system's selection at the face's corners.
 - `SkinArtImport PACKS OUTPUT [EXTRA_PIECES.json]` copies the manifest and an app's pieces, 1.2 MB without any.

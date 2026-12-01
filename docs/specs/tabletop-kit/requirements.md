@@ -124,8 +124,7 @@ share. It contains no Paizo art or text.
 - R5a.2 A skin changes how a screen is painted, not what is on it or where: no component changes a view's size, its
   title, its identifiers or what VoiceOver says. In Flat a component shows exactly the app's own drawing.
 - R5a.3 The apps share the tables, the list of pieces and the components: background, bar, title, panel, row, number
-  box, portrait, chip, gauge, list row, button, toggle and
-  menu. Each app adds its own slots, faces and pieces.
+  box, portrait, chip, gauge, list row, button, toggle, menu and the ground of a popover. Each app adds its own slots, faces and pieces.
 - R5a.4 A skin is whole or it isn't used: without every piece a game's skin needs, that game is Flat. One app's missing
   piece doesn't matter to another app, nor one skin's to the other skin.
 - R5a.5 Text on a face has a contrast of at least 4.5 to 1: primary, secondary and accent ink. Everything inside a face
@@ -134,6 +133,9 @@ share. It contains no Paizo art or text.
 - R5a.7 A panel can be any height: its corners keep their proportions.
 - R5a.8 No Rexard art is in this repository, in tests either. `SkinArtImport` copies the pieces from the packs into an
   app's folder.
+- R5a.9 Rows are name plates: carved stone in Parchment, crimson unless the app asks for another color, and hexagons in
+  Starship. An app can have a list in Parchment's paper banners instead, also in its own color; Starship draws its
+  plates for them. A row's ink is the one that reads on its color.
 
 ## R6a Empty window (`AppNotices`)
 - R6a.1 A newly opened window of Pluck and Mapsmith, before a file is open, shows the same view: a title, the
