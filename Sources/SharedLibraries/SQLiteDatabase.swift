@@ -57,11 +57,14 @@ struct SQLRow {
 /// thread at a time.
 final class SQLiteDatabase {
     private let handle: OpaquePointer
+    /// What keeps the app running while the database is used.
+    private let awake: KeepAwake
     /// Tells SQLite to copy bound text and data, which Swift may free before the statement runs.
     private static let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
 
     /// Opens the file, created when missing, in WAL mode and waiting up to `busyTimeout` for another app's writes.
-    init(path: String, busyTimeout: TimeInterval = 5) throws {
+    init(path: String, busyTimeout: TimeInterval = 5, awake: KeepAwake = .shared) throws {
+        self.awake = awake
         var opened: OpaquePointer?
         let status = sqlite3_open_v2(path, &opened, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, nil)
         guard status == SQLITE_OK, let opened else {
@@ -74,12 +77,18 @@ final class SQLiteDatabase {
         try execute("PRAGMA journal_mode = WAL")
     }
 
+    /// Closing the last connection checkpoints the WAL into the file, which takes its lock.
     deinit {
-        sqlite3_close_v2(handle)
+        let handle = handle
+        awake.during { _ = sqlite3_close_v2(handle) }
     }
 
     /// Runs one or more statements that take no values, ignoring any rows.
     func execute(_ sql: String) throws {
+        try awake.during { try executeAwake(sql) }
+    }
+
+    private func executeAwake(_ sql: String) throws {
         var message: UnsafeMutablePointer<CChar>?
         guard sqlite3_exec(handle, sql, nil, nil, &message) == SQLITE_OK else {
             let detail = message.map { String(cString: $0) } ?? errorMessage
@@ -95,6 +104,10 @@ final class SQLiteDatabase {
 
     /// The rows a query returns, with `values` bound in order.
     func rows(_ sql: String, _ values: [SQLValue] = []) throws -> [SQLRow] {
+        try awake.during { try rowsAwake(sql, values) }
+    }
+
+    private func rowsAwake(_ sql: String, _ values: [SQLValue]) throws -> [SQLRow] {
         let statement = try prepare(sql)
         defer { sqlite3_finalize(statement) }
         for (index, value) in values.enumerated() { bind(value, at: Int32(index + 1), in: statement) }
@@ -110,7 +123,12 @@ final class SQLiteDatabase {
 
     /// Runs `body` in one `BEGIN IMMEDIATE` transaction, which takes the write lock at once so that two apps
     /// writing never fail halfway through; rolled back when `body` throws.
+    /// The app is kept running from its start to its end.
     func transaction<Result>(_ body: () throws -> Result) throws -> Result {
+        try awake.during { try transactionAwake(body) }
+    }
+
+    private func transactionAwake<Result>(_ body: () throws -> Result) throws -> Result {
         try execute("BEGIN IMMEDIATE")
         do {
             let result = try body()

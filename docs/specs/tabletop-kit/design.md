@@ -414,6 +414,9 @@ everything about campaigns and fights stay in Turnkeeper.
   tint. A row's last two are white and black, one of which is readable on any color.
 - `skinPopover(flat:)` paints through `presentationBackground`, which is outside the content's environment, so it hands
   the skin on.
+- A sheet, popover or cover attached inside a painted face inherits the face's ink and color scheme, over the
+  system's ground: its content needs `skinPopover`, or it has to be attached outside the face. The full-screen card's
+  host hands on only the glossary, card art and art loader, not `\.skin`.
 - `skinListRow(_:look:tint:on:flat:)` paints through `listRowBackground`. A row's background sees only the environment set above
   the list, so the row reads `\.skin` in its content and hands it on, and one list can mix skins. It lies on the
   ground's color, which hides the system's selection at the face's corners.
