@@ -334,6 +334,8 @@ everything about campaigns and fights stay in Turnkeeper.
   `PathfinderCardFront` or `StarfinderCardFront`.
   `CardBack(name:game:traits:art:)` draws `PathfinderCardBack` or `StarfinderCardBack` at a 0.7 aspect ratio
   around the art view the app passes.
+- A card's text is as wide as the card whether or not its scroll bar shows, since a bar that takes space would move
+  the text, and the level with it, as the card is resized. Its pieces are read once and kept (`CardArtCache`).
 - `CardArtPieces` reads `<name>.png` from the app's folder (the `cardArt` environment value) and returns nil for a
   missing piece; each view draws a gradient, a stroke or a shape instead. `manifest` lists the 20 pieces and
   their paths in the packs: Fantasy GUI (parchment `bg_01`, frames `slot_03`/`slot_04`, ribbon `text_bg_03`), Heroic
