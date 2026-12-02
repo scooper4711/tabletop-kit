@@ -31,9 +31,16 @@ extension SkinTable {
     ]
 
     static let parchmentStandings: [SkinSlot: SkinFace] = [
-        .standing: hung([flag("parchment-banner")], ground: 0x1F6C79, contentOffset: 8),
-        .standingAlternate: hung([flag("parchment-banner-red")], ground: 0xAE1435, contentOffset: 8)
+        .standing: banner("parchment-banner", ground: 0x1F6C79),
+        .standingAlternate: banner("parchment-banner-red", ground: 0xAE1435)
     ]
+
+    /// A standing's banner: its words stay on the cloth inside the white border, above where it narrows to its point.
+    private static func banner(_ name: String, ground: HexColor) -> SkinFace {
+        var face = hung([flag(name)], ground: ground, contentOffset: 0)
+        face.wordsArea = CGRect(x: 29, y: 20, width: 60, height: 84)
+        return face
+    }
 
     /// Torn parchment inside a frame.
     private static func torn(_ frame: SkinFrame) -> SkinFace {

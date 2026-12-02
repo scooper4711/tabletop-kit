@@ -44,8 +44,8 @@ public struct SkinStandingWords: Sendable, Equatable {
 /// What a character stands for: a symbol, a number, a name and what it has earned, on a banner (Parchment) or a plate
 /// (Starship).
 ///
-/// It takes the width offered, from 88 to 118 points, and its words shrink with it: an app scrolls or wraps a row that
-/// doesn't fit. VoiceOver reads the flat drawing. Taps go outside it.
+/// The symbol is drawn 26 points tall. It takes the width offered, from 88 to 118 points, and its words shrink with it:
+/// an app scrolls or wraps a row that doesn't fit. VoiceOver reads the flat drawing. Taps go outside it.
 public struct SkinStanding<Symbol: View, Flat: View>: View {
     private let words: SkinStandingWords
     private let slot: SkinSlot
@@ -75,19 +75,25 @@ public struct SkinStanding<Symbol: View, Flat: View>: View {
         }
     }
 
-    /// Laid out for the whole banner, and shrunk with it. Larger text than the banner holds shrinks too.
+    /// Laid out for the whole banner or plate, and shrunk with it. The words stay in the face's `wordsArea`, or are
+    /// centered 17 points in from its sides. Larger text than that holds shrinks, down to three quarters, the name
+    /// last.
     private func contents(_ face: SkinFace, scale: CGFloat) -> some View {
-        VStack(spacing: 1) {
-            symbol.frame(height: 34)
-            Text(words.number).font(.title3.bold()).monospacedDigit().lineLimit(1)
-            Text(words.name).font(.caption2.bold()).multilineTextAlignment(.center).lineLimit(2)
+        let area = face.wordsArea ?? CGRect(x: 17, y: 0, width: 84, height: 142 - face.contentOffset * 2)
+        return VStack(spacing: 1) {
+            symbol.frame(height: Self.symbolHeight)
+            Text(words.number).font(.headline).monospacedDigit().lineLimit(1)
+            Text(words.name).font(.caption2.bold()).multilineTextAlignment(.center).lineLimit(2).layoutPriority(1)
             Text(words.status).font(.caption2.bold()).lineLimit(1)
         }
         .minimumScaleFactor(0.75)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .padding(.horizontal, 17)
-        .padding(.bottom, face.contentOffset * 2)
-        .frame(width: 118, height: 142)
+        .frame(width: area.width, height: area.height, alignment: face.wordsArea == nil ? .center : .top)
+        .offset(x: area.minX, y: area.minY)
+        .frame(width: 118, height: 142, alignment: .topLeading)
         .scaleEffect(scale, anchor: .topLeading)
     }
+
+    /// How tall the symbol is drawn, in a face's 118 by 142 points: an app draws it that size.
+    static var symbolHeight: CGFloat { 26 }
 }
