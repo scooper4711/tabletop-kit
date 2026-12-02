@@ -110,4 +110,16 @@ struct SkinEdgeTests {
             #expect(abs(Double(image.width) - width) <= 1 && abs(Double(image.height) - width * 142 / 118) <= 1)
         }
     }
+
+    /// A tester's iPhone showed faction names over the banner's border and in its point (chronicle-keeper build 261).
+    @Test("A banner's words stay on its cloth, above its point; a plate centers them on the whole face")
+    func standingWordsArea() throws {
+        let cloth = CGRect(x: 22, y: 12, width: 73, height: 92)
+        for slot in [SkinSlot.standing, .standingAlternate] {
+            let banner = try #require(SkinTable.parchment.adding(.standings).faces[slot])
+            #expect(cloth.contains(try #require(banner.wordsArea)))
+            let plate = try #require(SkinTable.starship.adding(.standings).faces[slot])
+            #expect(plate.wordsArea == nil)
+        }
+    }
 }

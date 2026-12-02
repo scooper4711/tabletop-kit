@@ -72,6 +72,9 @@ public struct SkinFace: Sendable, Equatable {
     public var shape = SkinShape.rectangle
     /// How far above its middle a level's or a standing's words are.
     public var contentOffset: CGFloat = 0
+    /// Where a standing's symbol and words go, in its 118 by 142 points, stacked from the top: the plain cloth of a
+    /// banner, inside its border and above its point. Nil centers them on the whole face, 17 points in from its sides.
+    public var wordsArea: CGRect?
     /// Whether text gets a thin dark shadow.
     public var isTextShadowed = false
     /// Whether what it paints runs on under the status bar or the home indicator when it lies at the screen's edge, as
