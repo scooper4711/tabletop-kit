@@ -26,6 +26,7 @@ clean:
 test-scripts:
 	scripts/test-package-appstore.sh
 	scripts/test-add-icloud-entitlements.sh
+	scripts/test-check-icloud-containers.sh
 	scripts/test-libraries-backup.sh
 	scripts/test-store-scripts.sh
 	ruby scripts/test-testflight-internal.rb

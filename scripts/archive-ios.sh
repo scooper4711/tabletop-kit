@@ -141,6 +141,11 @@ else
     automatic_signing
 fi
 archive
+for app in "$ARCHIVE"/Products/Applications/*.app; do
+    [[ -d "$app" ]] || continue
+    # A store build that lost its containers' names would never sync, with nothing failing.
+    "$SCRIPTS/check-icloud-containers.sh" "$app"
+done
 export_ipa
 IPA="$(find "$EXPORT" -maxdepth 1 -name '*.ipa' | head -n 1)"
 [[ -n "$IPA" ]] || fail "exporting $ARCHIVE gave no .ipa"

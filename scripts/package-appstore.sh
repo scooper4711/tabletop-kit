@@ -139,6 +139,8 @@ sign_and_package() {
         productbuild --component "$APP" /Applications "$pkg" >&2
     else
         codesign --force --sign "$APP_SIGNING_IDENTITY" --options runtime --entitlements "$entitlements" "$APP"
+        # A store build that lost its containers' names would never sync, with nothing failing.
+        "$(dirname "$0")/check-icloud-containers.sh" "$APP"
         productbuild --component "$APP" /Applications --sign "$INSTALLER_IDENTITY" "$pkg" >&2
     fi
     echo "$pkg"
