@@ -105,6 +105,9 @@ on it. `ArtPrint` gains `back: PawnFace?`, which Pawn Shop's pawns need.
 - **Writing** (R5.1). WAL mode, a busy timeout of 5 seconds, and each change one short `BEGIN IMMEDIATE`
   transaction. Reading a PDF happens before, outside any transaction (`prepare`, then `commit`). Every changed row
   gets the next value of the change counter.
+- **Staying awake** (R5.5). iOS ends a suspended app that holds a lock on a file in the App Group's folder
+  (0xdead10cc; TestFlight build 2.4.0 (493) of Turnkeeper crashed so). Every statement and transaction runs inside
+  `KeepAwake.shared`, which holds one `performExpiringActivity` while any work is going on. On the Mac it does nothing.
 - **Versions.** The apps update one at a time, so one can open a library a newer app has changed. A new
   schema version only adds tables and columns with defaults; writes update only the columns they name, so an
   older app keeps what a newer one added, and it never lowers `PRAGMA user_version`. A version that changes what

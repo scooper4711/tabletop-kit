@@ -109,6 +109,8 @@ Pawn Shop #63. What each app shows stays in its own spec.
   change.
 - R5.3 A PDF one app is reading isn't read again by another meanwhile.
 - R5.4 On the iPad an app isn't stopped by the system for holding a shared file locked when it is suspended.
+- R5.5 On iOS the app is kept running while it uses the database, so that leaving the app in the middle of a write
+  doesn't get it ended for holding a lock on a shared file.
 
 ## R6 Moving into the group
 - R6.1 The first app on a device with this version moves its library into the group; each later app merges its own
