@@ -80,6 +80,10 @@ final class SQLiteDatabase {
 
     /// Runs one or more statements that take no values, ignoring any rows.
     func execute(_ sql: String) throws {
+        try KeepAwake.shared.during { try executeAwake(sql) }
+    }
+
+    private func executeAwake(_ sql: String) throws {
         var message: UnsafeMutablePointer<CChar>?
         guard sqlite3_exec(handle, sql, nil, nil, &message) == SQLITE_OK else {
             let detail = message.map { String(cString: $0) } ?? errorMessage
@@ -95,6 +99,10 @@ final class SQLiteDatabase {
 
     /// The rows a query returns, with `values` bound in order.
     func rows(_ sql: String, _ values: [SQLValue] = []) throws -> [SQLRow] {
+        try KeepAwake.shared.during { try rowsAwake(sql, values) }
+    }
+
+    private func rowsAwake(_ sql: String, _ values: [SQLValue]) throws -> [SQLRow] {
         let statement = try prepare(sql)
         defer { sqlite3_finalize(statement) }
         for (index, value) in values.enumerated() { bind(value, at: Int32(index + 1), in: statement) }
@@ -110,7 +118,12 @@ final class SQLiteDatabase {
 
     /// Runs `body` in one `BEGIN IMMEDIATE` transaction, which takes the write lock at once so that two apps
     /// writing never fail halfway through; rolled back when `body` throws.
+    /// The app is kept running from its start to its end.
     func transaction<Result>(_ body: () throws -> Result) throws -> Result {
+        try KeepAwake.shared.during { try transactionAwake(body) }
+    }
+
+    private func transactionAwake<Result>(_ body: () throws -> Result) throws -> Result {
         try execute("BEGIN IMMEDIATE")
         do {
             let result = try body()
