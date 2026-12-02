@@ -12,17 +12,19 @@ struct KeepAwakeTests {
     @Test("One activity covers nested and repeated work, and ends with the last")
     func nesting() {
         let starts = Starts()
-        let awake = KeepAwake { starts.released.append($0) }
+        let awake = KeepAwake(begin: { starts.released.append($0) }, linger: .milliseconds(50))
         awake.during { awake.during { #expect(awake.users == 2) } }
-        #expect(starts.released.count == 1 && awake.users == 0)
-        #expect(starts.released[0].wait(timeout: .now()) == .success)
+        awake.during {}
+        #expect(starts.released.count == 1 && awake.users == 0 && awake.isHeld)
+        #expect(starts.released[0].wait(timeout: .now() + 2) == .success)
+        #expect(!awake.isHeld)
         awake.during {}
         #expect(starts.released.count == 2)
     }
 
     @Test("A failing body still lets the app sleep")
     func failure() {
-        let awake = KeepAwake { _ in }
+        let awake = KeepAwake(begin: { _ in }, linger: .milliseconds(0))
         #expect(throws: SharedLibraryError.self) {
             try awake.during { throw SharedLibraryError(operation: "Testing", detail: "on purpose") }
         }
@@ -39,6 +41,18 @@ struct KeepAwakeTests {
             try database.run("CREATE TABLE t (x INTEGER)")
         }
         #expect(try database.rows("SELECT * FROM t").isEmpty)
+    }
+
+    @Test("Closing a database keeps the app running while it checkpoints")
+    func closing() throws {
+        let path = FileManager.default.temporaryDirectory.appendingPathComponent("close-\(UUID()).sqlite").path
+        defer { try? FileManager.default.removeItem(atPath: path) }
+        var database: SQLiteDatabase? = try SQLiteDatabase(path: path)
+        try database?.run("CREATE TABLE t (x INTEGER)")
+        database = nil
+        #expect(KeepAwake.shared.isHeld)
+        let reopened = try SQLiteDatabase(path: path)
+        #expect(try reopened.rows("SELECT * FROM t").isEmpty)
     }
 
     @Test("The real activity starts and ends")

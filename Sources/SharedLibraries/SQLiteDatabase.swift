@@ -74,8 +74,10 @@ final class SQLiteDatabase {
         try execute("PRAGMA journal_mode = WAL")
     }
 
+    /// Closing the last connection checkpoints the WAL into the file, which takes its lock.
     deinit {
-        sqlite3_close_v2(handle)
+        let handle = handle
+        KeepAwake.shared.during { _ = sqlite3_close_v2(handle) }
     }
 
     /// Runs one or more statements that take no values, ignoring any rows.

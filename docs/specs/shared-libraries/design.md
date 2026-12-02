@@ -107,7 +107,10 @@ on it. `ArtPrint` gains `back: PawnFace?`, which Pawn Shop's pawns need.
   gets the next value of the change counter.
 - **Staying awake** (R5.5). iOS ends a suspended app that holds a lock on a file in the App Group's folder
   (0xdead10cc; TestFlight build 2.4.0 (493) of Turnkeeper crashed so). Every statement and transaction runs inside
-  `KeepAwake.shared`, which holds one `performExpiringActivity` while any work is going on. On the Mac it does nothing.
+  `KeepAwake.shared`, which holds one `performExpiringActivity` while any work is going on and half a second after,
+  so a burst of reads shares one. Closing a connection is covered too: the last close checkpoints the WAL. The
+  activity lasts only as long as iOS grants, about 30 seconds; work still going on then, such as a long first sync,
+  is unprotected (tabletop-kit#134). On the Mac it does nothing.
 - **Versions.** The apps update one at a time, so one can open a library a newer app has changed. A new
   schema version only adds tables and columns with defaults; writes update only the columns they name, so an
   older app keeps what a newer one added, and it never lowers `PRAGMA user_version`. A version that changes what
