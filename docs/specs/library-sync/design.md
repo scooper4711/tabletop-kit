@@ -365,6 +365,12 @@ the key read it the same way.
 
 `scripts/test-add-icloud-entitlements.sh` checks this on a generated app, from `make test-scripts`.
 
+`scripts/check-icloud-containers.sh <app>` (R6.6) runs after `archive-ios.sh` archives and after `package-appstore.sh`
+signs a store build. It reads the signature's `icloud-container-identifiers` with PlistBuddy (plutil's key paths split
+the name at its dots) and checks that each of `TablesideSyncContainer`, `LoreSyncContainer`, `ChronicleKeeperContainer`
+and `ICLOUD_CONTAINER_KEYS` the `Info.plist` has holds one of them, and that at least one does. Pawn Shop's own
+container, which no key names, passes. `scripts/test-check-icloud-containers.sh` signs small apps ad hoc to test it.
+
 ## Known limits
 
 - A PDF removed on one device while another is changing its art, or before another device's first sync, can come
