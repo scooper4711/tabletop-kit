@@ -67,3 +67,5 @@ and its settings, stay in its own spec.
   Production (`ICLOUD_ENVIRONMENT=Production`), so a local test build never changes the library real devices sync.
 - R6.5 A build whose provisioning profile doesn't allow its environment stops, saying which profile to use, rather
   than producing an app macOS won't launch. A Developer ID profile allows only Production.
+- R6.6 A store build, iOS or Mac, fails when its `Info.plist` doesn't name the iCloud containers its signature
+  entitles it to: an empty or missing name would ship a build that never syncs. Builds without iCloud entitlements pass.
