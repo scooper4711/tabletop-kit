@@ -5,6 +5,44 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.27.0] - 2026-12-02
+
+### Added
+- Make edges, forms, levels and standings opt-in
+- Paint rows as stone, banners or hexagons
+- Open a battle card full screen from a page
+- Add edges, levels and standings to the painted skins
+- Paint list rows, and fix ink on system controls
+- Import the skins' art
+- Add the painted components
+- Load a skin's art, decide completeness, draw faces
+- Add the Parchment and Starship tables and pieces
+- Add the skins, their slots and faces
+- Shade and tint pieces of art
+
+### Fixed
+- Keep a card's text in place while it is resized
+- Tile rails, outline narrow panels, fit standings
+- Let only a card's own page clear it
+- Size standings for three across a phone
+- Show a painted toggle's state, and cap tinted copies
+- Run a bar's face under the status bar
+- Embed profiles readable by all
+
+### Changed
+- Wrap a comment
+- Say what a scrolling card's size and art rely on
+- Specify opt-in groups and narrow edges
+- Specify name plates, banners and popovers
+- Specify edges, levels and standings
+- Copy any list of pieces, with a finish and a size
+- Require macOS 15 and iOS 18
+- Specify the painted skins
+- Add Chronicle Keeper to the toolkit's app list
+- List the Mac, iPad and iPhone for the toolkit apps
+
+[1.27.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.27.0
+
 ## [1.26.0] - 2026-11-27
 
 ### Added
