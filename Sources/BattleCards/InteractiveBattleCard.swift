@@ -9,10 +9,6 @@ public struct InteractiveBattleCard<Front: View, Back: View>: View {
     let hasBack: Bool
     @State private var isFlipped = false
     @State private var isFullScreen: Bool
-    @Environment(\.cardFullScreenHost) private var host
-    @Environment(\.glossary) private var glossary
-    @Environment(\.cardArt) private var cardArt
-    @Environment(\.artPictureLoader) private var artLoader
 
     /// A card with a back to flip to, such as `CardBack` around the creature's `ArtPicture`.
     public init(@ViewBuilder front: () -> Front, @ViewBuilder back: () -> Back) {
@@ -33,30 +29,11 @@ public struct InteractiveBattleCard<Front: View, Back: View>: View {
             .simultaneousGesture(MagnifyGesture().onEnded { value in
                 if CardPinch.opens(value.magnification) { isFullScreen = true }
             })
-            .onChange(of: isFullScreen, initial: true) { presentInHost() }
-            .cardFullScreenCover(isPresented: isUsingCover ? $isFullScreen : .constant(false)) { fullScreen }
-    }
-
-    /// On the Mac, a host fills the window; elsewhere, or without a host, the card covers the screen.
-    private var isUsingCover: Bool {
-        #if os(macOS)
-        host == nil
-        #else
-        true
-        #endif
-    }
-
-    private var fullScreen: some View {
-        FullScreenCard(front: front, back: back, hasBack: hasBack, isFlipped: $isFlipped) { isFullScreen = false }
-    }
-
-    /// The host is outside the card, so the card's environment goes with it.
-    private func presentInHost() {
-        guard !isUsingCover, let host else { return }
-        host.content = isFullScreen
-            ? AnyView(fullScreen.environment(\.glossary, glossary).environment(\.cardArt, cardArt)
-                .environment(\.artPictureLoader, artLoader))
-            : nil
+            .modifier(CardFullScreenPresenter(isPresented: $isFullScreen) {
+                FullScreenCard(front: front, back: back, hasBack: hasBack, isFlipped: $isFlipped) {
+                    isFullScreen = false
+                }
+            })
     }
 }
 
