@@ -13,6 +13,8 @@ simulator.
 | `Bestiary` | Creatures, stat-block presentation, conditions and rules text, from Turnkeeper |
 | `CreatureImport` | The pf2e repository's creatures, conditions and glossary, written for `Bestiary` to load |
 | `BattleCards` | SwiftUI card fronts and backs, card text, glossary popovers, fonts, and `CardArtImport` |
+| `ArtPieces` | Copying, patching, shading and tinting pieces of the Rexard packs, without SwiftUI |
+| `PaintedSkins` | The apps' painted skins, and `SkinArtImport` |
 | `AppNotices` | The About screen with Paizo's required notices |
 
 ## Paizo pawn PDFs
@@ -366,9 +368,54 @@ everything about campaigns and fights stay in Turnkeeper.
   page whose card's content changes needs a new identity, since a host draws the card once.
 - `ArtPicture(path:)` draws a `CGImage` at full size from the `artPictureLoader` environment value, a closure the
   app sets (Turnkeeper reads its art store, Field Guide its art model), with a progress view while it loads.
-- `CardArtCopier.copy(from:to:)` finds each piece, matching each path part without regard to case, scales any
-  over 1,600 pixels down, writes PNGs and returns the missing pieces; the `CardArtImport` executable runs it. The
+- `CardArtCopier.copy(from:to:)` copies the manifest with `ArtPieceCopier`; the `CardArtImport` executable runs it. The
   pieces take 9.3 MB.
+
+## Pieces of the packs (`ArtPieces`)
+- `ArtPiece` is a piece's name, pack path, finish, largest side and patches. `CardArtPieces.Piece` is the same type.
+  An app's extra pieces are a JSON array of them (`ArtPiece.list(at:)`; `finish` and `largestSide` are optional).
+- `ArtPieceCopier.copy(_:from:to:)` finds each piece, matching each path part without regard to case, scales it down to
+  its largest side, patches it, reduces it to its shading if that is its finish, writes a PNG and returns the missing
+  pieces.
+- `ArtShading.shading(of:)`: each pixel's brightness over the mean brightness of the pixels with alpha above 16%, held
+  between 0.25 and 1.9, times mid gray; alpha kept. `tinted(_:with:)` lays a shading over a color in overlay, pixel by
+  pixel, since blending in a graphics context would thicken soft edges. Mid gray gives the color itself.
+
+## Painted skins (`PaintedSkins`)
+- `SkinID.resolve(_:)` picks the skin from the style, the game and the skins whose art is complete. `SkinCatalog` is an
+  app's tables and extra pieces; it decides completeness and makes the `Skin` that goes into `\.skin`.
+- A `SkinTable` gives a `SkinSlot` (string-backed) a `SkinFace`: layers behind the content and in front of it, the ink,
+  the ground the ink sits on (the pieces' mean color, measured from the packs) and a shape. A face computes its
+  contrast and color scheme from that, so tests need no view. Row states and button roles are slots of their own.
+- A `SkinLayer` is a piece, a shaded or tinted piece, a color or a line, with caps, the most points tall the whole piece
+  is drawn, and a middle that is stretched, tiled or covering. `SkinSlice` works out the scale and the caps. Parchment's
+  panel is stretched: its paper's middle doesn't repeat, and tiled it shows as a grid.
+- `SkinArtManifest` lists the shared pieces. It only grows, since an app's kit and its `Artwork` submodule don't move
+  together, and each pack path is one whole literal, which toolkit-artwork's `sync.py` reads.
+- `SkinArt` decodes each piece once and keeps tinted copies in an `NSCache` of 64 MB.
+- A painted toggle has a style of its own (`skinToggle`): a `ButtonStyle` can't see whether a toggle is on.
+- A component is given the app's flat drawing as a closure over the view and shows it when its slot has no face.
+  `skinFace(_:tint:flat:)` is the general one. Painted, the face is a background and an overlay.
+- A painted button is sized by a hidden system button in the same style, since a `ButtonStyle` loses the system's
+  padding; a menu by a hidden menu, which on the Mac has an arrow. The hidden ones take no taps and no shortcuts.
+- `skinInk(_:flat:)` gives text a face's secondary or accent ink. It has to be asked for: a `Text`'s own
+  `.foregroundStyle(.secondary)` is half the primary ink whatever levels it inherits, and a `Link` ignores the tint.
+- A face sets one foreground level, the primary ink. With a second, macOS fills bordered buttons and pop-ups with it,
+  under text in the first. A face that doesn't shadow its text has no shadow effect at all, as a panel may hold a web
+  view or a whole page.
+- A bar's face runs on under the status bar and the home indicator (`runsUnderSafeArea`), as the system's does.
+- A layer can be cut to a shape of the view it is in: a Starship row is a rounded piece reaching out past the view, cut
+  to a hexagon, with an outline drawn around it. Parchment's banner is the title's ribbon with its tails cut off. A
+  row's content isn't cut, so the app pads it clear of the points.
+- A row's look (`SkinRowLook`) and tint are the caller's. Each state shades the tint (`SkinLayer.shade`), so one color
+  gives three; brightening stops short of white. `SkinFace.ink(_:)` picks the first of its inks that is readable on the
+  tint. A row's last two are white and black, one of which is readable on any color.
+- `skinPopover(flat:)` paints through `presentationBackground`, which is outside the content's environment, so it hands
+  the skin on.
+- `skinListRow(_:look:tint:on:flat:)` paints through `listRowBackground`. A row's background sees only the environment set above
+  the list, so the row reads `\.skin` in its content and hands it on, and one list can mix skins. It lies on the
+  ground's color, which hides the system's selection at the face's corners.
+- `SkinArtImport PACKS OUTPUT [EXTRA_PIECES.json]` copies the manifest and an app's pieces, 1.2 MB without any.
 
 ## About screen (`AppNotices`)
 - `AboutInfo` holds what differs per app: its name, a one-line description, credits and a contact link. It builds

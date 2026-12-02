@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import BattleCards
+@testable import ArtPieces
 
 @Suite("Covering part of a piece of art")
 struct ArtPatchTests {
@@ -52,11 +52,5 @@ struct ArtPatchTests {
         #expect(data[0] == 0 && data[5 * mask.bytesPerRow + 10] == 255 && data[5 * mask.bytesPerRow + 2] < 255)
         #expect(ArtPatch.mask(size: .zero, feather: 4) == nil)
         #expect(ArtPatch.mask(size: CGSize(width: 2, height: 2), feather: 0) != nil)
-    }
-
-    @Test("The level shield's rivets are covered")
-    func shieldPatches() {
-        let shield = CardArtPieces.manifest.first { $0.name == "level-shield" }
-        #expect(shield?.patches == CardArtPieces.shieldWithoutRivets && shield?.patches.count == 3)
     }
 }

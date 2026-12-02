@@ -1,8 +1,6 @@
 # Tableside Shared: design
 
-A library target with no dependencies, `TablesideShared`, for macOS 14 and
-iOS 17 like Scrollkeeper (the package's platforms were lowered from macOS 15
-and iOS 18 for it; the other libraries build there unchanged).
+A library target with no dependencies, `TablesideShared`.
 
 - **`ToolkitGroup`.** `containerURL()` gives
   `FileManager.containerURL(forSecurityApplicationGroupIdentifier:)` for the
