@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.27.1] - 2026-12-02
+
+### Fixed
+- Ask for a new activity after the system ends one
+- Keep the app awake while closing, and through a burst
+- Keep the app running while it uses the shared library
+
+### Changed
+- Keep the app awake while it uses the shared library
+
+[1.27.1]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.27.1
+
 ## [1.27.0] - 2026-12-02
 
 ### Added
