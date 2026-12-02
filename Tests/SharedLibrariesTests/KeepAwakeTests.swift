@@ -12,7 +12,7 @@ struct KeepAwakeTests {
     @Test("One activity covers nested and repeated work, and ends with the last")
     func nesting() {
         let starts = Starts()
-        let awake = KeepAwake(begin: { starts.released.append($0) }, linger: .milliseconds(50))
+        let awake = KeepAwake(begin: { release, _ in starts.released.append(release) }, linger: .milliseconds(50))
         awake.during { awake.during { #expect(awake.users == 2) } }
         awake.during {}
         #expect(starts.released.count == 1 && awake.users == 0 && awake.isHeld)
@@ -24,7 +24,7 @@ struct KeepAwakeTests {
 
     @Test("A failing body still lets the app sleep")
     func failure() {
-        let awake = KeepAwake(begin: { _ in }, linger: .milliseconds(0))
+        let awake = KeepAwake(begin: { _, _ in }, linger: .milliseconds(0))
         #expect(throws: SharedLibraryError.self) {
             try awake.during { throw SharedLibraryError(operation: "Testing", detail: "on purpose") }
         }
@@ -45,14 +45,31 @@ struct KeepAwakeTests {
 
     @Test("Closing a database keeps the app running while it checkpoints")
     func closing() throws {
+        let starts = Starts()
+        let awake = KeepAwake(begin: { release, _ in starts.released.append(release) }, linger: .milliseconds(10))
         let path = FileManager.default.temporaryDirectory.appendingPathComponent("close-\(UUID()).sqlite").path
         defer { try? FileManager.default.removeItem(atPath: path) }
-        var database: SQLiteDatabase? = try SQLiteDatabase(path: path)
+        var database: SQLiteDatabase? = try SQLiteDatabase(path: path, awake: awake)
         try database?.run("CREATE TABLE t (x INTEGER)")
+        #expect(starts.released.last?.wait(timeout: .now() + 2) == .success)
+        let before = starts.released.count
         database = nil
-        #expect(KeepAwake.shared.isHeld)
-        let reopened = try SQLiteDatabase(path: path)
-        #expect(try reopened.rows("SELECT * FROM t").isEmpty)
+        #expect(starts.released.count == before + 1)
+    }
+
+    @Test("After the system ends an activity, the next use asks for a new one at once")
+    func expiry() {
+        let starts = Starts()
+        var expire: (@Sendable () -> Void)?
+        let awake = KeepAwake(begin: { release, expired in
+            starts.released.append(release)
+            expire = expired
+        }, linger: .seconds(60))
+        awake.during {}
+        expire?()
+        #expect(starts.released[0].wait(timeout: .now() + 2) == .success)
+        awake.during {}
+        #expect(starts.released.count == 2)
     }
 
     @Test("The real activity starts and ends")

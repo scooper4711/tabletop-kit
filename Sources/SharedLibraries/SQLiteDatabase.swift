@@ -57,11 +57,14 @@ struct SQLRow {
 /// thread at a time.
 final class SQLiteDatabase {
     private let handle: OpaquePointer
+    /// What keeps the app running while the database is used.
+    private let awake: KeepAwake
     /// Tells SQLite to copy bound text and data, which Swift may free before the statement runs.
     private static let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
 
     /// Opens the file, created when missing, in WAL mode and waiting up to `busyTimeout` for another app's writes.
-    init(path: String, busyTimeout: TimeInterval = 5) throws {
+    init(path: String, busyTimeout: TimeInterval = 5, awake: KeepAwake = .shared) throws {
+        self.awake = awake
         var opened: OpaquePointer?
         let status = sqlite3_open_v2(path, &opened, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, nil)
         guard status == SQLITE_OK, let opened else {
@@ -77,12 +80,12 @@ final class SQLiteDatabase {
     /// Closing the last connection checkpoints the WAL into the file, which takes its lock.
     deinit {
         let handle = handle
-        KeepAwake.shared.during { _ = sqlite3_close_v2(handle) }
+        awake.during { _ = sqlite3_close_v2(handle) }
     }
 
     /// Runs one or more statements that take no values, ignoring any rows.
     func execute(_ sql: String) throws {
-        try KeepAwake.shared.during { try executeAwake(sql) }
+        try awake.during { try executeAwake(sql) }
     }
 
     private func executeAwake(_ sql: String) throws {
@@ -101,7 +104,7 @@ final class SQLiteDatabase {
 
     /// The rows a query returns, with `values` bound in order.
     func rows(_ sql: String, _ values: [SQLValue] = []) throws -> [SQLRow] {
-        try KeepAwake.shared.during { try rowsAwake(sql, values) }
+        try awake.during { try rowsAwake(sql, values) }
     }
 
     private func rowsAwake(_ sql: String, _ values: [SQLValue]) throws -> [SQLRow] {
@@ -122,7 +125,7 @@ final class SQLiteDatabase {
     /// writing never fail halfway through; rolled back when `body` throws.
     /// The app is kept running from its start to its end.
     func transaction<Result>(_ body: () throws -> Result) throws -> Result {
-        try KeepAwake.shared.during { try transactionAwake(body) }
+        try awake.during { try transactionAwake(body) }
     }
 
     private func transactionAwake<Result>(_ body: () throws -> Result) throws -> Result {

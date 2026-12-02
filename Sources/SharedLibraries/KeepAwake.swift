@@ -12,7 +12,7 @@ final class KeepAwake: @unchecked Sendable {
     private let lock = NSLock()
     private var count = 0
     private var release: DispatchSemaphore?
-    private let begin: (_ release: DispatchSemaphore) -> Void
+    private let begin: (_ release: DispatchSemaphore, _ expired: @escaping @Sendable () -> Void) -> Void
     private let linger: DispatchTimeInterval
     /// Counts each time the last user leaves, so that a later end doesn't release a newer activity.
     private var generation = 0
@@ -21,10 +21,12 @@ final class KeepAwake: @unchecked Sendable {
     private static let log = Logger(subsystem: "io.github.scooper4711.tabletop-kit", category: "KeepAwake")
 
     /// - Parameters:
-    ///   - begin: Starts an activity that lasts until `release` is signaled. It must return at once: it is called
-    ///     with a lock held, and `release` is only signaled after it returns.
+    ///   - begin: Starts an activity that lasts until `release` is signaled, and calls `expired` if the system ends it
+    ///     first. It must return at once: it is called with a lock held, and `release` is only signaled after it
+    ///     returns.
     ///   - linger: How long the activity outlasts its last user.
-    init(begin: @escaping (_ release: DispatchSemaphore) -> Void = KeepAwake.beginActivity,
+    init(begin: @escaping (_ release: DispatchSemaphore, _ expired: @escaping @Sendable () -> Void) -> Void
+            = KeepAwake.beginActivity,
          linger: DispatchTimeInterval = .milliseconds(500)) {
         self.begin = begin
         self.linger = linger
@@ -41,12 +43,12 @@ final class KeepAwake: @unchecked Sendable {
     var users: Int { lock.withLock { count } }
 
     /// A Mac app isn't suspended while it holds a lock, so there it does nothing.
-    static func beginActivity(_ release: DispatchSemaphore) {
+    static func beginActivity(_ release: DispatchSemaphore, expired: @escaping @Sendable () -> Void) {
         #if os(iOS)
-        ProcessInfo.processInfo.performExpiringActivity(withReason: "Saving the shared library") { expired in
-            // The system calls again with `expired` when the time is up; the work then goes on unprotected.
-            log.debug("Activity \(expired ? "expired" : "started", privacy: .public)")
-            if !expired { release.wait() }
+        ProcessInfo.processInfo.performExpiringActivity(withReason: "Saving the shared library") { isExpired in
+            // The system calls again with `isExpired` when the time is up; the work then goes on unprotected.
+            log.debug("Activity \(isExpired ? "expired" : "started", privacy: .public)")
+            if isExpired { expired() } else { release.wait() }
         }
         #endif
     }
@@ -60,7 +62,7 @@ final class KeepAwake: @unchecked Sendable {
             guard release == nil else { return }
             let semaphore = DispatchSemaphore(value: 0)
             release = semaphore
-            begin(semaphore)
+            begin(semaphore) { [weak self] in self?.expire(semaphore) }
         }
     }
 
@@ -71,6 +73,18 @@ final class KeepAwake: @unchecked Sendable {
             generation += 1
             let ending = generation
             timer.asyncAfter(deadline: .now() + linger) { [weak self] in self?.end(ending) }
+        }
+    }
+
+    /// Lets go of an activity the system ended, so the next use asks for a new one. On the timer's queue: `begin` is
+    /// called with the lock held, so the lock can't be taken in its callback.
+    private func expire(_ semaphore: DispatchSemaphore) {
+        timer.async { [self] in
+            lock.withLock {
+                if release === semaphore { release = nil }
+            }
+            // The activity's first call is still waiting on it.
+            semaphore.signal()
         }
     }
 
