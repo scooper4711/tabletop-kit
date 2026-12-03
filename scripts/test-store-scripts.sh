@@ -67,13 +67,14 @@ cat > "$DIR/bin/xcrun" <<'TOOL'
 case "$2" in
     list) printf '    iPad Pro 13-inch (M5) (16GB) (AAAAAAAA-0000-0000-0000-000000000000) (Shutdown)\n'
           printf '    iPad Pro 13-inch (M5) (BBBBBBBB-0000-0000-0000-000000000000) (Shutdown)\n'
-          printf '    iPhone 18 Pro (CCCCCCCC-0000-0000-0000-000000000000) (Shutdown)\n' ;;
+          printf '    iPhone 18 Pro (CCCCCCCC-0000-0000-0000-000000000000) (Shutdown)\n'
+          printf '    iPhone Duo (DDDDDDDD-0000-0000-0000-000000000000) (Shutdown)\n' ;;
     clone) echo "CLONE-$3" ;;
 esac
 TOOL
 cat > "$DIR/bin/sips" <<'TOOL'
 #!/usr/bin/env bash
-case "$3" in */iphone/*) size=(1206 2622) ;; *) size=(2064 2752) ;; esac
+case "$3" in */iphone/*) size=(1206 2622) ;; */iphone-duo/*) size=(1398 2034) ;; *) size=(2064 2752) ;; esac
 [[ -z "${WRONG_SIZE:-}" ]] || size=(100 100)
 if [[ "$2" == "pixelWidth" ]]; then echo "  pixelWidth: ${size[0]}"; else echo "  pixelHeight: ${size[1]}"; fi
 TOOL
@@ -327,12 +328,20 @@ rm "$LOG"
 SHOTS="$DIR/shots"
 shots() { "$SCRIPTS/store-screenshots.sh" ios/Demo.xcodeproj Demo-iPad "$SHOTS" > /dev/null 2>&1; }
 shots
-check "both devices' pictures are kept"    '[[ -f "$SHOTS/iphone-1-home.png" && -f "$SHOTS/ipad-1-home.png" ]]'
+check "every set's pictures are kept" \
+    '[[ -f "$SHOTS/iphone-1-home.png" && -f "$SHOTS/iphone-duo-1-home.png" && -f "$SHOTS/ipad-1-home.png" ]]'
+check "the iPhone Duo is cloned"           'grep -qF "clone|DDDDDDDD-0000-0000-0000-000000000000|" "$LOG"'
 check "the exact iPad model is cloned"     'grep -qF "clone|BBBBBBBB-0000-0000-0000-000000000000|" "$LOG"'
 check "the app's UI tests are run"         'grep -qF -- "-only-testing:DemoUITests/StoreScreenshots|" "$LOG"'
-check "each clone is erased"               '[[ "$(grep -c "|erase|" "$LOG")" == 2 ]]'
-check "each clone is deleted"              '[[ "$(grep -c "|delete|" "$LOG")" == 2 ]]'
+check "each clone is erased"               '[[ "$(grep -c "|erase|" "$LOG")" == 3 ]]'
+check "each clone is deleted"              '[[ "$(grep -c "|delete|" "$LOG")" == 3 ]]'
 check "the status bar is fixed"            'grep -qF "|status_bar|" "$LOG"'
+echo old > "$SHOTS/iphone-duo-9-gone.png"
+SETS=iphone shots
+check "a set replaces only its own"        '[[ -f "$SHOTS/iphone-duo-9-gone.png" ]]'
+SETS=iphone-duo shots
+check "and its old pictures go"            '[[ ! -f "$SHOTS/iphone-duo-9-gone.png" && -f "$SHOTS/iphone-1-home.png" ]]'
+check "an unknown set is refused"          '! SETS=watch shots'
 echo kept > "$SHOTS/iphone-1-home.png"
 check "a failed test is refused"           '! FAIL_TESTS=1 shots'
 check "a wrong size is refused"            '! WRONG_SIZE=1 shots'
@@ -340,4 +349,7 @@ check "a failure keeps the pictures"       '[[ "$(cat "$SHOTS/iphone-1-home.png"
 check "the Mac script wants an app"        '[[ "$("$SCRIPTS/store-screenshots-mac.sh" 2>&1 || true)" == *"usage: "* ]]'
 MAC_ERROR="$("$SCRIPTS/store-screenshots-mac.sh" "$DIR/none" x.png 2>&1 || true)"
 check "the Mac script wants a bundle"      '[[ "$MAC_ERROR" == *"is not an app bundle"* ]]'
+mkdir -p "$DIR/Demo.app"
+MAC_ERROR="$(APPEARANCE=sepia "$SCRIPTS/store-screenshots-mac.sh" "$DIR/Demo.app" x.png 2>&1 || true)"
+check "the Mac script wants light or dark" '[[ "$MAC_ERROR" == *"APPEARANCE must be light or dark"* ]]'
 echo "store scripts: all checks passed"

@@ -8,7 +8,7 @@
 #
 # BEFORE_CAPTURE  a file of AppleScript to run in System Events, with the app's process as `appProcess`, after the
 #                 window is sized and before it is captured (to open a panel, pick a menu item)
-# (The app always launches in the light appearance, whatever the Mac is set to.)
+# APPEARANCE      light (the default) or dark, whatever the Mac is set to
 # SETTLE_SECONDS  how long to wait after launching and after BEFORE_CAPTURE (default 6)
 # LAUNCH_ENV     environment variables to give the app, as "NAME=value NAME=value" (no spaces in values)
 # OPEN_FILE      a document to open with the app (a sheet, a map)
@@ -26,6 +26,7 @@ fail() { echo "store-screenshots-mac failed: $1" >&2; exit 1; }
 main() {
     [[ -n "$APP" && -n "$OUT_FILE" ]] || fail "usage: store-screenshots-mac.sh <app-bundle> <out-file.png> [args]"
     [[ -d "$APP" ]] || fail "$APP is not an app bundle"
+    [[ "${APPEARANCE:-light}" == light || "$APPEARANCE" == dark ]] || fail "APPEARANCE must be light or dark"
     local process executable
     executable="$(plutil -extract CFBundleExecutable raw "$APP/Contents/Info.plist")"
     process="$(basename "$APP" .app)"
@@ -37,7 +38,7 @@ main() {
     bundle="$(cd "$(dirname "$APP")" && pwd)/$(basename "$APP")"
     [[ -z "${OPEN_FILE:-}" ]] || documents+=("$OPEN_FILE")
     open -a "$bundle" ${documents[@]+"${documents[@]}"} ${environment[@]+"${environment[@]}"} \
-        --args -NSRequiresAquaSystemAppearance YES "$@"
+        --args $(appearance_arguments) "$@"
     sleep "$SETTLE"
     size_window "$process"
     [[ -z "${BEFORE_CAPTURE:-}" ]] || run_before_capture "$process"
@@ -45,6 +46,14 @@ main() {
     park_mouse
     capture "$process"
     [[ "${KEEP_RUNNING:-0}" == 1 ]] || osascript -e "tell application \"$process\" to quit"
+}
+
+# The launch arguments that set the app's appearance from APPEARANCE.
+appearance_arguments() {
+    case "${APPEARANCE:-light}" in
+        light) echo "-NSRequiresAquaSystemAppearance YES" ;;
+        dark) echo "-NSRequiresAquaSystemAppearance NO -AppleInterfaceStyle Dark" ;;
+    esac
 }
 
 # Usage: size_window <process>; puts the frontmost window at a fixed place, 1440x900.
