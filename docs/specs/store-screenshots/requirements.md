@@ -22,4 +22,5 @@ Each app's App Store screenshots are made from its demo library by one command, 
 - R2.4 It needs a desktop session with Screen Recording and Accessibility for the terminal, so it runs on a Mac
   someone is logged in to, never on the CI mini. It refuses to run when the app is already open, which could be
   someone's own copy.
-
+- R2.5 With `CAPTURE=area` the picture is the screen where the window is, so the panels, sheets and other windows
+  over it (a print panel, a Settings window moved there) are in it.

@@ -352,4 +352,6 @@ check "the Mac script wants a bundle"      '[[ "$MAC_ERROR" == *"is not an app b
 mkdir -p "$DIR/Demo.app"
 MAC_ERROR="$(APPEARANCE=sepia "$SCRIPTS/store-screenshots-mac.sh" "$DIR/Demo.app" x.png 2>&1 || true)"
 check "the Mac script wants light or dark" '[[ "$MAC_ERROR" == *"APPEARANCE must be light or dark"* ]]'
+MAC_ERROR="$(CAPTURE=screen "$SCRIPTS/store-screenshots-mac.sh" "$DIR/Demo.app" x.png 2>&1 || true)"
+check "and a window or its area"           '[[ "$MAC_ERROR" == *"CAPTURE must be window or area"* ]]'
 echo "store scripts: all checks passed"
