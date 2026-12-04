@@ -23,6 +23,7 @@ let package = Package(
         .library(name: "TablesideSyncUI", targets: ["TablesideSyncUI"]),
         .executable(name: "CardArtImport", targets: ["CardArtImport"]),
         .library(name: "DemoLibrary", targets: ["DemoLibrary"]),
+        .library(name: "OrganizedPlay", targets: ["OrganizedPlay"]),
         .executable(name: "DemoLibraryTool", targets: ["DemoLibraryTool"])
     ],
     targets: [
@@ -60,6 +61,8 @@ let package = Package(
         .target(name: "DemoLibrary", dependencies: ["ArtExtraction", "ArtExtractionTestSupport"]),
         .executableTarget(name: "DemoLibraryTool", dependencies: ["DemoLibrary"]),
         .testTarget(name: "DemoLibraryTests",
-                    dependencies: ["DemoLibrary", "ArtExtraction", "ArtExtractionTestSupport"])
+                    dependencies: ["DemoLibrary", "ArtExtraction", "ArtExtractionTestSupport"]),
+        .target(name: "OrganizedPlay"),
+        .testTarget(name: "OrganizedPlayTests", dependencies: ["OrganizedPlay"])
     ]
 )
