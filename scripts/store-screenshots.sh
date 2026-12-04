@@ -32,12 +32,18 @@ trap cleanup EXIT
 
 main() {
     local set
+    # Every name is checked before the first set is shot, which takes minutes.
+    for set in ${SETS:-iphone iphone-duo ipad}; do
+        case "$set" in
+            iphone | iphone-duo | ipad) ;;
+            *) fail "unknown set $set: use iphone, iphone-duo or ipad" ;;
+        esac
+    done
     for set in ${SETS:-iphone iphone-duo ipad}; do
         case "$set" in
             iphone) shoot iphone "${IPHONE_MODEL:-iPhone 18 Pro}" 1206 2622 ;;
             iphone-duo) shoot iphone-duo "${IPHONE_DUO_MODEL:-iPhone Duo}" 1398 2034 ;;
             ipad) shoot ipad "${IPAD_MODEL:-iPad Pro 13-inch (M5)}" 2064 2752 ;;
-            *) fail "unknown set $set: use iphone, iphone-duo or ipad" ;;
         esac
     done
     mkdir -p "$OUT_DIR"

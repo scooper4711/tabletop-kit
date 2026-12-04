@@ -342,6 +342,7 @@ check "a set replaces only its own"        '[[ -f "$SHOTS/iphone-duo-9-gone.png"
 SETS=iphone-duo shots
 check "and its old pictures go"            '[[ ! -f "$SHOTS/iphone-duo-9-gone.png" && -f "$SHOTS/iphone-1-home.png" ]]'
 check "an unknown set is refused"          '! SETS=watch shots'
+check "a later unknown set is refused too"  '! SETS="iphone watch" shots'
 echo kept > "$SHOTS/iphone-1-home.png"
 check "a failed test is refused"           '! FAIL_TESTS=1 shots'
 check "a wrong size is refused"            '! WRONG_SIZE=1 shots'
