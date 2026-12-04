@@ -28,6 +28,9 @@ Swift libraries shared by three of the [Tableside Toolkit](#the-apps) apps,
   it comes from, and stops the import when a book can't be attributed. Its catalog of books is
   `Sources/SourceAttribution/Resources/source-catalog.json`; what's still missing from it is in
   [docs/source-attribution-gaps.md](docs/source-attribution-gaps.md) (`make attribution-gaps` regenerates it).
+- **OrganizedPlay** looks up the adventures Paizo published for Organized Play on Warhorn, with their levels and
+  covers, for Chronicle Keeper and Turnkeeper. It sends only the text being searched for, to warhorn.net, and loads
+  covers only from Paizo's and Warhorn's servers. It keeps the user's paizo.com sign-in in the Keychain.
 
 It contains no Paizo art or text, and works only with PDFs you supply. Pathfinder and Starfinder are trademarks
 of Paizo Inc.

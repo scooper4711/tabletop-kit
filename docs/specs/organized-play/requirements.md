@@ -1,0 +1,59 @@
+# Organized Play: requirements
+
+Chronicle Keeper and Turnkeeper both look up Paizo's Organized Play adventures
+on Warhorn and keep the user's paizo.com sign-in. This library holds the one
+copy of both, moved from Chronicle Keeper (tabletop-kit#144). Chronicle Keeper
+switches to it in its own PR; Turnkeeper uses it for the scenario lookup and
+for reporting sessions to Paizo.
+
+## R1 Campaigns
+- R1.1 The library knows the four Organized Play campaigns: Pathfinder Society
+  first and second edition and Starfinder Society first and second edition,
+  with the codes Warhorn and paizo.com give them (PFS1, PFS2, SFS1, SFS2).
+- R1.2 Campaigns sort second-edition Pathfinder first, then second-edition
+  Starfinder, then the first editions.
+
+## R2 Looking up published adventures
+- R2.1 A search takes the typed text and the campaigns to look in, and returns
+  the adventures Paizo published in those campaigns whose name contains it,
+  and whether the search read every match.
+- R2.2 Warhorn names a scenario "PFS2 6-04: An Enkindled Carnival". A number
+  ("6-04", "#6–0", "10-") is searched for under each campaign's code
+  ("PFS2 6-04"), since the number alone is in thousands of names.
+- R2.3 Text shorter than three characters that isn't a number, or a search in
+  no campaign, asks Warhorn nothing.
+- R2.4 A search reads at most 15 pages of 100 scenarios, and says it is
+  incomplete when there are more. Warhorn allows 300 requests in five
+  minutes, so the app debounces typing and cancels a search that is out of
+  date.
+- R2.5 Entries an event made for itself, other games' scenarios and stand-ins
+  ("Scenario Pending", "Infinite Scenario") are left out.
+- R2.6 An adventure has its campaign, its title spelled the way paizo.com spells
+  it ("#6-04: An Enkindled Carnival", "Bounty #10: Hillcross Roundup"), its
+  code (the part before the first colon, "#6-04" or "Bounty #10", empty when
+  there is none), its levels, whether it is repeatable, and its cover.
+- R2.7 One adventure is listed once, sorted by campaign (R1.2), then by title
+  with numbers in order ("#6-04" before "#6-10").
+- R2.8 A cover is kept only from Paizo's servers (paizo.com, its store's folder
+  on BigCommerce) and Warhorn's (imgix, its own S3 buckets), so the app never
+  sends the user's address to a server its privacy policy doesn't name.
+- R2.9 A failure says what failed and why: Warhorn's HTTP status, its request to
+  slow down (429), its own error message, or an answer the library can't read.
+  An app can tell being offline apart from other failures.
+- R2.10 Only the searched text is sent to Warhorn. Tests stand in for the
+  network.
+
+## R3 The paizo.com sign-in
+- R3.1 The library keeps one paizo.com account (email and password) between
+  launches, and can load, save and delete it.
+- R3.2 The account is an internet password for paizo.com in the
+  data-protection keychain, synchronized with iCloud Keychain, so it reaches
+  the user's other devices. A build without that entitlement (ad hoc) keeps it
+  in the login keychain instead.
+- R3.3 Saving replaces the account kept before. Deleting an account that isn't
+  there succeeds.
+- R3.4 A Keychain failure says which operation failed and the Keychain's
+  reason.
+- R3.5 An in-memory store stands in for the Keychain in tests and demos. The CI
+  runner has no login Keychain, so the one test of the real Keychain runs only
+  in a desktop session.
