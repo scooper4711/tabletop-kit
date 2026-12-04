@@ -25,7 +25,9 @@ to what doesn't depend on Chronicle Keeper's models.
   paizo.com's scenario dropdown by the adventure's `code` prefix.
 - **`CoverHost.isAllowed(_:)`.** The cover allowlist (R2.8).
 - **`HTTPClient`.** `send(_:) async throws -> HTTPResponse` (data, status,
-  final URL). `URLSessionHTTPClient` sends through a `URLSession`; tests use a
+  final URL). `URLSessionHTTPClient` sends through a `URLSession`, by default
+  its own ephemeral one with no URL cache, so a paizo.com sign-in's cookies
+  stay in memory and no cookie Warhorn sets is sent elsewhere; tests use a
   stub.
 - **`CatalogError`** (`operation`, `reason`) for the failures of R2.9, and
   `CatalogError.isOffline(_:)` for the `URLError` codes that mean no

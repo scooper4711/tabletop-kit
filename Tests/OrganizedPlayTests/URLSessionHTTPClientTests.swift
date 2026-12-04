@@ -30,4 +30,11 @@ struct URLSessionHTTPClientTests {
         #expect(response.data == Data("teapot".utf8))
         #expect(response.finalURL == url)
     }
+
+    @Test func theDefaultSessionKeepsNothingOnDisk() {
+        let configuration = URLSessionHTTPClient.ephemeralSession().configuration
+        #expect(configuration.urlCache == nil)
+        #expect(configuration.requestCachePolicy == .reloadIgnoringLocalCacheData)
+        #expect(configuration.httpCookieStorage !== HTTPCookieStorage.shared)
+    }
 }

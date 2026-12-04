@@ -17,12 +17,21 @@ public protocol HTTPClient: Sendable {
     func send(_ request: URLRequest) async throws -> HTTPResponse
 }
 
-/// `HTTPClient` backed by a `URLSession`.
+/// `HTTPClient` backed by a `URLSession`. By default the session is ephemeral: its cookies, such as a paizo.com
+/// sign-in, and its cache stay in memory and are never written to disk or sent with another client's requests.
 public struct URLSessionHTTPClient: HTTPClient {
     private let session: URLSession
 
-    public init(session: URLSession = .shared) {
+    public init(session: URLSession = URLSessionHTTPClient.ephemeralSession()) {
         self.session = session
+    }
+
+    /// A session of its own that keeps cookies in memory only and caches nothing.
+    public static func ephemeralSession() -> URLSession {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.urlCache = nil
+        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+        return URLSession(configuration: configuration)
     }
 
     public func send(_ request: URLRequest) async throws -> HTTPResponse {
