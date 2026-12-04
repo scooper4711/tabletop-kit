@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
-# Makes an app's App Store screenshots by running its StoreScreenshots UI tests on a fresh iPhone and iPad simulator.
+# Makes an app's App Store screenshots by running its StoreScreenshots UI tests on a fresh iPhone, iPhone Duo and iPad
+# simulator.
 # Specified in docs/specs/store-screenshots. A failure leaves the output folder as it was.
 #
 # Usage: store-screenshots.sh <project> <scheme> <out-dir>
 #
 # UI_TESTS       the UI test target (default: the scheme's name up to its first hyphen, plus "UITests")
-# IPHONE_MODEL   the iPhone simulator (default "iPhone 18 Pro", 1206x2622)
-# IPAD_MODEL     the iPad simulator (default "iPad Pro 13-inch (M5)", 2064x2752)
+# SETS              which sets to make, of iphone, iphone-duo and ipad (default all three); only their old pictures
+#                   are replaced
+# IPHONE_MODEL      the iPhone simulator (default "iPhone 18 Pro", 1206x2622)
+# IPHONE_DUO_MODEL  the iPhone Duo simulator (default "iPhone Duo", 1398x2034; only its main screen is captured)
+# IPAD_MODEL        the iPad simulator (default "iPad Pro 13-inch (M5)", 2064x2752)
 set -euo pipefail
 
 PROJECT="${1:-}"
@@ -27,10 +31,24 @@ cleanup() {
 trap cleanup EXIT
 
 main() {
-    shoot iphone "${IPHONE_MODEL:-iPhone 18 Pro}" 1206 2622
-    shoot ipad "${IPAD_MODEL:-iPad Pro 13-inch (M5)}" 2064 2752
+    local set
+    # Every name is checked before the first set is shot, which takes minutes.
+    for set in ${SETS:-iphone iphone-duo ipad}; do
+        case "$set" in
+            iphone | iphone-duo | ipad) ;;
+            *) fail "unknown set $set: use iphone, iphone-duo or ipad" ;;
+        esac
+    done
+    for set in ${SETS:-iphone iphone-duo ipad}; do
+        case "$set" in
+            iphone) shoot iphone "${IPHONE_MODEL:-iPhone 18 Pro}" 1206 2622 ;;
+            iphone-duo) shoot iphone-duo "${IPHONE_DUO_MODEL:-iPhone Duo}" 1398 2034 ;;
+            ipad) shoot ipad "${IPAD_MODEL:-iPad Pro 13-inch (M5)}" 2064 2752 ;;
+        esac
+    done
     mkdir -p "$OUT_DIR"
-    rm -f "$OUT_DIR"/iphone-*.png "$OUT_DIR"/ipad-*.png
+    # By number, so that clearing "iphone" leaves "iphone-duo" alone.
+    for set in ${SETS:-iphone iphone-duo ipad}; do rm -f "$OUT_DIR/$set"-[0-9]*.png; done
     cp "$WORK_DIR"/final/*.png "$OUT_DIR"/
 }
 
