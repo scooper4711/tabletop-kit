@@ -1,0 +1,42 @@
+# Organized Play: design
+
+A library target, `OrganizedPlay`, depending only on Foundation and Security.
+The files were copied from Chronicle Keeper `b0e019e`
+(`ChronicleKeeperKit/Catalog` and `Networking/Credentials.swift`) and trimmed
+to what doesn't depend on Chronicle Keeper's models.
+
+- **`SocietyCampaign`.** An enum `pathfinder1`, `pathfinder2`, `starfinder1`,
+  `starfinder2` with `shortName` (the Warhorn code), `init?(code:)` and
+  `sortOrder` (R1). It isn't called `Campaign`, which both apps already use
+  for their own models.
+- **`PublishedAdventure`.** What a search returns: `campaign`, `title`,
+  `code`, `levelRange: ClosedRange<Int>?`, `isRepeatable` and `coverArt`.
+  Chronicle Keeper keeps its `AdventureEntry`, which classifies the adventure
+  and matches it to played sessions, and builds it from this.
+- **`WarhornCatalog`** (`AdventureSearching`). `adventures(matching:in:)` turns
+  the text into search texts (`searchTexts(for:campaigns:)`, R2.2–R2.3), reads
+  each one's pages in a task group (R2.4), and merges them: duplicates by
+  campaign and title are dropped, then sorted (R2.7). Each page is a GraphQL
+  `globalScenarios` query to `https://warhorn.net/graphql` (`WarhornQuery`),
+  read by `WarhornPage`.
+- **`WarhornScenario`.** The decoded node. `adventure` is nil for custom,
+  stand-in or unknown-campaign entries (R2.5); `title(from:)` rewrites
+  Warhorn's name into paizo.com's spelling (R2.6). Turnkeeper matches
+  paizo.com's scenario dropdown by the adventure's `code` prefix.
+- **`CoverHost.isAllowed(_:)`.** The cover allowlist (R2.8).
+- **`HTTPClient`.** `send(_:) async throws -> HTTPResponse` (data, status,
+  final URL). `URLSessionHTTPClient` sends through a `URLSession`; tests use a
+  stub.
+- **`CatalogError`** (`operation`, `reason`) for the failures of R2.9, and
+  `CatalogError.isOffline(_:)` for the `URLError` codes that mean no
+  connection. What to tell the user stays with each app.
+- **Credentials.** `Credentials` (email, password, `isComplete`), the
+  `CredentialStore` protocol, `InMemoryCredentialStore` (an `NSLock`, R3.5)
+  and `KeychainCredentialStore(server:)`: `save` deletes, then adds a
+  `kSecClassInternetPassword` with `kSecAttrSynchronizable` to the
+  data-protection keychain, falling back to the login keychain on
+  `errSecMissingEntitlement`; `load` tries both; `delete` removes from both,
+  ignoring not-found and missing-entitlement (R3.2–R3.3). `KeychainError`
+  carries the operation and the `OSStatus` (R3.4). The real-Keychain test uses
+  its own server name and is enabled only when `CGSessionCopyCurrentDictionary()`
+  finds a desktop session.
