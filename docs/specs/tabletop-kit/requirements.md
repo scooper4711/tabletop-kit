@@ -170,4 +170,6 @@ share. It contains no Paizo art or text.
   Open Game License, the ORC License and fonts' licenses), read from a folder the app bundles. On the iPad each
   opens on its own page; on the Mac the texts follow the credits in the About panel. A Markdown file shows as
   readable text, without its markup: a table, such as the condition icons' credits, shows one line per row.
+- R6.5 The license texts are prepared when the app is built, and read once per launch: opening the app or a
+  document never parses them.
 
