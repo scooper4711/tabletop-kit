@@ -440,6 +440,11 @@ everything about campaigns and fights stay in Turnkeeper.
   markup, links become "text (URL)", table rows become lines of cells joined by " · " (the separator row is
   dropped), bullets become "•", and a line of 72 characters or more is joined with the plain line after it, since
   files wrap paragraphs by hand.
+- Prepared licenses (R6.5): an app's import step runs `swift run LicenseTextTool <folder>` (or calls
+  `LicenseText.prepare(folder:)`) after copying the license files, which writes their plain texts to
+  `licenses.json` in the folder. `AboutInfo.licensed(by:)` reads that file (`LicenseText.bundled(in:)`) and falls
+  back to the text files when it's missing or unreadable. Apps keep their `AboutInfo` in a `static let`: as a
+  computed property it was rebuilt on every evaluation of the app's `body`.
 
 ## Empty window (`AppNotices`)
 `EmptyWindowView` is a `ContentUnavailableView` with the title and symbol as its label, the message as its
