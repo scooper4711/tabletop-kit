@@ -29,10 +29,11 @@ public struct AboutInfo: Sendable {
         self.licenses = licenses
     }
 
-    /// The same screen with the licenses in the folder (`LicenseText.all(in:)`).
+    /// The same screen with the licenses in the folder (`LicenseText.bundled(in:)`): its prepared file when the
+    /// app's build wrote one. Keep the result in a `static let`: it reads files.
     public func licensed(by folder: URL) -> AboutInfo {
         AboutInfo(appName: appName, tagline: tagline, credits: credits, contactURL: contactURL,
-                  licenses: LicenseText.all(in: folder))
+                  licenses: LicenseText.bundled(in: folder))
     }
 
     /// The notice the Community Use Policy prescribes. Its wording is fixed; only the product name is ours.

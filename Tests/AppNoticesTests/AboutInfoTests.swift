@@ -51,6 +51,34 @@ struct AboutInfoTests {
         #expect(LicenseText.all(in: folder.appendingPathComponent("missing")).isEmpty)
     }
 
+    @Test func preparedLicensesAreThePlainTextsAndAreReadFirst() throws {
+        let folder = try licenseFolder(files: ["ORC License.md": "# ORC\n\n**Bold** text"])
+        defer { try? FileManager.default.removeItem(at: folder) }
+        #expect(LicenseText.prepared(in: folder) == nil)
+        try LicenseText.prepare(folder: folder)
+        let prepared = try #require(LicenseText.prepared(in: folder))
+        #expect(prepared == LicenseText.all(in: folder))
+        #expect(prepared.first?.text.contains("**") == false)
+        // The prepared file wins over the text files, which are then never parsed.
+        try "changed".write(to: folder.appendingPathComponent("ORC License.md"), atomically: true, encoding: .utf8)
+        #expect(info.licensed(by: folder).licenses == prepared)
+    }
+
+    @Test func unreadablePreparedFileFallsBackToTheTextFiles() throws {
+        let folder = try licenseFolder(files: ["MIT.txt": "Permission", LicenseText.preparedFileName: "not JSON"])
+        defer { try? FileManager.default.removeItem(at: folder) }
+        #expect(LicenseText.bundled(in: folder) == [LicenseText(title: "MIT", text: "Permission")])
+    }
+
+    private func licenseFolder(files: [String: String]) throws -> URL {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        for (name, text) in files {
+            try text.write(to: folder.appendingPathComponent(name), atomically: true, encoding: .utf8)
+        }
+        return folder
+    }
+
     @MainActor
     @Test func licensePageRenders() {
         let page = LicensePage(license: LicenseText(title: "MIT", text: "Permission is hereby granted…"))
