@@ -42,3 +42,13 @@ to what doesn't depend on Chronicle Keeper's models.
   carries the operation and the `OSStatus` (R3.4). The real-Keychain test uses
   its own server name and is enabled only when `CGSessionCopyCurrentDictionary()`
   finds a desktop session.
+- **Emblems.** `SocietyEmblem` (`pathfinder`, `starfinder`; `init(_:)` from a
+  `SocietyCampaign`) gives `image`, a SwiftUI `Image` loaded once through
+  `NSImage`/`UIImage` from `Bundle.module`, since `Image(_:bundle:)` looks only
+  in asset catalogs on the Mac, and `credit`, R4.3's line. The resources are
+  `organized-play-pf2e` and `organized-play-sf2e` PNGs, 80 points high at 1x,
+  2x and 3x, rendered from `scripts/emblems/*.svg` by
+  `swift scripts/render-emblems.swift` (moved from Field Guide). They're PNGs
+  rather than an asset catalog: on the hosted runner (Xcode 26.6) the Mac didn't
+  find SVG image sets in a package's catalog. The bundle picks the scale, so
+  Turnkeeper's copy into `Generated/Emblems` and its @2x/@3x choice go away.

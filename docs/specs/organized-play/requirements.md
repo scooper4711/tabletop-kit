@@ -57,3 +57,15 @@ for reporting sessions to Paizo.
 - R3.5 An in-memory store stands in for the Keychain in tests and demos. The CI
   runner has no login Keychain, so the one test of the real Keychain runs only
   in a desktop session.
+
+## R4 The Society emblems
+- R4.1 The library draws the Pathfinder Society and Starfinder Society
+  emblems, one per game, for any campaign of that game, from the kit's own
+  resources: an app copies nothing (tabletop-kit#154). Field Guide and
+  Turnkeeper switch to them at their next kit bump.
+- R4.2 An emblem is a template image, black on transparent, that takes the
+  text's color, and stays sharp from a list row's size up to the largest
+  accessibility size, on the iPad, the iPhone and the Mac.
+- R4.3 An app that shows an emblem credits it in its About screen with the
+  library's line: "The Pathfinder Society and Starfinder Society emblems are
+  trademarks of Paizo Inc."
