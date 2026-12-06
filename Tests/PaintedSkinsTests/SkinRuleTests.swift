@@ -79,7 +79,7 @@ struct SkinRuleTests {
     func rowInk(table: SkinTable, look: SkinRowLook) throws {
         for state in SkinRowState.allCases {
             let face = try #require(table.faces[look.slot(state)])
-            for color in [0x101010, 0x3A2A1C, 0x2E4450, 0x5A1414, 0xE8DCC8, 0xF8F8F0] as [HexColor] {
+            for color in [0x101010, 0x3A2A1C, 0x2E4450, 0x5A1312, 0xE8DCC8, 0xF8F8F0] as [HexColor] {
                 #expect(face.leastContrast(.color(color)) >= Contrast.readable, "\(look) \(state) \(color.value)")
             }
         }

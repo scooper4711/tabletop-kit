@@ -26,9 +26,8 @@ extension SkinGroup {
         ArtPiece(name: "starship-rail-corner", packPath: "spacedepotui/SpaceDepotUI_png/frame_br_02.png")
     ]
 
-    private static let formsPieces: [ArtPiece] = [
-        ArtPiece(name: "parchment-list-header", packPath: "fantasygui/fantasy_gui_png/text_bg_04.png")
-    ]
+    // The list header is a band of red since #153; its old piece is in `SkinArtManifest.retired`.
+    private static let formsPieces: [ArtPiece] = []
 
     private static let levelsPieces: [ArtPiece] = [
         ArtPiece(name: "parchment-pennant", packPath: "fantasygui/fantasy_gui_png/banner_01_01.png"),

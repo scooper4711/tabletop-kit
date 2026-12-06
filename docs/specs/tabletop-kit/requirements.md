@@ -136,7 +136,9 @@ share. It contains no Paizo art or text.
   app's folder.
 - R5a.9 Rows are name plates: carved stone in Parchment, crimson unless the app asks for another color, and hexagons in
   Starship. An app can have a list in Parchment's paper banners instead, also in its own color; Starship draws its
-  plates for them. A row's ink is the one that reads on its color.
+  plates for them. A row's ink is the one that reads on its color. Parchment's red and gold are the Player Core's
+  (crimson 5A1312, gold DDBC75, from its chapter tabs): the stone, the selection's frame and edge, the accent ink and
+  the list header, a plain band of the red.
 - R5a.20 An edge says what it holds: `subject` is the one thing a pane shows, `section` a part of a screen that holds
   many things, `note` words or a part of a larger thing. The three differ in every skin. Frames don't nest, and state is
   never shown by an edge. A frame's corners keep their size at any height, its rails repeat rather than stretch, and it
