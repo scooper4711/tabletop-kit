@@ -1,7 +1,8 @@
 import Bestiary
 import SwiftUI
 
-let starfinderCyan = Color(hex: 0x3FD4F0)
+/// The glowing cyan of a Starfinder terminal: its type, edge and scanlines.
+public let starfinderCyan = Color(hex: 0x3FD4F0)
 let starfinderSteel = Color(hex: 0xC9D3D8)
 
 /// A Starfinder card's front: a dark panel in steel corner brackets, the name on a cyan bar, the level in a bronze

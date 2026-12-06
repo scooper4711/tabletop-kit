@@ -188,9 +188,12 @@ struct TerminalPlate: View {
     }
 }
 
-/// A hexagon as wide as it needs to be, its left and right ends pointed at half its height.
-struct ElongatedHexagon: Shape {
-    func path(in rect: CGRect) -> Path {
+/// A hexagon as wide as it needs to be, its left and right ends pointed at half its height: a Starfinder terminal's
+/// plate.
+public struct ElongatedHexagon: Shape {
+    public init() {}
+
+    public func path(in rect: CGRect) -> Path {
         let point = rect.height / 2
         return Path { path in
             path.move(to: CGPoint(x: rect.minX + point, y: rect.minY))
@@ -204,14 +207,20 @@ struct ElongatedHexagon: Shape {
     }
 }
 
-/// Faint horizontal lines, as on an old screen.
-struct Scanlines: View {
-    var body: some View {
+/// Faint horizontal lines, as on an old screen, in a terminal's color.
+public struct Scanlines: View {
+    private let color: Color
+
+    public init(color: Color = starfinderCyan) {
+        self.color = color
+    }
+
+    public var body: some View {
         Canvas { context, size in
             var line: CGFloat = 0
             while line < size.height {
                 context.fill(Path(CGRect(x: 0, y: line, width: size.width, height: 1)),
-                             with: .color(starfinderCyan.opacity(0.08)))
+                             with: .color(color.opacity(0.08)))
                 line += 3
             }
         }
