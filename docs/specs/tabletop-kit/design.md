@@ -348,6 +348,7 @@ everything about campaigns and fights stay in Turnkeeper.
 - `NameRibbon` centers the name at 27% of the ribbon's height, the middle of its banner (rows 0–123 of 225).
   `TerminalPlate` fills an `ElongatedHexagon` (points at half its height) with near-black glass, `Scanlines` every
   3 points, a cyan edge with a glow, and the name in semibold monospaced cyan with two glow shadows and a `_`.
+  `ElongatedHexagon`, `Scanlines(color:)` and `starfinderCyan` are public (R5.2).
 - `ConditionTags` (after `TraitChips` on both fronts) draws the presenter's conditions as capsules with
   `ConditionLabel`'s text and color (moved from Turnkeeper's strip chips). A tag opens a `GlossaryPopover` of
   `GlossaryEntry(id: "condition.<slug>", category: "Condition")` built from `BestiaryStore.condition(_:)`, when
@@ -430,6 +431,11 @@ everything about campaigns and fights stay in Turnkeeper.
 - `skinListRow(_:look:tint:on:flat:)` paints through `listRowBackground`. A row's background sees only the environment set above
   the list, so the row reads `\.skin` in its content and hands it on, and one list can mix skins. It lies on the
   ground's color, which hides the system's selection at the face's corners.
+- `SkinPage.swift` holds the page's helpers (R5a.24). `quiet()` is `skinInk(.secondary)`, `.secondary` in Flat.
+  `skinnedPage(bar:)` hides the scroll background and puts `SkinBackground` behind the page; `.painted` fills the
+  navigation bar (the Mac's window toolbar) with the bar face's ground, `.clear` leaves it clear in light ink on iOS.
+  `systemLook()` gives a sheet Flat, no skin ink, the primary style, no tint, and the color scheme that
+  `recordingDeviceColorScheme()` kept in `\.deviceColorScheme` above the face; with none kept, the one it is in.
 - `SkinArtImport PACKS OUTPUT [EXTRA_PIECES.json]` copies the manifest and an app's pieces, 1.2 MB without any.
 
 ## About screen (`AppNotices`)

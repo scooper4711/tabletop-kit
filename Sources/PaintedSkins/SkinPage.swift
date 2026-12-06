@@ -1,0 +1,115 @@
+import SwiftUI
+
+/// What a painted page does with the bar over it (tabletop-kit#152).
+public enum SkinPageBar: Sendable {
+    /// The navigation bar, and the Mac's window toolbar, in the skin's bar color.
+    case painted
+    /// The bar stays clear over the background, in light ink on iOS: a filled one would cover the iPad's large title,
+    /// or a Mac toolbar that spans a column of another look.
+    case clear
+}
+
+// The helpers are disfavored: an app that still has its own copy of one (Chronicle Keeper's and Turnkeeper's, before
+// they adopt these) calls its own instead of meeting an ambiguity, so a minor release doesn't break its build.
+extension View {
+    /// Small, secondary text: the face's own quiet ink, as half of a painted ink isn't readable. Flat, `.secondary`.
+    @_disfavoredOverload
+    public func quiet() -> some View {
+        skinInk(.secondary) { $0.foregroundStyle(.secondary) }
+    }
+
+    /// The skin's background behind a page, with the scroll background hidden, and the bar over it. Flat is left as
+    /// it is.
+    @_disfavoredOverload
+    public func skinnedPage(bar: SkinPageBar = .painted) -> some View {
+        modifier(SkinnedPage(bar: bar))
+    }
+
+    /// The system's own look, for a sheet opened from inside a painted face: its ground is the system's, so the face's
+    /// skin, ink and color scheme must not reach it. Flat is left as it is. The color scheme comes back only where
+    /// `recordingDeviceColorScheme()` is applied above the face.
+    @_disfavoredOverload
+    public func systemLook() -> some View {
+        modifier(SystemLook())
+    }
+
+    /// Keeps the device's color scheme for `systemLook()`, where a painted face inside may change it. Apply it where
+    /// the skin is set.
+    @_disfavoredOverload
+    public func recordingDeviceColorScheme() -> some View {
+        modifier(RecordingDeviceColorScheme())
+    }
+}
+
+extension EnvironmentValues {
+    /// The device's color scheme, recorded above a face that may change it; nil where nothing recorded it.
+    @Entry public var deviceColorScheme: ColorScheme?
+}
+
+private struct SkinnedPage: ViewModifier {
+    let bar: SkinPageBar
+    @Environment(\.skin) private var skin
+
+    func body(content: Content) -> some View {
+        if skin.id == .flat {
+            content
+        } else {
+            let page = content
+                .scrollContentBackground(.hidden)
+                .background { SkinBackground { Color.clear }.ignoresSafeArea() }
+            switch (bar, skin.face(.bar)) {
+            case (.painted, let face?): page.paintedBar(face.ground.color)
+            default: page.clearBar()
+            }
+        }
+    }
+}
+
+private extension View {
+    func paintedBar(_ color: Color) -> some View {
+        #if os(iOS)
+        toolbarBackground(color, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+        #else
+        toolbarBackground(color, for: .windowToolbar)
+            .toolbarBackground(.visible, for: .windowToolbar)
+            .toolbarColorScheme(.dark, for: .windowToolbar)
+        #endif
+    }
+
+    @ViewBuilder func clearBar() -> some View {
+        #if os(iOS)
+        toolbarColorScheme(.dark, for: .navigationBar)
+        #else
+        self
+        #endif
+    }
+}
+
+private struct SystemLook: ViewModifier {
+    @Environment(\.skin) private var skin
+    @Environment(\.deviceColorScheme) private var deviceScheme
+    @Environment(\.colorScheme) private var scheme
+
+    func body(content: Content) -> some View {
+        if skin.id == .flat {
+            content
+        } else {
+            content
+                .foregroundStyle(Color.primary)
+                .tint(nil)
+                .environment(\.skinInk, nil)
+                .environment(\.skin, .flat)
+                .environment(\.colorScheme, deviceScheme ?? scheme)
+        }
+    }
+}
+
+private struct RecordingDeviceColorScheme: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+
+    func body(content: Content) -> some View {
+        content.environment(\.deviceColorScheme, scheme)
+    }
+}

@@ -101,7 +101,8 @@ share. It contains no Paizo art or text.
   a painted landscape picked by its traits (undead and spirits in haunted ruins, fiends and fire on lava, cold in
   snow, earth, dragons and giants in a canyon, the rest in a meadow), its name centered on the banner of a parchment
   ribbon; Starfinder glowing on a dark texture, its name on a terminal plate, an elongated hexagon of dark glass with
-  scanlines and glowing monospaced type.
+  scanlines and glowing monospaced type. The plate's shape, its scanlines and its cyan are public, for an app's own
+  terminal rows (tabletop-kit#152).
 - R5.3 The cards are drawn with UI art from the user's own Rexard packs, which can't be published: `CardArtImport`
   copies the pieces from the packs into an app's folder at build time, and the app passes that folder to the
   cards. Without a piece, the card draws plain color in its place.
@@ -156,6 +157,9 @@ share. It contains no Paizo art or text.
 - R5a.23 A grouped form keeps the system's rows, swipe actions, reordering and VoiceOver; painted, each of its sections
   has an edge's face, as one piece however many rows it holds, on the iPad, the iPhone and the Mac. Its headers and
   footers lie on the background and take its ink. Two sections' frames don't touch.
+- R5a.24 The apps share a page's helpers (tabletop-kit#152): quiet text in the face's secondary ink; a painted page
+  with the skin's background behind it and its bar either in the skin's color or clear; and the system's own look
+  for a sheet opened from painted content, in the device's color scheme. Flat, each leaves the page as it is.
 
 ## R6a Empty window (`AppNotices`)
 - R6a.1 A newly opened window of Pluck and Mapsmith, before a file is open, shows the same view: a title, the
