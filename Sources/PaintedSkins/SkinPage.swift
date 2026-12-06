@@ -9,14 +9,18 @@ public enum SkinPageBar: Sendable {
     case clear
 }
 
+// The helpers are disfavored: an app that still has its own copy of one (Chronicle Keeper's and Turnkeeper's, before
+// they adopt these) calls its own instead of meeting an ambiguity, so a minor release doesn't break its build.
 extension View {
     /// Small, secondary text: the face's own quiet ink, as half of a painted ink isn't readable. Flat, `.secondary`.
+    @_disfavoredOverload
     public func quiet() -> some View {
         skinInk(.secondary) { $0.foregroundStyle(.secondary) }
     }
 
     /// The skin's background behind a page, with the scroll background hidden, and the bar over it. Flat is left as
     /// it is.
+    @_disfavoredOverload
     public func skinnedPage(bar: SkinPageBar = .painted) -> some View {
         modifier(SkinnedPage(bar: bar))
     }
@@ -24,12 +28,14 @@ extension View {
     /// The system's own look, for a sheet opened from inside a painted face: its ground is the system's, so the face's
     /// skin, ink and color scheme must not reach it. Flat is left as it is. The color scheme comes back only where
     /// `recordingSystemColorScheme()` is applied above the face.
+    @_disfavoredOverload
     public func systemLook() -> some View {
         modifier(SystemLook())
     }
 
     /// Keeps the device's color scheme for `systemLook()`, where a painted face inside may change it. Apply it where
     /// the skin is set.
+    @_disfavoredOverload
     public func recordingSystemColorScheme() -> some View {
         modifier(RecordingSystemColorScheme())
     }
