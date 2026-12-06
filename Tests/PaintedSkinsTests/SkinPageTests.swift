@@ -38,7 +38,7 @@ struct SkinPageTests {
     func systemLook(device: ColorScheme) throws {
         try components.withSkins { (skin: Skin) throws in
             let seen = try look { $0.systemLook().skinPanel { $0 }.environment(\.skin, skin)
-                .recordingSystemColorScheme().environment(\.colorScheme, device) }
+                .recordingDeviceColorScheme().environment(\.colorScheme, device) }
             #expect(!seen.isEmpty)
             #expect(seen.allSatisfy { $0.skin == .flat && $0.ink == nil && $0.scheme == device })
         }

@@ -435,7 +435,7 @@ everything about campaigns and fights stay in Turnkeeper.
   `skinnedPage(bar:)` hides the scroll background and puts `SkinBackground` behind the page; `.painted` fills the
   navigation bar (the Mac's window toolbar) with the bar face's ground, `.clear` leaves it clear in light ink on iOS.
   `systemLook()` gives a sheet Flat, no skin ink, the primary style, no tint, and the color scheme that
-  `recordingSystemColorScheme()` kept in `\.systemColorScheme` above the face; with none kept, the one it is in.
+  `recordingDeviceColorScheme()` kept in `\.deviceColorScheme` above the face; with none kept, the one it is in.
 - `SkinArtImport PACKS OUTPUT [EXTRA_PIECES.json]` copies the manifest and an app's pieces, 1.2 MB without any.
 
 ## About screen (`AppNotices`)

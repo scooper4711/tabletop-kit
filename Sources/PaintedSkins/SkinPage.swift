@@ -27,7 +27,7 @@ extension View {
 
     /// The system's own look, for a sheet opened from inside a painted face: its ground is the system's, so the face's
     /// skin, ink and color scheme must not reach it. Flat is left as it is. The color scheme comes back only where
-    /// `recordingSystemColorScheme()` is applied above the face.
+    /// `recordingDeviceColorScheme()` is applied above the face.
     @_disfavoredOverload
     public func systemLook() -> some View {
         modifier(SystemLook())
@@ -36,14 +36,14 @@ extension View {
     /// Keeps the device's color scheme for `systemLook()`, where a painted face inside may change it. Apply it where
     /// the skin is set.
     @_disfavoredOverload
-    public func recordingSystemColorScheme() -> some View {
-        modifier(RecordingSystemColorScheme())
+    public func recordingDeviceColorScheme() -> some View {
+        modifier(RecordingDeviceColorScheme())
     }
 }
 
 extension EnvironmentValues {
     /// The device's color scheme, recorded above a face that may change it; nil where nothing recorded it.
-    @Entry public var systemColorScheme: ColorScheme?
+    @Entry public var deviceColorScheme: ColorScheme?
 }
 
 private struct SkinnedPage: ViewModifier {
@@ -89,7 +89,7 @@ private extension View {
 
 private struct SystemLook: ViewModifier {
     @Environment(\.skin) private var skin
-    @Environment(\.systemColorScheme) private var systemScheme
+    @Environment(\.deviceColorScheme) private var deviceScheme
     @Environment(\.colorScheme) private var scheme
 
     func body(content: Content) -> some View {
@@ -101,15 +101,15 @@ private struct SystemLook: ViewModifier {
                 .tint(nil)
                 .environment(\.skinInk, nil)
                 .environment(\.skin, .flat)
-                .environment(\.colorScheme, systemScheme ?? scheme)
+                .environment(\.colorScheme, deviceScheme ?? scheme)
         }
     }
 }
 
-private struct RecordingSystemColorScheme: ViewModifier {
+private struct RecordingDeviceColorScheme: ViewModifier {
     @Environment(\.colorScheme) private var scheme
 
     func body(content: Content) -> some View {
-        content.environment(\.systemColorScheme, scheme)
+        content.environment(\.deviceColorScheme, scheme)
     }
 }
