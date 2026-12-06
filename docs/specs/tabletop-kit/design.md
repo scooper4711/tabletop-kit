@@ -412,6 +412,12 @@ everything about campaigns and fights stay in Turnkeeper.
 - A row's look (`SkinRowLook`) and tint are the caller's. Each state shades the tint (`SkinLayer.shade`), so one color
   gives three; brightening stops short of white. `SkinFace.ink(_:)` picks the first of its inks that is readable on the
   tint. A row's last two are white and black, one of which is readable on any color.
+- `skinForm(_:)` paints a grouped `Form` (R5a.23). On the Mac a grouped form draws each section as a `GroupBox`, and
+  ignores `listRowBackground`: the form gets a `GroupBoxStyle` that paints the edge's face around the section, so a
+  `GroupBox` inside the form is painted too. Each section is padded by its frame's overhang (half a stud plus the
+  reach) so neighbors' frames don't touch. On iOS a section has no view of its own, so each row paints its part of the
+  face with `skinFormRow(_:edge:)`: the whole face drawn 400 points taller past each side another row continues, then
+  cut to the row (`SkinFaceSlice`). The caller names the row's place (`SkinFormRowPosition`), since a row can't know it.
 - `skinPopover(flat:)` paints through `presentationBackground`, which is outside the content's environment, so it hands
   the skin on.
 - A sheet, popover or cover attached inside a painted face inherits the face's ink and color scheme, over the
