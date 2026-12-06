@@ -10,8 +10,8 @@ extension SkinTable {
 
     private static let bright = SkinInk(primary: 0xFFF4DC, secondary: 0xDCC8AA, accent: gold)
     /// The Player Core's deep red and its gold, sampled from its chapter tabs (Stephen, 2026-12-07).
-    static let crimson: HexColor = 0x5A1312
-    static let gold: HexColor = 0xDDBC75
+    public static let crimson: HexColor = 0x5A1312
+    public static let gold: HexColor = 0xDDBC75
     private static let cream: HexColor = 0xDDBD8C
     private static let darkBrown = SkinInk(primary: 0x1C1006, secondary: 0x22150A, accent: 0x3C0A02)
 
