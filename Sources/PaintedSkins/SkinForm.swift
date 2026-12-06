@@ -170,11 +170,13 @@ private struct SkinFormRow: ViewModifier {
 }
 
 /// The part of a section's face that one row shows. Every row draws the same face, as tall as the whole section, moved
-/// up by the rows above it and cut to its own: so the stretch and the tiles run on across the rows.
+/// up by the rows above it and cut to its own: so the stretch and the tiles run on across the rows. A row records its
+/// height when it changes and when the row moves, since a row in a `ForEach` keeps its view when its index changes.
 struct SkinFaceSlice: View {
     let face: SkinFace
     let place: SkinFormRowPlace
     let layout: SkinFormLayout?
+    @State private var height: CGFloat?
 
     var body: some View {
         GeometryReader { geometry in
@@ -186,7 +188,13 @@ struct SkinFaceSlice: View {
                 .offset(y: -span.offset)
         }
         .clipped()
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { layout?.record($0, for: place) }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { measured in
+            height = measured
+            layout?.record(measured, for: place)
+        }
+        .onChange(of: place) { _, moved in
+            if let height { layout?.record(height, for: moved) }
+        }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
