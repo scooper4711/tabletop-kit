@@ -1,36 +1,63 @@
 import SwiftUI
 
-/// Where a row sits in a form's section, which decides the part of the section's face it paints on iOS.
-public enum SkinFormRowPosition: Sendable, Equatable {
-    /// The section's only row: the whole face.
-    case only
-    /// The top row: the face's top and sides.
-    case first
-    /// A row between two others: only the face's sides.
-    case middle
-    /// The bottom row: the face's sides and bottom.
-    case last
+/// Where a row sits in a form's section, for painting its part of the section's face on iOS. `section` names the
+/// section within its form, and `count` is every row the section has, the ones outside a `ForEach` too: a wrong count
+/// paints the face wrongly, never the rows.
+public struct SkinFormRowPlace: Hashable, Sendable {
+    public var section: String
+    public var index: Int
+    public var count: Int
 
-    /// The position of a section's row by its index among `count` rows.
-    public init(index: Int, count: Int) {
-        switch (index == 0, index == count - 1) {
-        case (true, true): self = .only
-        case (true, false): self = .first
-        case (false, true): self = .last
-        case (false, false): self = .middle
-        }
+    public init(section: String, index: Int, count: Int) {
+        self.section = section
+        self.index = index
+        self.count = count
+    }
+}
+
+/// The heights of a section's rows, as they are laid out. A row not laid out yet, such as one scrolled out of a
+/// list's reach, counts as the average of the others.
+struct SkinSectionHeights: Equatable {
+    private(set) var heights: [Int: CGFloat] = [:]
+
+    mutating func record(_ height: CGFloat, at index: Int) {
+        heights[index] = height
     }
 
-    /// How far the face reaches past the row's top and bottom, out of sight: so far that a corner or an edge of the
-    /// face drawn there is cut off.
-    func reach(_ hidden: CGFloat) -> (top: CGFloat, bottom: CGFloat) {
-        switch self {
-        case .only: (0, 0)
-        case .first: (0, hidden)
-        case .middle: (hidden, hidden)
-        case .last: (hidden, 0)
-        }
+    /// Where a row's part lies in the face. The row's own height is the one it has now, which may not be recorded yet.
+    func span(of place: SkinFormRowPlace, height rowHeight: CGFloat) -> SkinFaceSpan {
+        let known = heights.filter { $0.key < place.count && $0.key != place.index }.map(\.value) + [rowHeight]
+        let average = known.reduce(0, +) / CGFloat(known.count)
+        let height = { (index: Int) in index == place.index ? rowHeight : heights[index] ?? average }
+        return SkinFaceSpan(offset: (0..<place.index).map(height).reduce(0, +),
+                            total: (0..<max(place.count, place.index + 1)).map(height).reduce(0, +))
     }
+}
+
+/// Where a row's part lies in its section's face: its offset from the face's top, and the face's whole height.
+struct SkinFaceSpan: Equatable {
+    var offset: CGFloat
+    var total: CGFloat
+}
+
+/// Every section's heights in one form, shared by its rows' backgrounds.
+@MainActor @Observable
+final class SkinFormLayout {
+    private var sections: [String: SkinSectionHeights] = [:]
+
+    func record(_ height: CGFloat, for place: SkinFormRowPlace) {
+        guard sections[place.section]?.heights[place.index] != height else { return }
+        sections[place.section, default: SkinSectionHeights()].record(height, at: place.index)
+    }
+
+    func span(of place: SkinFormRowPlace, height: CGFloat) -> SkinFaceSpan {
+        (sections[place.section] ?? SkinSectionHeights()).span(of: place, height: height)
+    }
+}
+
+extension EnvironmentValues {
+    /// The form's layout, which `skinForm` sets. A row outside one paints its whole face.
+    @Entry var skinFormLayout: SkinFormLayout?
 }
 
 extension View {
@@ -38,22 +65,23 @@ extension View {
     /// as it is.
     ///
     /// On the Mac a form draws each section as a `GroupBox`, which this restyles, so the rows need nothing more. A
-    /// `GroupBox` inside the form gets the section's style too. On iOS a form section has no view of its own: each row
-    /// paints its part of the face with `skinFormRow(_:)`.
+    /// `GroupBox` inside a section keeps the system's look. On iOS a form section has no view of its own: each row
+    /// paints its part of the face with `skinFormRow(_:edge:)`.
     public func skinForm(_ edge: SkinEdge) -> some View {
         modifier(SkinForm(edge: edge))
     }
 
     /// Paints a row's part of its section's face on iOS, where the section has no view of its own (see `skinForm`).
     /// On the Mac and in Flat it does nothing.
-    public func skinFormRow(_ position: SkinFormRowPosition, edge: SkinEdge) -> some View {
-        modifier(SkinFormRow(position: position, edge: edge))
+    public func skinFormRow(_ place: SkinFormRowPlace, edge: SkinEdge) -> some View {
+        modifier(SkinFormRow(place: place, edge: edge))
     }
 }
 
 private struct SkinForm: ViewModifier {
     let edge: SkinEdge
     @Environment(\.skin) private var skin
+    @State private var layout = SkinFormLayout()
 
     func body(content: Content) -> some View {
         if skin.face(edge.slot) == nil {
@@ -67,34 +95,44 @@ private struct SkinForm: ViewModifier {
                 #endif
                 .scrollContentBackground(.hidden)
                 .background { SkinBackground { Color.clear }.ignoresSafeArea() }
+                .environment(\.skinFormLayout, layout)
         }
     }
 }
 
 #if os(macOS)
-/// A Mac form's section in its edge's face, with the room the edge needs.
+/// A Mac form's section in its edge's face, with the room the edge needs. A `GroupBox` inside the section keeps the
+/// system's look; one with a label shows it above its content.
 private struct SkinSectionBoxStyle: GroupBoxStyle {
     let edge: SkinEdge
 
     func makeBody(configuration: Configuration) -> some View {
-        SkinSectionBox(edge: edge, content: configuration.content)
+        SkinSectionBox(edge: edge, configuration: configuration)
     }
 }
 
-private struct SkinSectionBox<Content: View>: View {
+private struct SkinSectionBox: View {
+    /// The room a Mac form's rows already have inside a section (macOS 27), which the edge's inset includes. If the
+    /// rows sit too far in or out of a painted section on a later macOS, this is the number to look at.
+    static let rowPadding: CGFloat = 10
+
     let edge: SkinEdge
-    let content: Content
+    let configuration: GroupBoxStyleConfiguration
     @Environment(\.skin) private var skin
 
     var body: some View {
         if let face = skin.face(edge.slot) {
-            content
-                .padding(.vertical, 4)
-                .padding(.horizontal, max(0, face.edgeInset(forWidth: SkinFrame.narrowWidth) - 10))
-                .modifier(SkinPaint(face: face, tint: .standard))
-                .padding(.vertical, face.overhang)
+            VStack(alignment: .leading) {
+                configuration.label
+                configuration.content
+            }
+            .groupBoxStyle(.automatic)
+            .padding(.vertical, 4)
+            .padding(.horizontal, max(0, face.edgeInset(forWidth: SkinFrame.narrowWidth) - Self.rowPadding))
+            .modifier(SkinPaint(face: face, tint: .standard))
+            .padding(.vertical, face.overhang)
         } else {
-            content
+            GroupBox(configuration)
         }
     }
 }
@@ -111,16 +149,17 @@ extension SkinFace {
 }
 
 private struct SkinFormRow: ViewModifier {
-    let position: SkinFormRowPosition
+    let place: SkinFormRowPlace
     let edge: SkinEdge
     @Environment(\.skin) private var skin
+    @Environment(\.skinFormLayout) private var layout
 
     func body(content: Content) -> some View {
         #if os(iOS)
         if let face = skin.face(edge.slot) {
             content
                 .modifier(SkinInked(face: face))
-                .listRowBackground(SkinFaceSlice(face: face, position: position).environment(\.skin, skin))
+                .listRowBackground(SkinFaceSlice(face: face, place: place, layout: layout).environment(\.skin, skin))
         } else {
             content
         }
@@ -130,23 +169,24 @@ private struct SkinFormRow: ViewModifier {
     }
 }
 
-/// The part of a face that a row of its section shows: the whole face drawn taller than the row, and cut to it.
+/// The part of a section's face that one row shows. Every row draws the same face, as tall as the whole section, moved
+/// up by the rows above it and cut to its own: so the stretch and the tiles run on across the rows.
 struct SkinFaceSlice: View {
-    /// Past a frame's corners, whatever its size.
-    static let hidden: CGFloat = 400
-
     let face: SkinFace
-    let position: SkinFormRowPosition
+    let place: SkinFormRowPlace
+    let layout: SkinFormLayout?
 
     var body: some View {
-        let reach = position.reach(Self.hidden)
         GeometryReader { geometry in
+            let span = layout?.span(of: place, height: geometry.size.height)
+                ?? SkinFaceSpan(offset: 0, total: geometry.size.height)
             Color.clear
                 .modifier(SkinPaint(face: face, tint: .standard))
-                .frame(width: geometry.size.width, height: geometry.size.height + reach.top + reach.bottom)
-                .offset(y: -reach.top)
+                .frame(width: geometry.size.width, height: span.total)
+                .offset(y: -span.offset)
         }
         .clipped()
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { layout?.record($0, for: place) }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
