@@ -52,3 +52,8 @@ to what doesn't depend on Chronicle Keeper's models.
   rather than an asset catalog: on the hosted runner (Xcode 26.6) the Mac didn't
   find SVG image sets in a package's catalog. The bundle picks the scale, so
   Turnkeeper's copy into `Generated/Emblems` and its @2x/@3x choice go away.
+  The resources make OrganizedPlay a SwiftPM resource bundle, so an app's Mac
+  build must copy the `*.bundle` folders beside its executable into
+  `Contents/Resources` (Field Guide's and Chronicle Keeper's `build-app.sh`
+  do): without them `Bundle.module` finds its bundle only in the build folder,
+  so the emblems work locally and stop the shipped app on first use.
