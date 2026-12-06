@@ -22,8 +22,8 @@ extension SkinTable {
                                ground: 0xB28763, ink: brown),
         .field: SkinFace([SkinLayer(.piece("parchment-number-box"), caps: .all(0.2), tallest: 60)],
                          ground: 0xB7966E, ink: .only(0x2A1A0A)),
-        .listHeader: SkinFace([SkinLayer(.piece("parchment-list-header"), caps: .all(0.3))],
-                              ground: 0x551013, ink: .only(0xFFE2B4))
+        // A band of the book's red, as its chapter tabs are.
+        .listHeader: SkinFace([SkinLayer(.color(crimson, opacity: 1))], ground: crimson, ink: .only(gold))
     ]
 
     static let parchmentLevels: [SkinSlot: SkinFace] = [

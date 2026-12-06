@@ -8,8 +8,10 @@ extension SkinTable {
         .merging(details) { _, last in last }
         .merging(buttons) { _, last in last })
 
-    private static let bright = SkinInk(primary: 0xFFF4DC, secondary: 0xDCC8AA, accent: 0xFFD27A)
-    private static let crimson: HexColor = 0x5A1414
+    private static let bright = SkinInk(primary: 0xFFF4DC, secondary: 0xDCC8AA, accent: gold)
+    /// The Player Core's deep red and its gold, sampled from its chapter tabs (Stephen, 2026-12-07).
+    static let crimson: HexColor = 0x5A1312
+    static let gold: HexColor = 0xDDBC75
     private static let cream: HexColor = 0xDDBD8C
     private static let darkBrown = SkinInk(primary: 0x1C1006, secondary: 0x22150A, accent: 0x3C0A02)
 
@@ -37,11 +39,11 @@ extension SkinTable {
 
     private static let rows: [SkinSlot: SkinFace] = {
         let stone = SkinLayer(.tinted("parchment-row-stone", standard: crimson), caps: .all(0.3), tallest: 80)
-        let frame = SkinLayer(.shaded("parchment-frame", 0xFFC83C), caps: .all(0.3), tallest: 80)
+        let frame = SkinLayer(.shaded("parchment-frame", gold), caps: .all(0.3), tallest: 80)
         return [
             .row: stoneRow([stone], shade: 1, ink: bright),
             .rowSelected: stoneRow([stone, frame], shade: 1.5, ink: .init(primary: 0xFFFFFF, secondary: 0xFFF4DC,
-                                                                        accent: 0xFFD27A)),
+                                                                        accent: gold)),
             .rowActed: stoneRow([stone], shade: 0.5, ink: .init(primary: 0xC0B0A0, secondary: 0xB9AD9B,
                                                                 accent: 0xD2B070))
         ]
@@ -60,7 +62,7 @@ extension SkinTable {
         let paper = SkinLayer(.tinted("parchment-row-banner", standard: cream),
                               caps: .init(horizontal: 0.62, vertical: 0))
             .reaching(.init(top: 0, bottom: 0.84, sides: 0.98)).cut(to: .banner)
-        let edge = SkinLayer(.outline(0xFFC83C, thickness: 3)).cut(to: .banner)
+        let edge = SkinLayer(.outline(gold, thickness: 3)).cut(to: .banner)
         return [
             .bannerRow: bannerRow([paper], shade: 1),
             .bannerRowSelected: bannerRow([paper, edge], shade: 1.06),
