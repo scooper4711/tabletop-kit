@@ -124,7 +124,8 @@ share. It contains no Paizo art or text.
 - R5a.2 A skin changes how a screen is painted, not what is on it or where: no component changes a view's size, its
   title, its identifiers or what VoiceOver says. In Flat a component shows exactly the app's own drawing.
 - R5a.3 The apps share the tables, the list of pieces and the components: background, bar, title, panel, row, number
-  box, portrait, chip, gauge, list row, button, toggle, menu and the ground of a popover. Each app adds its own slots, faces and pieces.
+  box, portrait, chip, gauge, list row, button, toggle, menu, the ground of a popover and a grouped form's
+  sections. Each app adds its own slots, faces and pieces.
 - R5a.4 A skin is whole or it isn't used: without every piece a game's skin needs, that game is Flat. One app's missing
   piece doesn't matter to another app, nor one skin's to the other skin.
 - R5a.5 Text on a face has a contrast of at least 4.5 to 1: primary, secondary and accent ink. Everything inside a face
@@ -150,6 +151,9 @@ share. It contains no Paizo art or text.
 - R5a.22 Edges, forms (group header, list header, field), levels and standings are groups an app opts into, each with
   its own faces and pieces. An app that doesn't ask for a group is never Flat for want of its art, and the import
   doesn't report that group's pieces as missing. An app can ask which pieces a skin lacks.
+- R5a.23 A grouped form keeps the system's rows, swipe actions, reordering and VoiceOver; painted, each of its sections
+  has an edge's face, as one piece however many rows it holds, on the iPad, the iPhone and the Mac. Its headers and
+  footers lie on the background and take its ink. Two sections' frames don't touch.
 
 ## R6a Empty window (`AppNotices`)
 - R6a.1 A newly opened window of Pluck and Mapsmith, before a file is open, shows the same view: a title, the
