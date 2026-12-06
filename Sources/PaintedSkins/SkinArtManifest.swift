@@ -8,6 +8,13 @@ import ArtPieces
 public enum SkinArtManifest {
     public static let pieces: [ArtPiece] = parchment + starship
 
+    /// Pieces no face of this kit draws, kept in the shared artwork for the apps on older kits that still do. Nothing
+    /// imports them; each goes once every app requires a kit after the one that stopped drawing it.
+    static let retired: [ArtPiece] = [
+        // The list header's, until kit 1.31.0 (#153).
+        ArtPiece(name: "parchment-list-header", packPath: "fantasygui/fantasy_gui_png/text_bg_04.png")
+    ]
+
     /// The shared pieces, those of the groups the app uses, and its extra ones, whose names have to be new.
     public static func pieces(groups: Set<SkinGroup> = [], adding extras: [ArtPiece]) throws -> [ArtPiece] {
         let all = pieces + SkinGroup.allCases.filter(groups.contains).flatMap(\.pieces) + extras
