@@ -361,7 +361,8 @@ everything about campaigns and fights stay in Turnkeeper.
   glossary, card art and art loader along), or a large sheet without one. The host hides the window's toolbar
   while a card is full screen. `FullScreenFit` lays the card out at 440 by 440 / 0.7 points (Field Guide's
   column width, and the card back's proportions) and scales it to fit the space, so the text grows with the
-  card instead of running in long lines at its column size. A pinch (`MagnifyGesture`, past 1.2 to
+  card instead of running in long lines at its column size. On the Mac the scale stops at 1.3
+  (`FullScreenFit.maximumScale`): read from close by, a card filling the window had text twice its size. A pinch (`MagnifyGesture`, past 1.2 to
   open, under 0.8 to close) and Escape work too. Callers reset a card's flip with `.id(_:)`.
 - `battleCardFullScreen(isPresented:front:back:)` opens a card from a page that doesn't show it. It and
   `InteractiveBattleCard` share `CardFullScreenPresenter`, which closes the card in its host when the page is left.
