@@ -92,3 +92,13 @@ Moved here from Mapsmith and Pluck, whose copies had grown apart.
   read with secure coding: a paper size alone would come back formatted for "Any Printer", where a printer's own
   papers don't exist. `PageSetupStore` keeps one archive in `UserDefaults` under a key the app may name
   (`pageSetup` by default, the key Mapsmith used before the store moved here).
+
+## The level range menus (R8)
+
+`LevelRangeMenus(levels:lowest:highest:title:)` takes `Binding<Int>` ends, or `Binding<Int?>` ends where nil is the
+range's end (R8.4). Each end is a private `LevelMenu`; `LevelBounds.lowerChoices(in:upper:)` and
+`upperChoices(in:lower:)` give the levels it may take (R8.2), clamping the other end with
+`ClosedRange<Int>.clamped(_:)`. The label is `FilterMenuLabel`, and `filterMenuStyle()` makes a menu show only its
+label. Moved from Field Guide's `FilterView.swift` and `FacetControls.swift` and Turnkeeper's `BestiaryBrowser.swift`.
+`clamped(_:)` and `filterMenuStyle()` are `@_disfavoredOverload`: both apps have methods of those names, and an
+app's own extension method doesn't hide the kit's, so without it their builds would fail as ambiguous.
