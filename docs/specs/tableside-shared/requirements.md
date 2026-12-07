@@ -110,3 +110,15 @@ print keep (R7).
 - R7.2 An app can keep the page setup the user last confirmed, so the next window, document or launch starts from
   it. Saving again replaces it. Until one is saved, or when the saved one can't be read, there is none, and the app
   starts from the system's default.
+
+## R8 The level range menus
+- R8.1 Field Guide and Turnkeeper pick a level range with the same control (tabletop-kit#150): a menu for the lowest
+  level, a dash, and a menu for the highest, each listing every level of the range and checking the one chosen.
+- R8.2 A menu disables the levels its end can't take, so the lowest never passes the highest; both may be the same
+  level. An end outside the range, as after switching to a game whose levels end sooner, counts as the range's
+  nearest end.
+- R8.3 An app may title each level, as Turnkeeper adds the level's distance from the party's ("3 (PL −4)"). The
+  menu's label shows the chosen level's title in a capsule, drawn like the filters' pills, and VoiceOver reads the
+  end's name ("Lowest Level", "Highest Level") and its title.
+- R8.4 An app may keep "no limit" as no value: then each end shows the range's end, and choosing the range's end
+  clears it again.
