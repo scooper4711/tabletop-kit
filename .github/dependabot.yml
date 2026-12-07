@@ -1,0 +1,23 @@
+version: 2
+# The suite staggers the days so the Mac mini doesn't get every repo's PRs at once (suite CLAUDE.md, "Dependabot").
+# The kit has no package dependencies, so only the workflows' actions are watched.
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: thursday
+    commit-message:
+      prefix: chore(ci)
+    groups:
+      actions-minor-patch:
+        update-types:
+          - minor
+          - patch
+        patterns:
+          - "*"
+      # Security updates aren't taken by the version-update groups above; group them too.
+      security:
+        applies-to: security-updates
+        patterns:
+          - "*"
