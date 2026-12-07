@@ -44,8 +44,12 @@ to what doesn't depend on Chronicle Keeper's models.
   finds a desktop session.
 - **Emblems.** `SocietyEmblem` (`pathfinder`, `starfinder`; `init(_:)` from a
   `SocietyCampaign`) gives `image`, a SwiftUI `Image` loaded once through
-  `NSImage`/`UIImage` from `Bundle.module`, since `Image(_:bundle:)` looks only
-  in asset catalogs on the Mac, and `credit`, R4.3's line. The resources are
+  `NSImage`/`UIImage`, since `Image(_:bundle:)` looks only in asset catalogs
+  on the Mac, and `credit`, R4.3's line. The bundle is looked up softly where
+  SwiftPM's accessor looks, and beside the code's own bundle for `swift test`,
+  as `tabletop-kit_OrganizedPlay` (a dependency) or `TabletopKit_OrganizedPlay`
+  (the root package): `Bundle.module` would stop the app when it is missing,
+  and a missing bundle gives no emblem instead. The resources are
   `organized-play-pf2e` and `organized-play-sf2e` PNGs, 80 points high at 1x,
   2x and 3x, rendered from `scripts/emblems/*.svg` by
   `swift scripts/render-emblems.swift` (moved from Field Guide). They're PNGs
@@ -55,5 +59,4 @@ to what doesn't depend on Chronicle Keeper's models.
   The resources make OrganizedPlay a SwiftPM resource bundle, so an app's Mac
   build must copy the `*.bundle` folders beside its executable into
   `Contents/Resources` (Field Guide's and Chronicle Keeper's `build-app.sh`
-  do): without them `Bundle.module` finds its bundle only in the build folder,
-  so the emblems work locally and stop the shipped app on first use.
+  do): without them the shipped app finds no emblem, though a local build does.

@@ -17,7 +17,7 @@ struct SocietyEmblemTests {
     @Test("Each emblem is in the package, 80 points high, with sharper copies for 2x and 3x",
           arguments: SocietyEmblem.allCases)
     func resource(emblem: SocietyEmblem) throws {
-        let image = try #require(Bundle.module.image(forResource: emblem.resourceName))
+        let image = try #require(SocietyEmblem.bundle?.image(forResource: emblem.resourceName))
         #expect(image.size.height == 80)
         let tallest = image.representations.map(\.pixelsHigh).max() ?? 0
         #expect(tallest == 240)
@@ -26,7 +26,7 @@ struct SocietyEmblemTests {
 
     @Test("The emblem is black on transparent, so a template takes the text's color", arguments: SocietyEmblem.allCases)
     func template(emblem: SocietyEmblem) throws {
-        let image = try #require(Bundle.module.image(forResource: emblem.resourceName))
+        let image = try #require(SocietyEmblem.bundle?.image(forResource: emblem.resourceName))
         let bitmap = try #require(image.representations.compactMap { $0 as? NSBitmapImageRep }.first)
         var inked = 0
         for row in stride(from: 0, to: bitmap.pixelsHigh, by: 4) {
@@ -38,6 +38,22 @@ struct SocietyEmblemTests {
             }
         }
         #expect(inked > 0)
+    }
+
+    @Test("The bundle is found under the name SwiftPM gives it, not through Bundle.module")
+    func bundle() throws {
+        let bundle = try #require(SocietyEmblem.bundle)
+        let name = bundle.bundleURL.deletingPathExtension().lastPathComponent
+        #expect(SocietyEmblem.bundleNames.contains(name))
+        #expect(name.hasSuffix("_OrganizedPlay"))
+    }
+
+    @Test("Without the bundle there is no emblem, and nothing stops")
+    func missingBundle() throws {
+        let empty = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: empty, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: empty) }
+        #expect(SocietyEmblem.findBundle(in: [empty]) == nil)
     }
 
     @Test("The credit names both emblems and Paizo")
