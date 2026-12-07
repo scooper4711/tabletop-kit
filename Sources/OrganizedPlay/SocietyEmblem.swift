@@ -4,7 +4,6 @@ import SwiftUI
 import AppKit
 #else
 import UIKit
-private final class BundleMarker {}
 #endif
 
 /// A Society's emblem: Pathfinder's or Starfinder's, the same for every campaign of the game (R4).
