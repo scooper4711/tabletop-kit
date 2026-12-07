@@ -5,6 +5,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.32.0] - 2026-12-07
+
+### Added
+- Share the level range menus
+- Draw the Society emblems from OrganizedPlay
+- Share the page helpers and the terminal plate's parts
+- Paint Parchment in the Player Core's red and gold
+
+### Fixed
+- Declare the emblems' bundle marker once on iOS
+- Find the emblems' bundle without stopping the app
+- Name the recorded color scheme apart from Chronicle Keeper's
+- Let an app's own copy of a page helper win
+- Cap a full-screen card's scale at 1.3 on the Mac
+- Keep the retired piece out of the forms group
+- Keep the old list header's piece for older kits
+
+### Changed
+- Specify the shared level range menus
+- Move the Society emblems' SVGs and render script from Field Guide
+- Specify the Society emblems in OrganizedPlay
+- Specify the shared page helpers and terminal plate
+
+[1.32.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.32.0
+
 ## [1.31.0] - 2026-12-06
 
 ### Added
