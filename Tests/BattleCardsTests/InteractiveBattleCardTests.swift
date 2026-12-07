@@ -50,10 +50,24 @@ struct InteractiveBattleCardTests {
         let card = FullScreenFit.layoutSize
         #expect(abs(card.width / card.height - 0.7) < 0.001)
         // A wide window: the height limits the card, and its text grows with it.
-        #expect(FullScreenFit.scale(toFit: CGSize(width: 1800, height: card.height * 2)) == 2)
+        #expect(FullScreenFit.scale(toFit: CGSize(width: 1800, height: card.height * 2), maximum: .infinity) == 2)
         // A tall, narrow one: the width does.
-        #expect(FullScreenFit.scale(toFit: CGSize(width: card.width * 1.5, height: 3000)) == 1.5)
+        #expect(FullScreenFit.scale(toFit: CGSize(width: card.width * 1.5, height: 3000), maximum: .infinity) == 1.5)
         #expect(FullScreenFit.scale(toFit: .zero) == 1)
+    }
+
+    @Test("Full screen grows a card no further than the limit, which on the Mac is 1.3")
+    func fullScreenCapsTheScale() {
+        let card = FullScreenFit.layoutSize
+        let window = CGSize(width: card.width * 3, height: card.height * 2)
+        #expect(FullScreenFit.scale(toFit: window, maximum: 1.3) == 1.3)
+        // A space smaller than the limit still decides.
+        #expect(FullScreenFit.scale(toFit: CGSize(width: card.width, height: card.height * 2), maximum: 1.3) == 1)
+        #if os(macOS)
+        #expect(FullScreenFit.scale(toFit: window) == 1.3)
+        #else
+        #expect(FullScreenFit.scale(toFit: window) == 2)
+        #endif
     }
 
     @Test("The full-screen icon opens or closes")

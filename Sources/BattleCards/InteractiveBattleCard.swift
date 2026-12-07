@@ -81,10 +81,20 @@ enum FullScreenFit {
     /// The width Field Guide lays a card out at in its column, and a card's proportions (its back's).
     static let layoutSize = CGSize(width: 440, height: 440 / 0.7)
 
-    /// The scale that fits the card into `space`; none before there is a space.
-    static func scale(toFit space: CGSize) -> CGFloat {
+    /// The most a card grows. A Mac is read from close by, and a card filling its window doubled the text; an iPad's
+    /// card is read across a table, so it fills the screen.
+    static var maximumScale: CGFloat {
+        #if os(macOS)
+        1.3
+        #else
+        .infinity
+        #endif
+    }
+
+    /// The scale that fits the card into `space`, up to `maximum`; none before there is a space.
+    static func scale(toFit space: CGSize, maximum: CGFloat = maximumScale) -> CGFloat {
         guard space.width > 0, space.height > 0 else { return 1 }
-        return min(space.width / layoutSize.width, space.height / layoutSize.height)
+        return min(space.width / layoutSize.width, space.height / layoutSize.height, maximum)
     }
 }
 
