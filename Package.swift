@@ -64,7 +64,7 @@ let package = Package(
         .executableTarget(name: "DemoLibraryTool", dependencies: ["DemoLibrary"]),
         .testTarget(name: "DemoLibraryTests",
                     dependencies: ["DemoLibrary", "ArtExtraction", "ArtExtractionTestSupport"]),
-        .target(name: "OrganizedPlay"),
+        .target(name: "OrganizedPlay", resources: [.process("Resources")]),
         .testTarget(name: "OrganizedPlayTests", dependencies: ["OrganizedPlay"])
     ]
 )
