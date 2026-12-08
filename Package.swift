@@ -38,7 +38,7 @@ let package = Package(
         .target(name: "ArtPieces"),
         .testTarget(name: "ArtPiecesTests", dependencies: ["ArtPieces"]),
         .target(name: "PaintedSkins", dependencies: ["ArtPieces"]),
-        .testTarget(name: "PaintedSkinsTests", dependencies: ["PaintedSkins", "ArtPieces"]),
+        .testTarget(name: "PaintedSkinsTests", dependencies: ["PaintedSkins", "ArtPieces"], exclude: ["Fixtures"]),
         .executableTarget(name: "SkinArtImport", dependencies: ["PaintedSkins", "ArtPieces"]),
         .target(name: "BattleCards", dependencies: ["Bestiary", "ArtPieces"]),
         .testTarget(name: "BattleCardsTests", dependencies: ["BattleCards"], resources: [.copy("Fixtures")]),

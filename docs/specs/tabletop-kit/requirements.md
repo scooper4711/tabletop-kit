@@ -161,6 +161,9 @@ share. It contains no Paizo art or text.
 - R5a.24 The apps share a page's helpers (tabletop-kit#152): quiet text in the face's secondary ink; a painted page
   with the skin's background behind it and its bar either in the skin's color or clear; and the system's own look
   for a sheet opened from painted content, in the device's color scheme. Flat, each leaves the page as it is.
+- R5a.25 An app can write its skins as data (tabletop-kit#163), for a platform that can't read the Swift tables:
+  everything it draws, its own slots and faces and the groups it asked for included, in a strict, versioned format
+  (`skin-data-format.md`). The kit's tests keep fixtures of every case and of the arithmetic another reader ports.
 
 ## R6a Empty window (`AppNotices`)
 - R6a.1 A newly opened window of Pluck and Mapsmith, before a file is open, shows the same view: a title, the

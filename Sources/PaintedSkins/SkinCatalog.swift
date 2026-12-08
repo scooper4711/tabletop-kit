@@ -2,10 +2,10 @@ import ArtPieces
 
 /// An app's skins: the shared tables with its own faces added, and the extra pieces it needs. Whether a skin's art is
 /// complete is decided here, so one app's missing piece can't turn another app flat.
-public struct SkinCatalog: Sendable {
-    private let tables: [SkinID: SkinTable]
-    private let extraPieces: Set<String>
-    private let extraPiecesBySkin: [SkinID: Set<String>]
+public struct SkinCatalog: Sendable, Equatable {
+    let tables: [SkinID: SkinTable]
+    let extraPieces: Set<String>
+    let extraPiecesBySkin: [SkinID: Set<String>]
 
     /// - Parameters:
     ///   - tables: The painted skins' tables.

@@ -1,0 +1,1490 @@
+{
+  "constants" : {
+    "narrowWidth" : 480,
+    "readable" : 4.5
+  },
+  "contrast" : [
+    {
+      "first" : "#FFFFFF",
+      "ratio" : 1,
+      "second" : "#FFFFFF"
+    },
+    {
+      "first" : "#FFFFFF",
+      "ratio" : 21,
+      "second" : "#000000"
+    },
+    {
+      "first" : "#FFFFFF",
+      "ratio" : 13.6664,
+      "second" : "#5A1312"
+    },
+    {
+      "first" : "#FFFFFF",
+      "ratio" : 1.822191,
+      "second" : "#DDBC75"
+    },
+    {
+      "first" : "#FFFFFF",
+      "ratio" : 3.94944,
+      "second" : "#808080"
+    },
+    {
+      "first" : "#FFFFFF",
+      "ratio" : 5.051419,
+      "second" : "#1F76A0"
+    },
+    {
+      "first" : "#FFFFFF",
+      "ratio" : 14.944605,
+      "second" : "#0A2A3A"
+    },
+    {
+      "first" : "#000000",
+      "ratio" : 21,
+      "second" : "#FFFFFF"
+    },
+    {
+      "first" : "#000000",
+      "ratio" : 1,
+      "second" : "#000000"
+    },
+    {
+      "first" : "#000000",
+      "ratio" : 1.536615,
+      "second" : "#5A1312"
+    },
+    {
+      "first" : "#000000",
+      "ratio" : 11.524589,
+      "second" : "#DDBC75"
+    },
+    {
+      "first" : "#000000",
+      "ratio" : 5.31721,
+      "second" : "#808080"
+    },
+    {
+      "first" : "#000000",
+      "ratio" : 4.157248,
+      "second" : "#1F76A0"
+    },
+    {
+      "first" : "#000000",
+      "ratio" : 1.405189,
+      "second" : "#0A2A3A"
+    },
+    {
+      "first" : "#5A1312",
+      "ratio" : 13.6664,
+      "second" : "#FFFFFF"
+    },
+    {
+      "first" : "#5A1312",
+      "ratio" : 1.536615,
+      "second" : "#000000"
+    },
+    {
+      "first" : "#5A1312",
+      "ratio" : 1,
+      "second" : "#5A1312"
+    },
+    {
+      "first" : "#5A1312",
+      "ratio" : 7.499983,
+      "second" : "#DDBC75"
+    },
+    {
+      "first" : "#5A1312",
+      "ratio" : 3.460339,
+      "second" : "#808080"
+    },
+    {
+      "first" : "#5A1312",
+      "ratio" : 2.705458,
+      "second" : "#1F76A0"
+    },
+    {
+      "first" : "#5A1312",
+      "ratio" : 1.093529,
+      "second" : "#0A2A3A"
+    },
+    {
+      "first" : "#DDBC75",
+      "ratio" : 1.822191,
+      "second" : "#FFFFFF"
+    },
+    {
+      "first" : "#DDBC75",
+      "ratio" : 11.524589,
+      "second" : "#000000"
+    },
+    {
+      "first" : "#DDBC75",
+      "ratio" : 7.499983,
+      "second" : "#5A1312"
+    },
+    {
+      "first" : "#DDBC75",
+      "ratio" : 1,
+      "second" : "#DDBC75"
+    },
+    {
+      "first" : "#DDBC75",
+      "ratio" : 2.167413,
+      "second" : "#808080"
+    },
+    {
+      "first" : "#DDBC75",
+      "ratio" : 2.772168,
+      "second" : "#1F76A0"
+    },
+    {
+      "first" : "#DDBC75",
+      "ratio" : 8.201449,
+      "second" : "#0A2A3A"
+    },
+    {
+      "first" : "#808080",
+      "ratio" : 3.94944,
+      "second" : "#FFFFFF"
+    },
+    {
+      "first" : "#808080",
+      "ratio" : 5.31721,
+      "second" : "#000000"
+    },
+    {
+      "first" : "#808080",
+      "ratio" : 3.460339,
+      "second" : "#5A1312"
+    },
+    {
+      "first" : "#808080",
+      "ratio" : 2.167413,
+      "second" : "#DDBC75"
+    },
+    {
+      "first" : "#808080",
+      "ratio" : 1,
+      "second" : "#808080"
+    },
+    {
+      "first" : "#808080",
+      "ratio" : 1.279022,
+      "second" : "#1F76A0"
+    },
+    {
+      "first" : "#808080",
+      "ratio" : 3.783981,
+      "second" : "#0A2A3A"
+    },
+    {
+      "first" : "#1F76A0",
+      "ratio" : 5.051419,
+      "second" : "#FFFFFF"
+    },
+    {
+      "first" : "#1F76A0",
+      "ratio" : 4.157248,
+      "second" : "#000000"
+    },
+    {
+      "first" : "#1F76A0",
+      "ratio" : 2.705458,
+      "second" : "#5A1312"
+    },
+    {
+      "first" : "#1F76A0",
+      "ratio" : 2.772168,
+      "second" : "#DDBC75"
+    },
+    {
+      "first" : "#1F76A0",
+      "ratio" : 1.279022,
+      "second" : "#808080"
+    },
+    {
+      "first" : "#1F76A0",
+      "ratio" : 1,
+      "second" : "#1F76A0"
+    },
+    {
+      "first" : "#1F76A0",
+      "ratio" : 2.958496,
+      "second" : "#0A2A3A"
+    },
+    {
+      "first" : "#0A2A3A",
+      "ratio" : 14.944605,
+      "second" : "#FFFFFF"
+    },
+    {
+      "first" : "#0A2A3A",
+      "ratio" : 1.405189,
+      "second" : "#000000"
+    },
+    {
+      "first" : "#0A2A3A",
+      "ratio" : 1.093529,
+      "second" : "#5A1312"
+    },
+    {
+      "first" : "#0A2A3A",
+      "ratio" : 8.201449,
+      "second" : "#DDBC75"
+    },
+    {
+      "first" : "#0A2A3A",
+      "ratio" : 3.783981,
+      "second" : "#808080"
+    },
+    {
+      "first" : "#0A2A3A",
+      "ratio" : 2.958496,
+      "second" : "#1F76A0"
+    },
+    {
+      "first" : "#0A2A3A",
+      "ratio" : 1,
+      "second" : "#0A2A3A"
+    }
+  ],
+  "scaled" : [
+    {
+      "color" : "#5A1312",
+      "factor" : 0,
+      "result" : "#000000"
+    },
+    {
+      "color" : "#5A1312",
+      "factor" : 0.5,
+      "result" : "#2D0A09"
+    },
+    {
+      "color" : "#5A1312",
+      "factor" : 0.72,
+      "result" : "#410E0D"
+    },
+    {
+      "color" : "#5A1312",
+      "factor" : 1,
+      "result" : "#5A1312"
+    },
+    {
+      "color" : "#5A1312",
+      "factor" : 1.06,
+      "result" : "#5F1413"
+    },
+    {
+      "color" : "#5A1312",
+      "factor" : 1.5,
+      "result" : "#871C1B"
+    },
+    {
+      "color" : "#5A1312",
+      "factor" : 3,
+      "result" : "#E6302E"
+    },
+    {
+      "color" : "#DDBC75",
+      "factor" : 0,
+      "result" : "#000000"
+    },
+    {
+      "color" : "#DDBC75",
+      "factor" : 0.5,
+      "result" : "#6F5E3B"
+    },
+    {
+      "color" : "#DDBC75",
+      "factor" : 0.72,
+      "result" : "#9F8754"
+    },
+    {
+      "color" : "#DDBC75",
+      "factor" : 1,
+      "result" : "#DDBC75"
+    },
+    {
+      "color" : "#DDBC75",
+      "factor" : 1.06,
+      "result" : "#E6C37A"
+    },
+    {
+      "color" : "#DDBC75",
+      "factor" : 1.5,
+      "result" : "#E6C37A"
+    },
+    {
+      "color" : "#DDBC75",
+      "factor" : 3,
+      "result" : "#E6C37A"
+    },
+    {
+      "color" : "#FFFFFF",
+      "factor" : 0,
+      "result" : "#000000"
+    },
+    {
+      "color" : "#FFFFFF",
+      "factor" : 0.5,
+      "result" : "#808080"
+    },
+    {
+      "color" : "#FFFFFF",
+      "factor" : 0.72,
+      "result" : "#B8B8B8"
+    },
+    {
+      "color" : "#FFFFFF",
+      "factor" : 1,
+      "result" : "#FFFFFF"
+    },
+    {
+      "color" : "#FFFFFF",
+      "factor" : 1.06,
+      "result" : "#FFFFFF"
+    },
+    {
+      "color" : "#FFFFFF",
+      "factor" : 1.5,
+      "result" : "#FFFFFF"
+    },
+    {
+      "color" : "#FFFFFF",
+      "factor" : 3,
+      "result" : "#FFFFFF"
+    },
+    {
+      "color" : "#000000",
+      "factor" : 0,
+      "result" : "#000000"
+    },
+    {
+      "color" : "#000000",
+      "factor" : 0.5,
+      "result" : "#000000"
+    },
+    {
+      "color" : "#000000",
+      "factor" : 0.72,
+      "result" : "#000000"
+    },
+    {
+      "color" : "#000000",
+      "factor" : 1,
+      "result" : "#000000"
+    },
+    {
+      "color" : "#000000",
+      "factor" : 1.06,
+      "result" : "#000000"
+    },
+    {
+      "color" : "#000000",
+      "factor" : 1.5,
+      "result" : "#000000"
+    },
+    {
+      "color" : "#000000",
+      "factor" : 3,
+      "result" : "#000000"
+    },
+    {
+      "color" : "#1F76A0",
+      "factor" : 0,
+      "result" : "#000000"
+    },
+    {
+      "color" : "#1F76A0",
+      "factor" : 0.5,
+      "result" : "#103B50"
+    },
+    {
+      "color" : "#1F76A0",
+      "factor" : 0.72,
+      "result" : "#165573"
+    },
+    {
+      "color" : "#1F76A0",
+      "factor" : 1,
+      "result" : "#1F76A0"
+    },
+    {
+      "color" : "#1F76A0",
+      "factor" : 1.06,
+      "result" : "#217DAA"
+    },
+    {
+      "color" : "#1F76A0",
+      "factor" : 1.5,
+      "result" : "#2CA9E5"
+    },
+    {
+      "color" : "#1F76A0",
+      "factor" : 3,
+      "result" : "#2CA9E5"
+    }
+  ],
+  "slices" : [
+    {
+      "caps" : {
+        "horizontal" : 0.3,
+        "vertical" : 0.3
+      },
+      "capsInPoints" : {
+        "height" : 15,
+        "width" : 15
+      },
+      "piece" : {
+        "height" : 100,
+        "width" : 400
+      },
+      "scale" : 2,
+      "tallest" : null,
+      "view" : {
+        "height" : 50,
+        "width" : 500
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0.3,
+        "vertical" : 0.3
+      },
+      "capsInPoints" : {
+        "height" : 15,
+        "width" : 15
+      },
+      "piece" : {
+        "height" : 100,
+        "width" : 400
+      },
+      "scale" : 2,
+      "tallest" : 50,
+      "view" : {
+        "height" : 50,
+        "width" : 500
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0.2
+      },
+      "capsInPoints" : {
+        "height" : 10,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 100,
+        "width" : 400
+      },
+      "scale" : 2,
+      "tallest" : null,
+      "view" : {
+        "height" : 50,
+        "width" : 500
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0.2
+      },
+      "capsInPoints" : {
+        "height" : 10,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 100,
+        "width" : 400
+      },
+      "scale" : 2,
+      "tallest" : 50,
+      "view" : {
+        "height" : 50,
+        "width" : 500
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0
+      },
+      "capsInPoints" : {
+        "height" : 0,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 100,
+        "width" : 400
+      },
+      "scale" : 2,
+      "tallest" : null,
+      "view" : {
+        "height" : 50,
+        "width" : 500
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0
+      },
+      "capsInPoints" : {
+        "height" : 0,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 100,
+        "width" : 400
+      },
+      "scale" : 2,
+      "tallest" : 50,
+      "view" : {
+        "height" : 50,
+        "width" : 500
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0.3,
+        "vertical" : 0.3
+      },
+      "capsInPoints" : {
+        "height" : 9.8,
+        "width" : 9.8
+      },
+      "piece" : {
+        "height" : 100,
+        "width" : 400
+      },
+      "scale" : 3.0612244897959178,
+      "tallest" : null,
+      "view" : {
+        "height" : 50,
+        "width" : 20
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0.3,
+        "vertical" : 0.3
+      },
+      "capsInPoints" : {
+        "height" : 9.8,
+        "width" : 9.8
+      },
+      "piece" : {
+        "height" : 100,
+        "width" : 400
+      },
+      "scale" : 3.0612244897959178,
+      "tallest" : 50,
+      "view" : {
+        "height" : 50,
+        "width" : 20
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0.2
+      },
+      "capsInPoints" : {
+        "height" : 10,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 100,
+        "width" : 400
+      },
+      "scale" : 2,
+      "tallest" : null,
+      "view" : {
+        "height" : 50,
+        "width" : 20
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0.2
+      },
+      "capsInPoints" : {
+        "height" : 10,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 100,
+        "width" : 400
+      },
+      "scale" : 2,
+      "tallest" : 50,
+      "view" : {
+        "height" : 50,
+        "width" : 20
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0
+      },
+      "capsInPoints" : {
+        "height" : 0,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 100,
+        "width" : 400
+      },
+      "scale" : 2,
+      "tallest" : null,
+      "view" : {
+        "height" : 50,
+        "width" : 20
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0
+      },
+      "capsInPoints" : {
+        "height" : 0,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 100,
+        "width" : 400
+      },
+      "scale" : 2,
+      "tallest" : 50,
+      "view" : {
+        "height" : 50,
+        "width" : 20
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0.3,
+        "vertical" : 0.3
+      },
+      "capsInPoints" : {
+        "height" : 147,
+        "width" : 147
+      },
+      "piece" : {
+        "height" : 100,
+        "width" : 400
+      },
+      "scale" : 0.2040816326530612,
+      "tallest" : null,
+      "view" : {
+        "height" : 2000,
+        "width" : 300
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0.3,
+        "vertical" : 0.3
+      },
+      "capsInPoints" : {
+        "height" : 15,
+        "width" : 15
+      },
+      "piece" : {
+        "height" : 100,
+        "width" : 400
+      },
+      "scale" : 2,
+      "tallest" : 50,
+      "view" : {
+        "height" : 2000,
+        "width" : 300
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0.2
+      },
+      "capsInPoints" : {
+        "height" : 400,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 100,
+        "width" : 400
+      },
+      "scale" : 0.05,
+      "tallest" : null,
+      "view" : {
+        "height" : 2000,
+        "width" : 300
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0.2
+      },
+      "capsInPoints" : {
+        "height" : 10,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 100,
+        "width" : 400
+      },
+      "scale" : 2,
+      "tallest" : 50,
+      "view" : {
+        "height" : 2000,
+        "width" : 300
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0
+      },
+      "capsInPoints" : {
+        "height" : 0,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 100,
+        "width" : 400
+      },
+      "scale" : 0.05,
+      "tallest" : null,
+      "view" : {
+        "height" : 2000,
+        "width" : 300
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0
+      },
+      "capsInPoints" : {
+        "height" : 0,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 100,
+        "width" : 400
+      },
+      "scale" : 2,
+      "tallest" : 50,
+      "view" : {
+        "height" : 2000,
+        "width" : 300
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0.3,
+        "vertical" : 0.3
+      },
+      "capsInPoints" : {
+        "height" : 0.03,
+        "width" : 0.03
+      },
+      "piece" : {
+        "height" : 100,
+        "width" : 400
+      },
+      "scale" : 1000,
+      "tallest" : null,
+      "view" : {
+        "height" : 0,
+        "width" : 0
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0.3,
+        "vertical" : 0.3
+      },
+      "capsInPoints" : {
+        "height" : 0.03,
+        "width" : 0.03
+      },
+      "piece" : {
+        "height" : 100,
+        "width" : 400
+      },
+      "scale" : 1000,
+      "tallest" : 50,
+      "view" : {
+        "height" : 0,
+        "width" : 0
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0.2
+      },
+      "capsInPoints" : {
+        "height" : 0.02,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 100,
+        "width" : 400
+      },
+      "scale" : 1000,
+      "tallest" : null,
+      "view" : {
+        "height" : 0,
+        "width" : 0
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0.2
+      },
+      "capsInPoints" : {
+        "height" : 0.02,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 100,
+        "width" : 400
+      },
+      "scale" : 1000,
+      "tallest" : 50,
+      "view" : {
+        "height" : 0,
+        "width" : 0
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0
+      },
+      "capsInPoints" : {
+        "height" : 0,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 100,
+        "width" : 400
+      },
+      "scale" : 1000,
+      "tallest" : null,
+      "view" : {
+        "height" : 0,
+        "width" : 0
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0
+      },
+      "capsInPoints" : {
+        "height" : 0,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 100,
+        "width" : 400
+      },
+      "scale" : 1000,
+      "tallest" : 50,
+      "view" : {
+        "height" : 0,
+        "width" : 0
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0.3,
+        "vertical" : 0.3
+      },
+      "capsInPoints" : {
+        "height" : 6,
+        "width" : 6
+      },
+      "piece" : {
+        "height" : 300,
+        "width" : 120
+      },
+      "scale" : 6,
+      "tallest" : null,
+      "view" : {
+        "height" : 50,
+        "width" : 500
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0.3,
+        "vertical" : 0.3
+      },
+      "capsInPoints" : {
+        "height" : 6,
+        "width" : 6
+      },
+      "piece" : {
+        "height" : 300,
+        "width" : 120
+      },
+      "scale" : 6,
+      "tallest" : 50,
+      "view" : {
+        "height" : 50,
+        "width" : 500
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0.2
+      },
+      "capsInPoints" : {
+        "height" : 4,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 300,
+        "width" : 120
+      },
+      "scale" : 6,
+      "tallest" : null,
+      "view" : {
+        "height" : 50,
+        "width" : 500
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0.2
+      },
+      "capsInPoints" : {
+        "height" : 4,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 300,
+        "width" : 120
+      },
+      "scale" : 6,
+      "tallest" : 50,
+      "view" : {
+        "height" : 50,
+        "width" : 500
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0
+      },
+      "capsInPoints" : {
+        "height" : 0,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 300,
+        "width" : 120
+      },
+      "scale" : 6,
+      "tallest" : null,
+      "view" : {
+        "height" : 50,
+        "width" : 500
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0
+      },
+      "capsInPoints" : {
+        "height" : 0,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 300,
+        "width" : 120
+      },
+      "scale" : 6,
+      "tallest" : 50,
+      "view" : {
+        "height" : 50,
+        "width" : 500
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0.3,
+        "vertical" : 0.3
+      },
+      "capsInPoints" : {
+        "height" : 6,
+        "width" : 6
+      },
+      "piece" : {
+        "height" : 300,
+        "width" : 120
+      },
+      "scale" : 6,
+      "tallest" : null,
+      "view" : {
+        "height" : 50,
+        "width" : 20
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0.3,
+        "vertical" : 0.3
+      },
+      "capsInPoints" : {
+        "height" : 6,
+        "width" : 6
+      },
+      "piece" : {
+        "height" : 300,
+        "width" : 120
+      },
+      "scale" : 6,
+      "tallest" : 50,
+      "view" : {
+        "height" : 50,
+        "width" : 20
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0.2
+      },
+      "capsInPoints" : {
+        "height" : 4,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 300,
+        "width" : 120
+      },
+      "scale" : 6,
+      "tallest" : null,
+      "view" : {
+        "height" : 50,
+        "width" : 20
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0.2
+      },
+      "capsInPoints" : {
+        "height" : 4,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 300,
+        "width" : 120
+      },
+      "scale" : 6,
+      "tallest" : 50,
+      "view" : {
+        "height" : 50,
+        "width" : 20
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0
+      },
+      "capsInPoints" : {
+        "height" : 0,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 300,
+        "width" : 120
+      },
+      "scale" : 6,
+      "tallest" : null,
+      "view" : {
+        "height" : 50,
+        "width" : 20
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0
+      },
+      "capsInPoints" : {
+        "height" : 0,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 300,
+        "width" : 120
+      },
+      "scale" : 6,
+      "tallest" : 50,
+      "view" : {
+        "height" : 50,
+        "width" : 20
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0.3,
+        "vertical" : 0.3
+      },
+      "capsInPoints" : {
+        "height" : 147,
+        "width" : 147
+      },
+      "piece" : {
+        "height" : 300,
+        "width" : 120
+      },
+      "scale" : 0.2448979591836735,
+      "tallest" : null,
+      "view" : {
+        "height" : 2000,
+        "width" : 300
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0.3,
+        "vertical" : 0.3
+      },
+      "capsInPoints" : {
+        "height" : 6,
+        "width" : 6
+      },
+      "piece" : {
+        "height" : 300,
+        "width" : 120
+      },
+      "scale" : 6,
+      "tallest" : 50,
+      "view" : {
+        "height" : 2000,
+        "width" : 300
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0.2
+      },
+      "capsInPoints" : {
+        "height" : 160,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 300,
+        "width" : 120
+      },
+      "scale" : 0.15,
+      "tallest" : null,
+      "view" : {
+        "height" : 2000,
+        "width" : 300
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0.2
+      },
+      "capsInPoints" : {
+        "height" : 4,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 300,
+        "width" : 120
+      },
+      "scale" : 6,
+      "tallest" : 50,
+      "view" : {
+        "height" : 2000,
+        "width" : 300
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0
+      },
+      "capsInPoints" : {
+        "height" : 0,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 300,
+        "width" : 120
+      },
+      "scale" : 0.15,
+      "tallest" : null,
+      "view" : {
+        "height" : 2000,
+        "width" : 300
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0
+      },
+      "capsInPoints" : {
+        "height" : 0,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 300,
+        "width" : 120
+      },
+      "scale" : 6,
+      "tallest" : 50,
+      "view" : {
+        "height" : 2000,
+        "width" : 300
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0.3,
+        "vertical" : 0.3
+      },
+      "capsInPoints" : {
+        "height" : 0.036000000000000004,
+        "width" : 0.036000000000000004
+      },
+      "piece" : {
+        "height" : 300,
+        "width" : 120
+      },
+      "scale" : 1000,
+      "tallest" : null,
+      "view" : {
+        "height" : 0,
+        "width" : 0
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0.3,
+        "vertical" : 0.3
+      },
+      "capsInPoints" : {
+        "height" : 0.036000000000000004,
+        "width" : 0.036000000000000004
+      },
+      "piece" : {
+        "height" : 300,
+        "width" : 120
+      },
+      "scale" : 1000,
+      "tallest" : 50,
+      "view" : {
+        "height" : 0,
+        "width" : 0
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0.2
+      },
+      "capsInPoints" : {
+        "height" : 0.024,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 300,
+        "width" : 120
+      },
+      "scale" : 1000,
+      "tallest" : null,
+      "view" : {
+        "height" : 0,
+        "width" : 0
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0.2
+      },
+      "capsInPoints" : {
+        "height" : 0.024,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 300,
+        "width" : 120
+      },
+      "scale" : 1000,
+      "tallest" : 50,
+      "view" : {
+        "height" : 0,
+        "width" : 0
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0
+      },
+      "capsInPoints" : {
+        "height" : 0,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 300,
+        "width" : 120
+      },
+      "scale" : 1000,
+      "tallest" : null,
+      "view" : {
+        "height" : 0,
+        "width" : 0
+      }
+    },
+    {
+      "caps" : {
+        "horizontal" : 0,
+        "vertical" : 0
+      },
+      "capsInPoints" : {
+        "height" : 0,
+        "width" : 0
+      },
+      "piece" : {
+        "height" : 300,
+        "width" : 120
+      },
+      "scale" : 1000,
+      "tallest" : 50,
+      "view" : {
+        "height" : 0,
+        "width" : 0
+      }
+    }
+  ],
+  "tints" : [
+    {
+      "contrast" : 7.499983,
+      "ground" : "#5A1312",
+      "ink" : {
+        "accent" : "#DDBC75",
+        "primary" : "#FFF4DC",
+        "secondary" : "#DCC8AA"
+      },
+      "skin" : "parchment",
+      "slot" : "row",
+      "tint" : null
+    },
+    {
+      "contrast" : 18.648078,
+      "ground" : "#FFFFFF",
+      "ink" : {
+        "accent" : "#1C1006",
+        "primary" : "#1C1006",
+        "secondary" : "#1C1006"
+      },
+      "skin" : "parchment",
+      "slot" : "row",
+      "tint" : "#FFFFFF"
+    },
+    {
+      "contrast" : 11.524589,
+      "ground" : "#000000",
+      "ink" : {
+        "accent" : "#DDBC75",
+        "primary" : "#FFF4DC",
+        "secondary" : "#DCC8AA"
+      },
+      "skin" : "parchment",
+      "slot" : "row",
+      "tint" : "#000000"
+    },
+    {
+      "contrast" : 5.209779,
+      "ground" : "#871C1B",
+      "ink" : {
+        "accent" : "#DDBC75",
+        "primary" : "#FFF4DC",
+        "secondary" : "#DCC8AA"
+      },
+      "skin" : "parchment",
+      "slot" : "row",
+      "tint" : "#5A1312"
+    },
+    {
+      "contrast" : 11.057129,
+      "ground" : "#E6C37A",
+      "ink" : {
+        "accent" : "#1C1006",
+        "primary" : "#1C1006",
+        "secondary" : "#1C1006"
+      },
+      "skin" : "parchment",
+      "slot" : "row",
+      "tint" : "#DDBC75"
+    },
+    {
+      "contrast" : 10.249607,
+      "ground" : "#C0C0C0",
+      "ink" : {
+        "accent" : "#1C1006",
+        "primary" : "#1C1006",
+        "secondary" : "#1C1006"
+      },
+      "skin" : "parchment",
+      "slot" : "row",
+      "tint" : "#808080"
+    },
+    {
+      "contrast" : 7.027404,
+      "ground" : "#2CA9E5",
+      "ink" : {
+        "accent" : "#1C1006",
+        "primary" : "#1C1006",
+        "secondary" : "#1C1006"
+      },
+      "skin" : "parchment",
+      "slot" : "row",
+      "tint" : "#1F76A0"
+    },
+    {
+      "contrast" : 6.166383,
+      "ground" : "#0F3F57",
+      "ink" : {
+        "accent" : "#DDBC75",
+        "primary" : "#FFF4DC",
+        "secondary" : "#DCC8AA"
+      },
+      "skin" : "parchment",
+      "slot" : "row",
+      "tint" : "#0A2A3A"
+    }
+  ]
+}

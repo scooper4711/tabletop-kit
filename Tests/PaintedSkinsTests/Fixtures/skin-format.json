@@ -1,0 +1,427 @@
+{
+  "extraPieces" : [
+    "fixture-icon"
+  ],
+  "extraPiecesBySkin" : {
+    "starship" : [
+      "fixture-starship-icon"
+    ]
+  },
+  "format" : 1,
+  "skins" : {
+    "parchment" : {
+      "faces" : {
+        "chip" : {
+          "contentOffset" : 0,
+          "frame" : {
+            "cornerSize" : {
+              "height" : 0,
+              "width" : 0
+            },
+            "corners" : {
+              "kind" : "none"
+            },
+            "edge" : {
+              "kind" : "none"
+            },
+            "inset" : 20,
+            "narrowEdge" : {
+              "kind" : "none"
+            },
+            "narrowInset" : 14,
+            "reach" : 0
+          },
+          "front" : [
+
+          ],
+          "ground" : "#778899",
+          "ink" : {
+            "accent" : "#000000",
+            "primary" : "#000000",
+            "secondary" : "#000000"
+          },
+          "isTextShadowed" : false,
+          "layers" : [
+            {
+              "caps" : {
+                "horizontal" : 0,
+                "vertical" : 0
+              },
+              "cut" : "rectangle",
+              "middle" : "stretched",
+              "paint" : {
+                "kind" : "tintedOutline",
+                "standard" : "#778899",
+                "thickness" : 2
+              },
+              "reach" : {
+                "bottom" : 0,
+                "sides" : 0,
+                "top" : 0
+              },
+              "shade" : 1,
+              "tallest" : null
+            },
+            {
+              "caps" : {
+                "horizontal" : 0,
+                "vertical" : 0
+              },
+              "cut" : "rectangle",
+              "middle" : "stretched",
+              "paint" : {
+                "color" : "#99AABB",
+                "kind" : "outline",
+                "thickness" : 3
+              },
+              "reach" : {
+                "bottom" : 0,
+                "sides" : 0,
+                "top" : 0
+              },
+              "shade" : 1,
+              "tallest" : null
+            }
+          ],
+          "otherInks" : [
+
+          ],
+          "runsUnderSafeArea" : false,
+          "shape" : "rectangle",
+          "wordsArea" : null
+        },
+        "panel" : {
+          "contentOffset" : 0,
+          "frame" : {
+            "cornerSize" : {
+              "height" : 10,
+              "width" : 10
+            },
+            "corners" : {
+              "kind" : "studsInside",
+              "piece" : "fixture-stud-inside"
+            },
+            "edge" : {
+              "isUpright" : true,
+              "kind" : "rails",
+              "piece" : "fixture-rail",
+              "thickness" : 12
+            },
+            "inset" : 20,
+            "narrowEdge" : {
+              "kind" : "none"
+            },
+            "narrowInset" : 14,
+            "reach" : 0
+          },
+          "front" : [
+
+          ],
+          "ground" : "#112233",
+          "ink" : {
+            "accent" : "#FFFFFF",
+            "primary" : "#FFFFFF",
+            "secondary" : "#FFFFFF"
+          },
+          "isTextShadowed" : false,
+          "layers" : [
+            {
+              "caps" : {
+                "horizontal" : 0,
+                "vertical" : 0
+              },
+              "cut" : "rectangle",
+              "middle" : "stretched",
+              "paint" : {
+                "color" : "#112233",
+                "kind" : "color",
+                "opacity" : 0.5
+              },
+              "reach" : {
+                "bottom" : 0,
+                "sides" : 0,
+                "top" : 0
+              },
+              "shade" : 1,
+              "tallest" : null
+            },
+            {
+              "caps" : {
+                "horizontal" : 0,
+                "vertical" : 0
+              },
+              "cut" : "rectangle",
+              "middle" : "stretched",
+              "paint" : {
+                "color" : "#445566",
+                "kind" : "line",
+                "thickness" : 1.5
+              },
+              "reach" : {
+                "bottom" : 0,
+                "sides" : 0,
+                "top" : 0
+              },
+              "shade" : 1,
+              "tallest" : null
+            }
+          ],
+          "otherInks" : [
+
+          ],
+          "runsUnderSafeArea" : false,
+          "shape" : "banner",
+          "wordsArea" : null
+        },
+        "row" : {
+          "contentOffset" : 3,
+          "frame" : {
+            "cornerSize" : {
+              "height" : 20,
+              "width" : 24
+            },
+            "corners" : {
+              "kind" : "studs",
+              "piece" : "fixture-stud"
+            },
+            "edge" : {
+              "kind" : "ring",
+              "layer" : {
+                "caps" : {
+                  "horizontal" : 0.2,
+                  "vertical" : 0.2
+                },
+                "cut" : "rectangle",
+                "middle" : "stretched",
+                "paint" : {
+                  "color" : "#223344",
+                  "kind" : "shaded",
+                  "piece" : "fixture-ring"
+                },
+                "reach" : {
+                  "bottom" : 0,
+                  "sides" : 0,
+                  "top" : 0
+                },
+                "shade" : 1,
+                "tallest" : null
+              }
+            },
+            "inset" : 18,
+            "narrowEdge" : {
+              "color" : "#DDBC75",
+              "kind" : "outline",
+              "thickness" : 2
+            },
+            "narrowInset" : 10,
+            "reach" : 6
+          },
+          "front" : [
+            {
+              "caps" : {
+                "horizontal" : 0,
+                "vertical" : 0
+              },
+              "cut" : "circle",
+              "middle" : "covering",
+              "paint" : {
+                "kind" : "piece",
+                "piece" : "fixture-front"
+              },
+              "reach" : {
+                "bottom" : 0,
+                "sides" : 0,
+                "top" : 0
+              },
+              "shade" : 0.8,
+              "tallest" : null
+            }
+          ],
+          "ground" : "#5A1312",
+          "ink" : {
+            "accent" : "#DDBC75",
+            "primary" : "#FFF4DC",
+            "secondary" : "#DCC8AA"
+          },
+          "isTextShadowed" : true,
+          "layers" : [
+            {
+              "caps" : {
+                "horizontal" : 0.3,
+                "vertical" : 0.25
+              },
+              "cut" : "hexagon",
+              "middle" : "tiled",
+              "paint" : {
+                "kind" : "tinted",
+                "piece" : "fixture-row",
+                "standard" : "#5A1312"
+              },
+              "reach" : {
+                "bottom" : 0.2,
+                "sides" : 0.3,
+                "top" : 0.1
+              },
+              "shade" : 1.5,
+              "tallest" : 80
+            }
+          ],
+          "otherInks" : [
+            {
+              "accent" : "#1C1006",
+              "primary" : "#1C1006",
+              "secondary" : "#1C1006"
+            },
+            {
+              "accent" : "#FFFFFF",
+              "primary" : "#FFFFFF",
+              "secondary" : "#FFFFFF"
+            },
+            {
+              "accent" : "#000000",
+              "primary" : "#000000",
+              "secondary" : "#000000"
+            }
+          ],
+          "runsUnderSafeArea" : true,
+          "shape" : "plate",
+          "wordsArea" : {
+            "height" : 96,
+            "width" : 84,
+            "x" : 17,
+            "y" : 10
+          }
+        }
+      }
+    },
+    "starship" : {
+      "faces" : {
+        "fixtureAppSlot" : {
+          "contentOffset" : 0,
+          "frame" : {
+            "cornerSize" : {
+              "height" : 14,
+              "width" : 12
+            },
+            "corners" : {
+              "kind" : "each",
+              "pieces" : [
+                "fixture-tl",
+                "fixture-tr",
+                "fixture-bl",
+                "fixture-br"
+              ]
+            },
+            "edge" : {
+              "color" : "#3C9DAC",
+              "kind" : "outline",
+              "thickness" : 1
+            },
+            "inset" : 20,
+            "narrowEdge" : {
+              "kind" : "none"
+            },
+            "narrowInset" : 14,
+            "reach" : 0
+          },
+          "front" : [
+
+          ],
+          "ground" : "#0A2A3A",
+          "ink" : {
+            "accent" : "#E0F8FF",
+            "primary" : "#E0F8FF",
+            "secondary" : "#E0F8FF"
+          },
+          "isTextShadowed" : false,
+          "layers" : [
+            {
+              "caps" : {
+                "horizontal" : 0,
+                "vertical" : 0
+              },
+              "cut" : "rectangle",
+              "middle" : "stretched",
+              "paint" : {
+                "kind" : "piece",
+                "piece" : "fixture-app"
+              },
+              "reach" : {
+                "bottom" : 0,
+                "sides" : 0,
+                "top" : 0
+              },
+              "shade" : 1,
+              "tallest" : null
+            }
+          ],
+          "otherInks" : [
+
+          ],
+          "runsUnderSafeArea" : false,
+          "shape" : "rectangle",
+          "wordsArea" : null
+        },
+        "row" : {
+          "contentOffset" : 0,
+          "frame" : {
+            "cornerSize" : {
+              "height" : 16,
+              "width" : 16
+            },
+            "corners" : {
+              "kind" : "mirrored",
+              "piece" : "fixture-bracket"
+            },
+            "edge" : {
+              "kind" : "none"
+            },
+            "inset" : 20,
+            "narrowEdge" : {
+              "kind" : "none"
+            },
+            "narrowInset" : 14,
+            "reach" : 0
+          },
+          "front" : [
+
+          ],
+          "ground" : "#0A2A3A",
+          "ink" : {
+            "accent" : "#E0F8FF",
+            "primary" : "#E0F8FF",
+            "secondary" : "#E0F8FF"
+          },
+          "isTextShadowed" : false,
+          "layers" : [
+            {
+              "caps" : {
+                "horizontal" : 0,
+                "vertical" : 0
+              },
+              "cut" : "rectangle",
+              "middle" : "stretched",
+              "paint" : {
+                "kind" : "piece",
+                "piece" : "fixture-plate"
+              },
+              "reach" : {
+                "bottom" : 0,
+                "sides" : 0,
+                "top" : 0
+              },
+              "shade" : 1,
+              "tallest" : null
+            }
+          ],
+          "otherInks" : [
+
+          ],
+          "runsUnderSafeArea" : false,
+          "shape" : "rectangle",
+          "wordsArea" : null
+        }
+      }
+    }
+  }
+}

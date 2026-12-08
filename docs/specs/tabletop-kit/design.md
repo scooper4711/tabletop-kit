@@ -438,6 +438,10 @@ everything about campaigns and fights stay in Turnkeeper.
   `systemLook()` gives a sheet Flat, no skin ink, the primary style, no tint, and the color scheme that
   `recordingDeviceColorScheme()` kept in `\.deviceColorScheme` above the face; with none kept, the one it is in.
 - `SkinArtImport PACKS OUTPUT [EXTRA_PIECES.json]` copies the manifest and an app's pieces, 1.2 MB without any.
+- `SkinCatalog.encodedData()` and `SkinCatalog(data:)` write and read the format in `skin-data-format.md` (R5a.25).
+  The coding is written by hand in `SkinData.swift` and `SkinData+Layers.swift`, so the file is readable and every
+  field is written; a slot map is an object keyed by the slot's raw value, and a decoder refuses a key, a kind or a
+  format it doesn't know. `SkinArtImport` writes no such file: only the app knows its own faces.
 
 ## About screen (`AppNotices`)
 - `AboutInfo` holds what differs per app: its name, a one-line description, credits and a contact link. It builds
