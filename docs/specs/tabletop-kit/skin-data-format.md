@@ -45,7 +45,9 @@ PAINT, by `kind`:
 
 SHAPE: `rectangle`, `circle`, `hexagon`, `plate`, `banner`.
 
-FRAME: `corners` (CORNERS), `cornerSize` ({`height`, `width`}), `edge` (EDGE), `inset`, `narrowEdge` (EDGE), `narrowInset`, `reach` (numbers).
+FRAME: `corners` (CORNERS), `cornerSize` ({`height`, `width`}), `edge` (EDGE), `inset`, `narrowEdge` (EDGE), `narrowInset`, `reach` (numbers). A view narrower than **480 points** (`SkinFrame.narrowWidth`) shows the frame as its `narrowEdge` all around, with `narrowInset`, no corners and no reach.
+
+A tint's ink: the first of `ink`, then `otherInks` in order, whose least contrast on the tinted ground reaches **4.5** (`Contrast.readable`); if none does, the one with the most.
 
 EDGE, by `kind`: `none`; `ring` with `layer` (LAYER); `rails` with `piece`, `isUpright`, `thickness`; `outline` with `color`, `thickness`.
 
@@ -53,9 +55,9 @@ CORNERS, by `kind`: `none`; `studs`, `studsInside` and `mirrored` with `piece`; 
 
 ## Fixtures for other readers
 
-In `Tests/PaintedSkinsTests/Fixtures`, written by the kit's tests and compared byte for byte (`UPDATE_SKIN_FIXTURES=1 swift test --filter SkinData` rewrites them):
+In `Tests/PaintedSkinsTests/Fixtures`, written by the kit's tests and compared byte for byte (`UPDATE_SKIN_FIXTURES=1 swift test --filter "SkinData|SkinVector"` rewrites them):
 
 - `skin-format.json`: a test-only catalog that uses every kind, middle and shape with values other than the defaults. A test fails until a new case is in it.
-- `skin-vectors.json`: the arithmetic a reader ports by hand, worked by the kit: contrast ratios, `HexColor.scaled`, the ink and ground a face gives a tint, and how a piece is sliced to a view.
+- `skin-vectors.json`: the arithmetic a reader ports by hand, worked by the kit: the two constants above (`constants`), contrast ratios, `HexColor.scaled`, the ink and ground a face gives a tint, and how a piece is sliced to a view. Contrast values are rounded to six decimals, since no math library promises `pow`'s last digit: compare them within 1e-6. The rest is exact.
 
 A reader copies both, with the kit version they came from, and checks every value.

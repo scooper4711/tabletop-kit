@@ -61,6 +61,15 @@ struct SkinDataTests {
         #expect(frame.reach != plainFrame.reach && frame.cornerSize != plainFrame.cornerSize)
     }
 
+    @Test("Every stored property is a key: a field added to a type and forgotten in its coding fails here")
+    func storedPropertiesAreKeys() throws {
+        let face = SkinDataFixture.everyField
+        try expectKeys(of: face)
+        try expectKeys(of: try #require(face.layers.first))
+        try expectKeys(of: try #require(face.frame))
+        try expectKeys(of: face.ink)
+    }
+
     @Test("Every field is written, none as null, with sorted keys")
     func written() throws {
         let text = try #require(String(data: SkinDataFixture.catalog.encodedData(), encoding: .utf8))
@@ -111,6 +120,12 @@ struct SkinDataTests {
         let text = try #require(String(data: SkinDataFixture.catalog.encodedData(), encoding: .utf8))
         let lower = Data(text.replacingOccurrences(of: "#5A1312", with: "5A1312").utf8)
         #expect(throws: SkinDataError.invalidColor("5A1312")) { try SkinCatalog(data: lower) }
+    }
+
+    /// The keys a value is written with are its stored properties' names.
+    private func expectKeys(of value: some Encodable) throws {
+        let object = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(value)) as? [String: Any])
+        #expect(Set(object.keys) == Set(Mirror(reflecting: value).children.compactMap(\.label)))
     }
 
     /// The fixture's file with a change made to its top level.

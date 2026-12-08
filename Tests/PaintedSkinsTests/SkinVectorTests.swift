@@ -26,10 +26,16 @@ struct SkinVectorTests {
 
     static let colors: [HexColor] = [0xFFFFFF, 0x000000, 0x5A1312, 0xDDBC75, 0x808080, 0x1F76A0, 0x0A2A3A]
 
+    /// Contrast is rounded: no math library promises `pow`'s last digit, so readers compare within 1e-6.
+    static func rounded(_ ratio: Double) -> Double {
+        (ratio * 1e6).rounded() / 1e6
+    }
+
     static let vectors = Vectors(
+        constants: Constants(narrowWidth: SkinFrame.narrowWidth, readable: Contrast.readable),
         contrast: colors.flatMap { first in
             colors.map {
-                ContrastVector(first: first.hexString, second: $0.hexString, ratio: Contrast.ratio(first, $0))
+                ContrastVector(first: first.hexString, second: $0.hexString, ratio: rounded(Contrast.ratio(first, $0)))
             }
         },
         scaled: [0x5A1312, 0xDDBC75, 0xFFFFFF, 0x000000, 0x1F76A0].flatMap { (color: HexColor) in
@@ -43,7 +49,7 @@ struct SkinVectorTests {
             let ink = face.ink(skinTint)
             return TintVector(skin: "parchment", slot: "row", tint: tint?.hexString,
                                 ground: face.ground(skinTint).hexString, ink: ink,
-                                contrast: face.leastContrast(skinTint))
+                                contrast: rounded(face.leastContrast(skinTint)))
         },
         slices: slices)
 
@@ -66,10 +72,19 @@ struct SkinVectorTests {
 
 /// The vectors' file.
 struct Vectors: Encodable {
+    let constants: Constants
     let contrast: [ContrastVector]
     let scaled: [ScaledVector]
     let tints: [TintVector]
     let slices: [SliceVector]
+}
+
+/// Numbers a reader needs that are in the code, not in the catalog.
+struct Constants: Encodable {
+    /// Below this width a frame is its `narrowEdge`, with `narrowInset` and no corners.
+    let narrowWidth: CGFloat
+    /// The contrast text needs: the first of a face's `ink` and `otherInks` that reaches it wins.
+    let readable: Double
 }
 
 struct ContrastVector: Encodable {

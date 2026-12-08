@@ -1,4 +1,8 @@
 {
+  "constants" : {
+    "narrowWidth" : 480,
+    "readable" : 4.5
+  },
   "contrast" : [
     {
       "first" : "#FFFFFF",
@@ -12,27 +16,27 @@
     },
     {
       "first" : "#FFFFFF",
-      "ratio" : 13.66640033724778,
+      "ratio" : 13.6664,
       "second" : "#5A1312"
     },
     {
       "first" : "#FFFFFF",
-      "ratio" : 1.8221907677821858,
+      "ratio" : 1.822191,
       "second" : "#DDBC75"
     },
     {
       "first" : "#FFFFFF",
-      "ratio" : 3.9494396480491156,
+      "ratio" : 3.94944,
       "second" : "#808080"
     },
     {
       "first" : "#FFFFFF",
-      "ratio" : 5.0514190189513535,
+      "ratio" : 5.051419,
       "second" : "#1F76A0"
     },
     {
       "first" : "#FFFFFF",
-      "ratio" : 14.944604683427718,
+      "ratio" : 14.944605,
       "second" : "#0A2A3A"
     },
     {
@@ -47,37 +51,37 @@
     },
     {
       "first" : "#000000",
-      "ratio" : 1.5366153106728837,
+      "ratio" : 1.536615,
       "second" : "#5A1312"
     },
     {
       "first" : "#000000",
-      "ratio" : 11.524589176554437,
+      "ratio" : 11.524589,
       "second" : "#DDBC75"
     },
     {
       "first" : "#000000",
-      "ratio" : 5.317210002277984,
+      "ratio" : 5.31721,
       "second" : "#808080"
     },
     {
       "first" : "#000000",
-      "ratio" : 4.15724768054571,
+      "ratio" : 4.157248,
       "second" : "#1F76A0"
     },
     {
       "first" : "#000000",
-      "ratio" : 1.4051893940886369,
+      "ratio" : 1.405189,
       "second" : "#0A2A3A"
     },
     {
       "first" : "#5A1312",
-      "ratio" : 13.66640033724778,
+      "ratio" : 13.6664,
       "second" : "#FFFFFF"
     },
     {
       "first" : "#5A1312",
-      "ratio" : 1.5366153106728837,
+      "ratio" : 1.536615,
       "second" : "#000000"
     },
     {
@@ -87,37 +91,37 @@
     },
     {
       "first" : "#5A1312",
-      "ratio" : 7.499983305195508,
+      "ratio" : 7.499983,
       "second" : "#DDBC75"
     },
     {
       "first" : "#5A1312",
-      "ratio" : 3.460339074683291,
+      "ratio" : 3.460339,
       "second" : "#808080"
     },
     {
       "first" : "#5A1312",
-      "ratio" : 2.705457671592021,
+      "ratio" : 2.705458,
       "second" : "#1F76A0"
     },
     {
       "first" : "#5A1312",
-      "ratio" : 1.0935289699289865,
+      "ratio" : 1.093529,
       "second" : "#0A2A3A"
     },
     {
       "first" : "#DDBC75",
-      "ratio" : 1.8221907677821858,
+      "ratio" : 1.822191,
       "second" : "#FFFFFF"
     },
     {
       "first" : "#DDBC75",
-      "ratio" : 11.524589176554437,
+      "ratio" : 11.524589,
       "second" : "#000000"
     },
     {
       "first" : "#DDBC75",
-      "ratio" : 7.499983305195508,
+      "ratio" : 7.499983,
       "second" : "#5A1312"
     },
     {
@@ -127,37 +131,37 @@
     },
     {
       "first" : "#DDBC75",
-      "ratio" : 2.1674128295886574,
+      "ratio" : 2.167413,
       "second" : "#808080"
     },
     {
       "first" : "#DDBC75",
-      "ratio" : 2.772168045335619,
+      "ratio" : 2.772168,
       "second" : "#1F76A0"
     },
     {
       "first" : "#DDBC75",
-      "ratio" : 8.20144901821504,
+      "ratio" : 8.201449,
       "second" : "#0A2A3A"
     },
     {
       "first" : "#808080",
-      "ratio" : 3.9494396480491156,
+      "ratio" : 3.94944,
       "second" : "#FFFFFF"
     },
     {
       "first" : "#808080",
-      "ratio" : 5.317210002277984,
+      "ratio" : 5.31721,
       "second" : "#000000"
     },
     {
       "first" : "#808080",
-      "ratio" : 3.460339074683291,
+      "ratio" : 3.460339,
       "second" : "#5A1312"
     },
     {
       "first" : "#808080",
-      "ratio" : 2.1674128295886574,
+      "ratio" : 2.167413,
       "second" : "#DDBC75"
     },
     {
@@ -167,37 +171,37 @@
     },
     {
       "first" : "#808080",
-      "ratio" : 1.2790217015840657,
+      "ratio" : 1.279022,
       "second" : "#1F76A0"
     },
     {
       "first" : "#808080",
-      "ratio" : 3.7839810239434413,
+      "ratio" : 3.783981,
       "second" : "#0A2A3A"
     },
     {
       "first" : "#1F76A0",
-      "ratio" : 5.0514190189513535,
+      "ratio" : 5.051419,
       "second" : "#FFFFFF"
     },
     {
       "first" : "#1F76A0",
-      "ratio" : 4.15724768054571,
+      "ratio" : 4.157248,
       "second" : "#000000"
     },
     {
       "first" : "#1F76A0",
-      "ratio" : 2.705457671592021,
+      "ratio" : 2.705458,
       "second" : "#5A1312"
     },
     {
       "first" : "#1F76A0",
-      "ratio" : 2.772168045335619,
+      "ratio" : 2.772168,
       "second" : "#DDBC75"
     },
     {
       "first" : "#1F76A0",
-      "ratio" : 1.2790217015840657,
+      "ratio" : 1.279022,
       "second" : "#808080"
     },
     {
@@ -207,37 +211,37 @@
     },
     {
       "first" : "#1F76A0",
-      "ratio" : 2.9584963408024967,
+      "ratio" : 2.958496,
       "second" : "#0A2A3A"
     },
     {
       "first" : "#0A2A3A",
-      "ratio" : 14.944604683427718,
+      "ratio" : 14.944605,
       "second" : "#FFFFFF"
     },
     {
       "first" : "#0A2A3A",
-      "ratio" : 1.4051893940886369,
+      "ratio" : 1.405189,
       "second" : "#000000"
     },
     {
       "first" : "#0A2A3A",
-      "ratio" : 1.0935289699289865,
+      "ratio" : 1.093529,
       "second" : "#5A1312"
     },
     {
       "first" : "#0A2A3A",
-      "ratio" : 8.20144901821504,
+      "ratio" : 8.201449,
       "second" : "#DDBC75"
     },
     {
       "first" : "#0A2A3A",
-      "ratio" : 3.7839810239434413,
+      "ratio" : 3.783981,
       "second" : "#808080"
     },
     {
       "first" : "#0A2A3A",
-      "ratio" : 2.9584963408024967,
+      "ratio" : 2.958496,
       "second" : "#1F76A0"
     },
     {
@@ -1387,7 +1391,7 @@
   ],
   "tints" : [
     {
-      "contrast" : 7.499983305195508,
+      "contrast" : 7.499983,
       "ground" : "#5A1312",
       "ink" : {
         "accent" : "#DDBC75",
@@ -1399,7 +1403,7 @@
       "tint" : null
     },
     {
-      "contrast" : 18.64807761312023,
+      "contrast" : 18.648078,
       "ground" : "#FFFFFF",
       "ink" : {
         "accent" : "#1C1006",
@@ -1411,7 +1415,7 @@
       "tint" : "#FFFFFF"
     },
     {
-      "contrast" : 11.524589176554437,
+      "contrast" : 11.524589,
       "ground" : "#000000",
       "ink" : {
         "accent" : "#DDBC75",
@@ -1423,7 +1427,7 @@
       "tint" : "#000000"
     },
     {
-      "contrast" : 5.2097786425673585,
+      "contrast" : 5.209779,
       "ground" : "#871C1B",
       "ink" : {
         "accent" : "#DDBC75",
@@ -1435,7 +1439,7 @@
       "tint" : "#5A1312"
     },
     {
-      "contrast" : 11.057128699846956,
+      "contrast" : 11.057129,
       "ground" : "#E6C37A",
       "ink" : {
         "accent" : "#1C1006",
@@ -1447,7 +1451,7 @@
       "tint" : "#DDBC75"
     },
     {
-      "contrast" : 10.249607291302516,
+      "contrast" : 10.249607,
       "ground" : "#C0C0C0",
       "ink" : {
         "accent" : "#1C1006",
@@ -1459,7 +1463,7 @@
       "tint" : "#808080"
     },
     {
-      "contrast" : 7.02740365552471,
+      "contrast" : 7.027404,
       "ground" : "#2CA9E5",
       "ink" : {
         "accent" : "#1C1006",
@@ -1471,7 +1475,7 @@
       "tint" : "#1F76A0"
     },
     {
-      "contrast" : 6.166382875312753,
+      "contrast" : 6.166383,
       "ground" : "#0F3F57",
       "ink" : {
         "accent" : "#DDBC75",
