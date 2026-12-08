@@ -21,7 +21,7 @@ public struct SkinLayer: Sendable, Equatable {
     }
 
     /// How a piece fills what its corners leave.
-    public enum Middle: Sendable {
+    public enum Middle: String, Sendable, CaseIterable, Codable {
         case stretched
         /// Repeated at its own proportions: for a panel of any height.
         case tiled
@@ -30,7 +30,7 @@ public struct SkinLayer: Sendable, Equatable {
     }
 
     /// The parts of a piece's edges that keep their proportions, as fractions of its short side.
-    public struct Caps: Sendable, Equatable {
+    public struct Caps: Sendable, Equatable, Codable {
         public var horizontal: CGFloat
         public var vertical: CGFloat
 
@@ -47,7 +47,7 @@ public struct SkinLayer: Sendable, Equatable {
     }
 
     /// How far a layer reaches past its view, as fractions of the view's height. It takes no space.
-    public struct Reach: Sendable, Equatable {
+    public struct Reach: Sendable, Equatable, Codable {
         public var top: CGFloat
         public var bottom: CGFloat
         public var sides: CGFloat

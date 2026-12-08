@@ -45,7 +45,7 @@ extension SkinInk {
 }
 
 /// The shape a face cuts its content to.
-public enum SkinShape: Sendable {
+public enum SkinShape: String, Sendable, CaseIterable, Codable {
     case rectangle
     case circle
     /// Points at the top and bottom.
