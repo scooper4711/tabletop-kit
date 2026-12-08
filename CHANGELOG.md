@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.33.0] - 2026-12-08
+
+### Added
+- Write an app's painted skins as data
+
+### Changed
+- Pin the skins' coded fields, round contrast and keep the constants
+- Keep the skins' arithmetic as vectors for other readers
+- Specify the painted skins' data format
+- Add a weekly Dependabot schedule for the actions
+
+[1.33.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.33.0
+
 ## [1.32.0] - 2026-12-07
 
 ### Added
