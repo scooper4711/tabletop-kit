@@ -16,3 +16,13 @@ Shared by the Tableside apps' manual App Store workflows.
 - R5 Delivery only ever adds a build to groups Apple marks as internal. It never adds one to an external group, never
   submits for beta review or App Review, and stops if the app has no internal group.
 - R6 Delivery stops with the app, build and state named if processing fails or doesn't finish in time.
+- R7 A store build uses the Xcode that CI's own Macs test on, so what is uploaded was built the way it was tested
+  (tabletop-kit#140):
+  - R7.1 The workflow names that version as major.minor (`27.2`) and builds with its newest installed fix release
+    (27.2.1 over 27.2), so a fix release of Xcode, on the CI Macs or on GitHub's image, needs no change in the apps.
+  - R7.2 The workflow's `xcode` input names another version to build with, for a release that can't wait until
+    every app names a new one. The build then warns, naming both versions.
+  - R7.3 Without such an Xcode the build stops, naming the Xcodes the runner has. A beta is never taken for a
+    release.
+  - R7.4 `scripts/train <app> upload` passes `TRAIN_XCODE`, when set, as that input, and leaves the input out
+    otherwise.
