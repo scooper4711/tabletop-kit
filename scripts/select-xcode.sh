@@ -41,7 +41,7 @@ build="$("$developer_dir/usr/bin/xcodebuild" -version | awk '/Build version/ {pr
 
 if [[ -n "$OVERRIDE" ]]; then
     echo "::warning::Building with Xcode $version ($build), an override: CI's Macs test on Xcode $EXPECTED"
-elif [[ "$version" != "$EXPECTED" ]]; then
+elif [[ "${version%.0}" != "$EXPECTED" ]]; then  # GitHub's images also name 27.2 as Xcode_27.2.0.app
     echo "::notice::Building with Xcode $version ($build), a fix release of $EXPECTED"
 else
     echo "Building with Xcode $version ($build), the version CI's Macs test on."

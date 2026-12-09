@@ -28,6 +28,10 @@ check "the version CI's Macs test on is chosen" '[[ "$(chosen)" == "$(developer_
 check "it says which, and no warning" \
     '[[ "$OUTPUT" == *"Xcode 27.2 (27B52), the version"* && "$OUTPUT" != *warning* ]]'
 
+xcode 27.2.0 27B52
+OUTPUT="$(select_xcode 27.2)"
+check "27.2.0 is 27.2, not a fix release of it" \
+    '[[ "$(chosen)" == "$(developer_dir 27.2.0)" && "$OUTPUT" == *"Xcode 27.2.0 (27B52), the version"* ]]'
 xcode 27.2.1 27B60
 OUTPUT="$(select_xcode 27.2)"
 check "the newest fix release is chosen"        '[[ "$(chosen)" == "$(developer_dir 27.2.1)" ]]'
