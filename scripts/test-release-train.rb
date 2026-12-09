@@ -125,6 +125,17 @@ class ReleaseTrainTest < Minitest::Test
     assert_equal newer, @repository.commit('refs/tags/testflight/1.2.0-2')
   end
 
+  def test_upload_asks_for_another_xcode_only_when_told
+    ReleaseTrain.new(repository: @repository, github: @github, store: @store, log: ->(line) { @lines << line },
+                     xcode: '27.3').upload
+    assert_equal '27.3', @github.dispatches.first.last.fetch(:xcode)
+  end
+
+  def test_upload_leaves_the_xcode_input_out_by_default
+    @train.upload
+    refute @github.dispatches.first.last.key?(:xcode)
+  end
+
   def test_upload_takes_a_note_in_place_of_the_changelog
     @train.upload('Check the dice')
     assert_equal 'Check the dice', @github.dispatches.first.last.fetch(:notes)
