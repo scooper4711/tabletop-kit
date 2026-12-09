@@ -67,22 +67,26 @@ is in `docs/specs/app-store-pipeline`.
 Old TestFlight builds are expired so testers see only what is worth testing (Stephen, 2026-12-09: "do it").
 - R8.1 On each platform the command keeps the newest processed build external testers are on (external state
   `IN_BETA_TESTING`), or, when there is none, the newest one Apple approved (`BETA_APPROVED`): approved may not yet
-  mean installable, so it never displaces a build in testing. It also keeps every build newer than that one, every
-  build not yet processed, and every build attached to any App Store version of the app, whatever that version's
-  state (being prepared, with review, on sale or replaced).
-- R8.2 It also keeps the one processed build just below the kept build, to go back to (Stephen, 2026-12-09: "expire
-  all but what's in public beta, one build below it, and any later build still waiting"), and expires only the
-  processed builds older than that one which no App Store version holds.
+  mean installable, so it never displaces a build in testing. It also keeps the one processed build just below that
+  one, to go back to (Stephen, 2026-12-09: "one build below it"), not counting a build an App Store version holds,
+  which is kept anyway (Stephen, for Mapsmith: expire "up to and including 189", keeping 210 below the store's 218).
+- R8.2 It expires only processed builds older than the App Store's build, the build of the version on sale
+  (`READY_FOR_SALE` or `READY_FOR_DISTRIBUTION`), and none at all while no version is on sale (Stephen, 2026-12-09:
+  "We shouldn't expire anything currently in a testers hand, or that we're queuing up. We're doing this to clear out
+  the builds that were leading up to the App Store release."). Of those it keeps the newest build each beta group,
+  internal or external, was given, and the newest build of all, which every group with access to all builds has
+  (testers' hands); every build waiting for or in Beta App Review, and every build not yet processed (queued); and
+  every build attached to any App Store version of the app, whatever that version's state.
 - R8.3 Without `--apply` it prints, per platform, the build it keeps for external testers, the one below it, and
-  the builds it would expire, and changes nothing. With `--apply` it expires them, then says what it expired. That
-  can't be undone, so `--apply` runs only on Stephen's word for that app, each time, like `beta`, `submit` and
-  `accept`.
+  the builds it would expire, "older than the App Store build N", and changes nothing. With `--apply` it expires
+  them, then says what it expired. That can't be undone, so `--apply` runs only on Stephen's word for that app, each
+  time, like `beta`, `submit` and `accept`.
 - R8.4 When a platform has no build that external testers can install (a new version's first build still waiting
   for Beta App Review, say), it refuses before expiring anything on either platform, so testers are never left
   with nothing to install.
 - R8.5 Apple's help says an expired build "no longer allows internal and external testers to install it" and says
   nothing about the App Store. Apple expires every TestFlight build after 90 days while apps stay on sale on the
-  same builds, which suggests the store is untouched, but R8.1 keeps every build an App Store version holds, so the
+  same builds, which suggests the store is untouched, but R8.2 keeps every build an App Store version holds, so the
   command doesn't depend on that.
 - R8.6 `submit <build>` takes any tagged build of the open version, and whether an expired build can still go to App
   Review is the open question of R8.5. So submit before expiring, or submit only the kept build or a newer one.
