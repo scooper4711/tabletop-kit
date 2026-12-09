@@ -169,6 +169,53 @@ send_to_app_store() {
         xcrun altool "$1" -f "$2" -t macos --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
 }
 
+# Usage: is_executable <file>; true for a Mach-O executable, thin or universal (not a library).
+is_executable() {
+    file -b "$1" | grep -q '^Mach-O.*executable'
+}
+
+# The app's own executables, in Contents/MacOS: the packager stamps these.
+executables() {
+    local file
+    for file in "$APP"/Contents/MacOS/*; do
+        [[ -f "$file" ]] && is_executable "$file" && echo "$file"
+    done
+    return 0
+}
+
+# Every executable in the bundle, nested code (an extension's, a helper app's) included: the packager checks these.
+bundle_executables() {
+    local file
+    while IFS= read -r file; do
+        is_executable "$file" && echo "$file"
+    done < <(find "$APP/Contents" -type f -perm -u+x)
+    return 0
+}
+
+# swift build from Xcode 27 on marks a binary with its deployment target where the SDK belongs, which gives the app
+# the look from before the current design and tells App Store Connect it was built with an old SDK (R2.7). Only the
+# app's own executables: nested code arrives signed, and stamping it would break its signature.
+stamp_sdk() {
+    local binaries=()
+    while IFS= read -r binary; do binaries+=("$binary"); done < <(executables)
+    [[ ${#binaries[@]} -gt 0 ]] || fail "$APP/Contents/MacOS holds no executable"
+    "$(dirname "$0")/stamp-sdk.sh" "${binaries[@]}" >&2
+}
+
+# Read back from the signed copy, every executable in it, so nothing can ship with another SDK's mark unnoticed.
+require_sdk_stamp() {
+    local sdk binary marks hint
+    sdk="$(xcrun --sdk macosx --show-sdk-version)"
+    while IFS= read -r binary; do
+        marks="$(xcrun vtool -show-build "$binary" | awk '$1 == "sdk" { print $2 }' | sort -u | tr '\n' ' ')"
+        [[ "${marks% }" != "$sdk" ]] || continue
+        hint=""
+        [[ "$(dirname "$binary")" == "$APP/Contents/MacOS" ]] \
+            || hint="; nested code must be stamped by its app (stamp-sdk.sh) before the app signs it"
+        fail "${binary#"$APP/"} names SDK ${marks% } in the package, not $sdk$hint"
+    done < <(bundle_executables)
+}
+
 # SwiftPM's resource bundles name an executable they don't have, which App Store Connect rejects (ITMS-90261).
 remove_resource_bundle_executables() {
     local info
@@ -182,7 +229,9 @@ require_production_icloud
 compile_icon
 set_plist_keys
 remove_resource_bundle_executables
+stamp_sdk
 PKG="$(sign_and_package "$(write_entitlements)")"
+require_sdk_stamp
 echo "Packaged $PKG (build $BUILD_NUMBER)"
 if [[ "$TRIAL" != "1" ]]; then
     MARKETING_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist" \

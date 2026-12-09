@@ -5,7 +5,10 @@ cd "$(dirname "$0")/.."
 DIR="$(mktemp -d)"; trap 'rm -rf "$DIR"' EXIT
 APP="$DIR/Demo.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$DIR/icon.iconset"
-cp /usr/bin/true "$APP/Contents/MacOS/Demo"
+# Universal and marked with its deployment target where the SDK belongs, as swift build from Xcode 27 leaves it.
+echo 'int main(void) { return 0; }' > "$DIR/main.c"
+xcrun clang -arch arm64 -arch x86_64 -mmacosx-version-min=14.0 "$DIR/main.c" -o "$DIR/Demo"
+xcrun vtool -set-build-version macos 14.0 14.0 -replace -output "$APP/Contents/MacOS/Demo" "$DIR/Demo" 2>/dev/null
 cat > "$APP/Contents/Info.plist" <<P
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict><key>CFBundleExecutable</key><string>Demo</string>
@@ -44,6 +47,10 @@ check "stale identifier replaced"   '! grep -q STALE "$OUT/work/signing.entitlem
 check "trial drops the old profile" '[[ ! -e "$OUT/Demo.app/Contents/embedded.provisionprofile" ]]'
 check "identifiers in entitlements" 'grep -q "ABCDE12345.io.example.demo" "$OUT/work/signing.entitlements"'
 check "source app is untouched"     '[[ "$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Contents/Info.plist")" == 1 ]]'
+SDK="$(xcrun --sdk macosx --show-sdk-version)"
+SDK_MARKS="$(xcrun vtool -show-build "$OUT/Demo.app/Contents/MacOS/Demo" | awk '$1 == "sdk" { print $2 }' | sort -u)"
+check "the executable names the SDK"  '[[ "$SDK_MARKS" == "$SDK" ]]'
+check "the source keeps its mark"     '[[ "$(xcrun vtool -show-build "$APP/Contents/MacOS/Demo" | grep -c "sdk 14.0")" == 2 ]]'
 check "package exists"              '[[ -f "$OUT/Demo.pkg" ]]'
 check "no file is quarantined"      '[[ -z "$(xattr -r "$OUT/Demo.app" | grep com.apple.quarantine || true)" ]]'
 check "upload of a trial refused"   '! TRIAL=1 UPLOAD=1 BUILD_NUMBER=1 TEAM_ID=X scripts/package-appstore.sh "$APP" "$DIR/app.entitlements" a.b 2>/dev/null'
@@ -59,4 +66,16 @@ check "Development iCloud refused" '! TRIAL=1 BUILD_NUMBER=1 TEAM_ID=X scripts/p
 /usr/libexec/PlistBuddy -c "Delete :com.apple.developer.icloud-container-environment" "$DIR/app.entitlements"
 /usr/libexec/PlistBuddy -c "Add :TablesideSyncEnvironment string Development" "$APP/Contents/Info.plist"
 check "Development sync in Info.plist refused" '! TRIAL=1 BUILD_NUMBER=1 TEAM_ID=X scripts/package-appstore.sh "$APP" "$DIR/app.entitlements" a.b 2>/dev/null'
+/usr/libexec/PlistBuddy -c "Delete :TablesideSyncEnvironment" "$APP/Contents/Info.plist"
+# An extension arrives built and signed by its app, so the packager can only check it (Pawn Shop's Quick Look ones).
+APPEX="$APP/Contents/PlugIns/Preview.appex/Contents/MacOS"
+mkdir -p "$APPEX"
+xcrun vtool -set-build-version macos 14.0 14.0 -replace -output "$APPEX/Preview" "$DIR/Demo" 2>/dev/null
+check "a nested executable with another SDK is refused" \
+    '! TRIAL=1 BUILD_NUMBER=1 TEAM_ID=X scripts/package-appstore.sh "$APP" "$DIR/app.entitlements" a.b 2>"$DIR/err"'
+check "the refusal names it and says who stamps it" \
+    'grep -q "Contents/PlugIns/Preview.appex/Contents/MacOS/Preview names SDK 14.0.*must be stamped by its app" "$DIR/err"'
+cp "$DIR/Demo" "$APPEX/Preview"
+check "a nested executable with the SDK passes" \
+    'TRIAL=1 BUILD_NUMBER=1 TEAM_ID=X scripts/package-appstore.sh "$APP" "$DIR/app.entitlements" a.b >/dev/null 2>&1'
 echo "package-appstore: all checks passed"

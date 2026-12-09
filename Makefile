@@ -25,6 +25,7 @@ clean:
 # stand-ins for fastlane and xcodebuild, and the release train in a made-up repository.
 test-scripts:
 	scripts/test-package-appstore.sh
+	scripts/test-stamp-sdk.sh
 	scripts/test-add-icloud-entitlements.sh
 	scripts/test-check-icloud-containers.sh
 	scripts/test-libraries-backup.sh
