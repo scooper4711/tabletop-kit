@@ -73,8 +73,8 @@ Old TestFlight builds are expired so testers see only what is worth testing (Ste
 - R8.2 It expires only processed builds older than the App Store's build, the build of the version on sale
   (`READY_FOR_SALE` or `READY_FOR_DISTRIBUTION`), and none at all while no version is on sale (Stephen, 2026-12-09:
   "We shouldn't expire anything currently in a testers hand, or that we're queuing up. We're doing this to clear out
-  the builds that were leading up to the App Store release."). Of those it keeps the newest build each beta group,
-  internal or external, was given, and the newest build of all, which every group with access to all builds has
+  the builds that were leading up to the App Store release."). Of those it keeps the newest unexpired build each beta
+  group, internal or external, has, and the newest build of all, which every group with access to all builds has
   (testers' hands); every build waiting for or in Beta App Review, and every build not yet processed (queued); and
   every build attached to any App Store version of the app, whatever that version's state.
 - R8.3 Without `--apply` it prints, per platform, the build it keeps for external testers, the one below it, and
@@ -90,6 +90,8 @@ Old TestFlight builds are expired so testers see only what is worth testing (Ste
   command doesn't depend on that.
 - R8.6 `submit <build>` takes any tagged build of the open version, and whether an expired build can still go to App
   Review is the open question of R8.5. So submit before expiring, or submit only the kept build or a newer one.
+  Since R8.2 expires only builds older than the App Store's, and a build to submit is newer than that, this can
+  hardly arise.
 
 ## R7 Safety
 - R7.1 Every command can be run again after it stopped halfway: a step that is done is skipped.

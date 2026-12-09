@@ -36,7 +36,10 @@ class TrainExpiryTest < Minitest::Test
 
   def builds(params)
     platform = params.fetch('filter[preReleaseVersion.platform]')
-    return platform_builds(platform, [@group_newest].compact) if params['filter[betaGroups]']
+    if params['filter[betaGroups]']
+      # A group's newest counts only while testers can install it, so the query must leave expired builds out.
+      return platform_builds(platform, params['filter[expired]'] == 'false' ? [@group_newest].compact : [])
+    end
 
     platform_builds(platform, (10..15).to_a)
   end

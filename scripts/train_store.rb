@@ -120,13 +120,13 @@ class TrainStore
     end
   end
 
-  # The build numbers that the app's beta groups, internal and external, were given last on the platform. A group
-  # that gets every build has none of its own: the newest build is what it has.
+  # The build numbers of the newest unexpired build each of the app's beta groups, internal and external, has on the
+  # platform. A group that gets every build has none of its own: the newest build is what it has.
   def group_build_numbers(platform)
     groups = @client.get("/v1/apps/#{app_id}/betaGroups", 'limit' => 200)
     groups.filter_map do |group|
-      newest = find_builds(platform, 'filter[betaGroups]' => group.fetch('id'), 'sort' => '-uploadedDate',
-                                     'limit' => 1).first
+      newest = find_builds(platform, 'filter[betaGroups]' => group.fetch('id'), 'filter[expired]' => 'false',
+                                     'sort' => '-uploadedDate', 'limit' => 1).first
       newest&.dig('attributes', 'version')&.to_i
     end
   end
