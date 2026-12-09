@@ -194,6 +194,7 @@ Fists of the Ruby Phoenix, Alien Archive 1 & 2 and 3 & 4), 289 × 425 pt cards (
   item is an `ExtractedPawn` with the `.drawnItem(png)` shape, kept as a `tokenFile` with `ArtKind.item`. The
   library keeps the folder as the source: its digest hashes its files' names and sizes and its byte count is
   their total, so the folder is known again. `ProductScanner` lists each such folder once.
+  Text recognition finds nothing on GitHub's macOS 27 virtual machines (`xcode-27` image, 2026-12-09: "IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver"), where the apps' `appstore.yml` runs its tests. So a test that reads a name off a picture gates on `textRecognitionWorks` from `ArtExtractionTestSupport`, a probe that recognizes a word it has just drawn: `.enabled(if: textRecognitionWorks, "…")`. It runs wherever recognition works and is skipped, with its reason, where it can't.
 - `Figure` (in Extraction) is one image as its page draws it: the image with its soft mask, and its opaque
   bounds in page space, found in a bitmap at most 512 px across (alpha above 24). `pixelArea` is those bounds in
   the image's own pixels. `palette()` counts the opaque pixels of the figure drawn 64 × 64 into 64 colors (four

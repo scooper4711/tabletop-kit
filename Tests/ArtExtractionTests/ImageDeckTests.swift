@@ -24,7 +24,8 @@ import ArtExtractionTestSupport
         #expect(ImageDeck.containing(other) == nil)
     }
 
-    @Test func cutsEachItemFromTheSharedBackgroundAndReadsItsName() throws {
+    @Test(.enabled(if: textRecognitionWorks, "text recognition doesn't work on this machine"))
+    func cutsEachItemFromTheSharedBackgroundAndReadsItsName() throws {
         try writeImageDeck(fiveItems, in: deckFolder)
         let result = try PawnExtractor.extract(from: deckFolder)
         #expect(result.pawns.map(\.name) == ["Dagger", "Longsword", "Full Plate", "Whip", "Spear"])
@@ -83,6 +84,13 @@ import ArtExtractionTestSupport
         #expect(CardNameReader.name(in: [("BLowgUn", CGRect(x: 0, y: 0, width: 1, height: 0.2))]) == "Blowgun")
         #expect(CardNameReader.name(in: []).isEmpty)
         #expect(CardNameReader.name(onFront: folder.appendingPathComponent("none.jpg")).isEmpty)
+    }
+
+    @Test func textRecognitionWorksOnOurMacs() {
+        // The probe must say yes where recognition works, or every test it gates is skipped unseen. This runs on
+        // the CI Macs and this Mac, which have a desktop's graphics; GitHub's macOS 27 virtual machines run no kit
+        // tests.
+        #expect(textRecognitionWorks)
     }
 
     @Test func findsNothingInTooFewOrUnreadablePictures() throws {
