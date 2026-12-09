@@ -25,6 +25,10 @@ live here once, as scripts the apps call from their SwiftPM checkout of tabletop
   with a browser brings along.
 - R2.6 An app whose entitlements or `TablesideSyncEnvironment` name CloudKit's Development environment is refused,
   since an App Store build must sync with Production.
+- R2.7 Every executable in `Contents/MacOS` names the SDK it was built with in its build version (`LC_BUILD_VERSION`),
+  not the deployment target. `swift build` from Xcode 27 on writes the deployment target there; macOS then gives the
+  app the look from before the current design, and App Store Connect sees an old SDK. The script rewrites the mark
+  before signing and refuses the package when any architecture still names another SDK (tabletop-kit#109).
 
 ## R3 Upload
 - R3.1 `VALIDATE=1` only validates the package with App Store Connect. `UPLOAD=1` validates the package and uploads it to App Store Connect with `xcrun altool`, using an App Store
