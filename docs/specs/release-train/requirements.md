@@ -63,6 +63,23 @@ is in `docs/specs/app-store-pipeline`.
 - R6.3 On acceptance, the entries that were in the section at the `v*` commit move under `## [<version>] - <date>`,
   with the link to the release. Entries merged during the review stay under Unreleased.
 
+## R8 `release-train.rb expire [--apply]`
+Old TestFlight builds are expired so testers see only what is worth testing (Stephen, 2026-12-09: "do it").
+- R8.1 On each platform the command keeps the newest processed build that external testers can install (its external
+  state `IN_BETA_TESTING` or `BETA_APPROVED`), every build newer than it, every build not yet processed, and every
+  build attached to any App Store version of the app, whatever that version's state (being prepared, with review,
+  on sale or replaced).
+- R8.2 It expires only processed builds older than the kept build that no App Store version holds.
+- R8.3 Without `--apply` it prints, per platform, the build it keeps for external testers and the builds it would
+  expire, and changes nothing. With `--apply` it expires them: that can't be undone.
+- R8.4 When a platform has no build that external testers can install (a new version's first build still waiting
+  for Beta App Review, say), it refuses before expiring anything on either platform, so testers are never left
+  with nothing to install.
+- R8.5 Apple's help says an expired build "no longer allows internal and external testers to install it" and says
+  nothing about the App Store. Apple expires every TestFlight build after 90 days while apps stay on sale on the
+  same builds, which suggests the store is untouched, but R8.1 keeps every build an App Store version holds, so the
+  command doesn't depend on that.
+
 ## R7 Safety
 - R7.1 Every command can be run again after it stopped halfway: a step that is done is skipped.
 - R7.2 The commands never change the checkout's working tree or branch, which other work may be using. The commit
