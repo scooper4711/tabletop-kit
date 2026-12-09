@@ -169,6 +169,34 @@ send_to_app_store() {
         xcrun altool "$1" -f "$2" -t macos --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
 }
 
+# The Mach-O files in Contents/MacOS: the app's executable and any helper it ships beside it.
+executables() {
+    local file
+    for file in "$APP"/Contents/MacOS/*; do
+        [[ -f "$file" ]] && file -b "$file" | grep -q '^Mach-O' && echo "$file"
+    done
+    return 0
+}
+
+# swift build from Xcode 27 on marks a binary with its deployment target where the SDK belongs, which gives the app
+# the look from before the current design and tells App Store Connect it was built with an old SDK (R2.7).
+stamp_sdk() {
+    local binaries=()
+    while IFS= read -r binary; do binaries+=("$binary"); done < <(executables)
+    [[ ${#binaries[@]} -gt 0 ]] || fail "$APP/Contents/MacOS holds no executable"
+    "$(dirname "$0")/stamp-sdk.sh" "${binaries[@]}" >&2
+}
+
+# Read back from the signed copy, so nothing between the stamp and the package can undo it unnoticed.
+require_sdk_stamp() {
+    local sdk binary marks
+    sdk="$(xcrun --sdk macosx --show-sdk-version)"
+    while IFS= read -r binary; do
+        marks="$(xcrun vtool -show-build "$binary" | awk '$1 == "sdk" { print $2 }' | sort -u | tr '\n' ' ')"
+        [[ "${marks% }" == "$sdk" ]] || fail "$(basename "$binary") names SDK ${marks% } in the package, not $sdk"
+    done < <(executables)
+}
+
 # SwiftPM's resource bundles name an executable they don't have, which App Store Connect rejects (ITMS-90261).
 remove_resource_bundle_executables() {
     local info
@@ -182,7 +210,9 @@ require_production_icloud
 compile_icon
 set_plist_keys
 remove_resource_bundle_executables
+stamp_sdk
 PKG="$(sign_and_package "$(write_entitlements)")"
+require_sdk_stamp
 echo "Packaged $PKG (build $BUILD_NUMBER)"
 if [[ "$TRIAL" != "1" ]]; then
     MARKETING_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist" \
