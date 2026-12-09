@@ -10,20 +10,23 @@
 #        release-train.rb beta [build]     promote an uploaded build to the Public beta group (default: the newest)
 #        release-train.rb submit <build>   cut release/<version> at the build and send both platforms to App Review
 #        release-train.rb accept           once Apple accepted: tag v<version>, write the release, open the next version
+#        release-train.rb expire [--apply] expire TestFlight builds older than external testers' newest (R8)
 # ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_FILE   the App Store Connect API key
 # TRAIN_XCODE   upload: build with this Xcode version instead of the one CI's Macs test on (with a warning)
 
 require 'date'
 require_relative 'changelog'
 require_relative 'train_acceptance'
+require_relative 'train_expiry'
 require_relative 'train_github'
 require_relative 'train_repository'
 require_relative 'train_store'
 
 # One app's train. Each command is safe to run again after it stopped halfway.
 class ReleaseTrain
-  USAGE = 'usage: release-train.rb status | upload [note] | beta [build] | submit <build> | accept'
-  ARGUMENTS = { 'status' => 0..0, 'upload' => 0..1, 'beta' => 0..1, 'submit' => 1..1, 'accept' => 0..0 }.freeze
+  USAGE = 'usage: release-train.rb status | upload [note] | beta [build] | submit <build> | accept | expire [--apply]'
+  ARGUMENTS = { 'status' => 0..0, 'upload' => 0..1, 'beta' => 0..1, 'submit' => 1..1, 'accept' => 0..0,
+                'expire' => 0..1 }.freeze
 
   # xcode: another Xcode version for appstore.yml to build an upload with (its xcode input), or '' for the one CI's
   # Macs test on.
@@ -62,6 +65,16 @@ class ReleaseTrain
     build = newest_tagged_build if build.empty?
     @repository.version_of_build(build)
     @github.watch(@github.dispatch('public-beta.yml', 'main', build: build))
+  end
+
+  # Prints what would go; with --apply, expires it. Nothing is expired unless every platform keeps a build (R8).
+  def expire(apply = '')
+    raise TrainError, USAGE unless ['', '--apply'].include?(apply)
+
+    expiry = TrainExpiry.new(@store)
+    plan = expiry.plan
+    expiry.expire(plan) unless apply.empty?
+    plan.each { |platform, builds| @log.call(expiry_line(platform, builds, apply.empty?)) }
   end
 
   def submit(build)
@@ -110,6 +123,14 @@ class ReleaseTrain
     testflight = 'no build' if beta.fetch(:build).empty?
     attached = store.fetch(:build).empty? ? 'no build' : "build #{store.fetch(:build)}"
     "#{platform}: TestFlight #{testflight}; App Store #{store.fetch(:state)}, #{attached}"
+  end
+
+  def expiry_line(platform, builds, dry_run)
+    numbers = builds.fetch(:expire).map { |build| TrainExpiry.number(build) }.sort
+    kept = "#{platform}: keeps build #{TrainExpiry.number(builds.fetch(:kept))} for external testers"
+    return "#{kept}; nothing older to expire" if numbers.empty?
+
+    "#{kept}; #{dry_run ? 'would expire' : 'expired'} #{numbers.join(', ')}#{dry_run ? ' (run with --apply)' : ''}"
   end
 
   def refuse_closed(version)

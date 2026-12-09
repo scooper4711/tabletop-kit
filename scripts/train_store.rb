@@ -106,6 +106,24 @@ class TrainStore
     plans.each { |plan| send_to_review(plan) }
   end
 
+  # The platform's TestFlight builds that haven't expired (at most 200, newest uploads first).
+  def unexpired_builds(platform)
+    find_builds(platform, 'filter[expired]' => 'false', 'sort' => '-uploadedDate')
+  end
+
+  # The build numbers that any App Store version of the app holds on the platform, in any state.
+  def attached_build_numbers(platform)
+    records = @client.get("/v1/apps/#{app_id}/appStoreVersions", 'filter[platform]' => platform, 'limit' => 200)
+    records.filter_map do |record|
+      @client.get("/v1/appStoreVersions/#{record.fetch('id')}/build")&.dig('attributes', 'version')&.to_i
+    end
+  end
+
+  # Ends a build's TestFlight testing; it can't be undone.
+  def expire_build(build_id)
+    @client.patch("/v1/builds/#{build_id}", data: { type: 'builds', id: build_id, attributes: { expired: true } })
+  end
+
   def self.state(version_record)
     version_record.dig('attributes', 'appVersionState') || version_record.dig('attributes', 'appStoreState')
   end
