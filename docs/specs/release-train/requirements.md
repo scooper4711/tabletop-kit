@@ -70,10 +70,13 @@ Old TestFlight builds are expired so testers see only what is worth testing (Ste
   mean installable, so it never displaces a build in testing. It also keeps every build newer than that one, every
   build not yet processed, and every build attached to any App Store version of the app, whatever that version's
   state (being prepared, with review, on sale or replaced).
-- R8.2 It expires only processed builds older than the kept build that no App Store version holds.
-- R8.3 Without `--apply` it prints, per platform, the build it keeps for external testers and the builds it would
-  expire, and changes nothing. With `--apply` it expires them, then says what it expired. That can't be undone, so
-  `--apply` runs only on Stephen's word for that app, each time, like `beta`, `submit` and `accept`.
+- R8.2 It also keeps the one processed build just below the kept build, to go back to (Stephen, 2026-12-09: "expire
+  all but what's in public beta, one build below it, and any later build still waiting"), and expires only the
+  processed builds older than that one which no App Store version holds.
+- R8.3 Without `--apply` it prints, per platform, the build it keeps for external testers, the one below it, and
+  the builds it would expire, and changes nothing. With `--apply` it expires them, then says what it expired. That
+  can't be undone, so `--apply` runs only on Stephen's word for that app, each time, like `beta`, `submit` and
+  `accept`.
 - R8.4 When a platform has no build that external testers can install (a new version's first build still waiting
   for Beta App Review, say), it refuses before expiring anything on either platform, so testers are never left
   with nothing to install.

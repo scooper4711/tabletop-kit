@@ -128,6 +128,8 @@ class ReleaseTrain
   def expiry_line(platform, builds, dry_run)
     numbers = builds.fetch(:expire).map { |build| TrainExpiry.number(build) }.sort
     kept = "#{platform}: keeps build #{TrainExpiry.number(builds.fetch(:kept))} for external testers"
+    below = builds.fetch(:below).map { |build| TrainExpiry.number(build) }
+    kept += " and #{below.join(', ')} below it" unless below.empty?
     return "#{kept}; nothing older to expire" if numbers.empty?
 
     "#{kept}; #{dry_run ? 'would expire' : 'expired'} #{numbers.join(', ')}#{dry_run ? ' (run with --apply)' : ''}"

@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - An App Store build with Xcode 27.2.0 no longer calls it a fix release of 27.2
 
+### Changed
+- `scripts/train <app> expire` also keeps the one build just below the Public beta build
+
 ## [1.35.0] - 2026-12-09
 
 ### Added

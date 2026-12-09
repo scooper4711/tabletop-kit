@@ -60,14 +60,14 @@ class TrainExpiryTest < Minitest::Test
   def test_a_dry_run_says_what_it_would_expire_and_changes_nothing
     train.expire
     assert_empty @client.writes
-    assert_equal ['IOS: keeps build 14 for external testers; would expire 10, 13 (run with --apply)',
-                  'MAC_OS: keeps build 14 for external testers; would expire 10, 13 (run with --apply)'], @lines
+    kept = 'keeps build 14 for external testers and 13 below it; would expire 10 (run with --apply)'
+    assert_equal ["IOS: #{kept}", "MAC_OS: #{kept}"], @lines
   end
 
   def test_apply_expires_the_older_builds_on_both_platforms
     train.expire('--apply')
-    assert_equal %w[/v1/builds/IOS-13 /v1/builds/IOS-10 /v1/builds/MAC_OS-13 /v1/builds/MAC_OS-10], expired_paths
-    assert_equal 'IOS: keeps build 14 for external testers; expired 10, 13', @lines.first
+    assert_equal %w[/v1/builds/IOS-10 /v1/builds/MAC_OS-10], expired_paths
+    assert_equal 'IOS: keeps build 14 for external testers and 13 below it; expired 10', @lines.first
   end
 
   def test_keeps_the_newer_build_waiting_for_review_and_a_build_a_version_holds
@@ -92,13 +92,20 @@ class TrainExpiryTest < Minitest::Test
     @external = Hash.new('NOT_APPLICABLE').merge(14 => 'BETA_APPROVED', 13 => 'IN_BETA_TESTING')
     train.expire('--apply')
     assert_equal %w[/v1/builds/IOS-10 /v1/builds/MAC_OS-10], expired_paths
-    assert_equal 'IOS: keeps build 13 for external testers; expired 10', @lines.first
+    assert_equal 'IOS: keeps build 13 for external testers and 11 below it; expired 10', @lines.first
   end
 
   def test_an_approved_build_is_kept_when_none_is_in_testing
     @external = Hash.new('NOT_APPLICABLE').merge(14 => 'BETA_APPROVED')
     train.expire
-    assert_match(/keeps build 14 for external testers; would expire 10, 13/, @lines.first)
+    assert_match(/keeps build 14 for external testers and 13 below it; would expire 10 /, @lines.first)
+  end
+
+  def test_keeps_the_one_build_just_below_even_when_it_is_older_than_a_held_one
+    @external = Hash.new('NOT_APPLICABLE').merge(15 => 'IN_BETA_TESTING')
+    train.expire('--apply')
+    assert_equal %w[/v1/builds/IOS-13 /v1/builds/IOS-10 /v1/builds/MAC_OS-13 /v1/builds/MAC_OS-10], expired_paths
+    assert_equal 'IOS: keeps build 15 for external testers and 14 below it; expired 10, 13', @lines.first
   end
 
   def test_refuses_another_argument
