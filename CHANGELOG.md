@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.33.1] - 2026-12-09
+
+### Fixed
+- Check every executable in the bundle for the SDK stamp
+- Stamp the SDK on Mac store builds made by swift build
+
+### Changed
+- Specify the SDK stamp on Mac store builds
+
+[1.33.1]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.33.1
+
 ## [1.33.0] - 2026-12-08
 
 ### Added
