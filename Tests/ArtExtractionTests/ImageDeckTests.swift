@@ -4,7 +4,8 @@ import Testing
 @testable import ArtExtraction
 import ArtExtractionTestSupport
 
-@Suite struct ImageDeckTests {
+// Serialized: reading a picture holds a concurrency thread for the whole Vision call (see TextRecognitionProbe).
+@Suite(.serialized) struct ImageDeckTests {
     let folder = temporaryFolder()
     let fiveItems = ["DAGGER", "LONGSWORD", "FULL PLATE", "WHIP", "SPEAR"]
     var deckFolder: URL {
@@ -90,7 +91,7 @@ import ArtExtractionTestSupport
         // The probe must say yes where recognition works, or every test it gates is skipped unseen. This runs on
         // the CI Macs and this Mac, which have a desktop's graphics; GitHub's macOS 27 virtual machines run no kit
         // tests.
-        #expect(textRecognitionWorks)
+        #expect(textRecognitionWorks, "text recognition read nothing: is this a virtual machine?")
     }
 
     @Test func findsNothingInTooFewOrUnreadablePictures() throws {

@@ -5,8 +5,9 @@ import Foundation
 import Testing
 
 /// Items cut from an image deck keep one key on every device (pawn-shop#61): the back file's digest, without the
-/// name read off the front. A library holding older keys merges them when the deck is read again.
-@Suite struct ImageDeckKeyTests {
+/// name read off the front. A library holding older keys merges them when the deck is read again. Serialized: reading
+/// a picture holds a concurrency thread for the whole Vision call (see TextRecognitionProbe).
+@Suite(.serialized) struct ImageDeckKeyTests {
     let folder = temporaryFolder()
     let items = ["DAGGER", "LONGSWORD", "FULL PLATE", "WHIP", "SPEAR"]
     var deckFolder: URL {
