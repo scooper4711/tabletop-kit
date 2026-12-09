@@ -6,7 +6,9 @@ require_relative 'train_store'
 
 # Which TestFlight builds may go, per platform, and expiring them.
 class TrainExpiry
-  INSTALLABLE = %w[IN_BETA_TESTING BETA_APPROVED].freeze
+  # The kept build: the newest one testers are on, or failing that the newest Apple approved. An approved build may
+  # not be installable yet, so it never displaces one in testing (R8.1).
+  KEPT_STATES = %w[IN_BETA_TESTING BETA_APPROVED].freeze
 
   def initialize(store)
     @store = store
@@ -31,7 +33,8 @@ class TrainExpiry
   def platform_plan(platform)
     builds = @store.unexpired_builds(platform).select { |build| processed?(build) }
                    .sort_by { |build| -self.class.number(build) }
-    kept = builds.find { |build| INSTALLABLE.include?(@store.beta_states(build).fetch(:external)) }
+    states = builds.to_h { |build| [build.fetch('id'), @store.beta_states(build).fetch(:external)] }
+    kept = KEPT_STATES.lazy.filter_map { |state| builds.find { |build| states[build.fetch('id')] == state } }.first
     raise TrainError, "#{platform} has no build external testers can install, so nothing is expired" unless kept
 
     held = @store.attached_build_numbers(platform)

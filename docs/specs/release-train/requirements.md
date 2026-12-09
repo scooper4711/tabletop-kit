@@ -65,13 +65,15 @@ is in `docs/specs/app-store-pipeline`.
 
 ## R8 `release-train.rb expire [--apply]`
 Old TestFlight builds are expired so testers see only what is worth testing (Stephen, 2026-12-09: "do it").
-- R8.1 On each platform the command keeps the newest processed build that external testers can install (its external
-  state `IN_BETA_TESTING` or `BETA_APPROVED`), every build newer than it, every build not yet processed, and every
-  build attached to any App Store version of the app, whatever that version's state (being prepared, with review,
-  on sale or replaced).
+- R8.1 On each platform the command keeps the newest processed build external testers are on (external state
+  `IN_BETA_TESTING`), or, when there is none, the newest one Apple approved (`BETA_APPROVED`): approved may not yet
+  mean installable, so it never displaces a build in testing. It also keeps every build newer than that one, every
+  build not yet processed, and every build attached to any App Store version of the app, whatever that version's
+  state (being prepared, with review, on sale or replaced).
 - R8.2 It expires only processed builds older than the kept build that no App Store version holds.
 - R8.3 Without `--apply` it prints, per platform, the build it keeps for external testers and the builds it would
-  expire, and changes nothing. With `--apply` it expires them: that can't be undone.
+  expire, and changes nothing. With `--apply` it expires them, then says what it expired. That can't be undone, so
+  `--apply` runs only on Stephen's word for that app, each time, like `beta`, `submit` and `accept`.
 - R8.4 When a platform has no build that external testers can install (a new version's first build still waiting
   for Beta App Review, say), it refuses before expiring anything on either platform, so testers are never left
   with nothing to install.
@@ -79,6 +81,8 @@ Old TestFlight builds are expired so testers see only what is worth testing (Ste
   nothing about the App Store. Apple expires every TestFlight build after 90 days while apps stay on sale on the
   same builds, which suggests the store is untouched, but R8.1 keeps every build an App Store version holds, so the
   command doesn't depend on that.
+- R8.6 `submit <build>` takes any tagged build of the open version, and whether an expired build can still go to App
+  Review is the open question of R8.5. So submit before expiring, or submit only the kept build or a newer one.
 
 ## R7 Safety
 - R7.1 Every command can be run again after it stopped halfway: a step that is done is skipped.

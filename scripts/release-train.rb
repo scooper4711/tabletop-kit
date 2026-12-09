@@ -73,8 +73,8 @@ class ReleaseTrain
 
     expiry = TrainExpiry.new(@store)
     plan = expiry.plan
-    plan.each { |platform, builds| @log.call(expiry_line(platform, builds, apply.empty?)) }
     expiry.expire(plan) unless apply.empty?
+    plan.each { |platform, builds| @log.call(expiry_line(platform, builds, apply.empty?)) }
   end
 
   def submit(build)

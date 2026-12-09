@@ -88,6 +88,19 @@ class TrainExpiryTest < Minitest::Test
     assert_equal 'IOS: keeps build 10 for external testers; nothing older to expire', @lines.first
   end
 
+  def test_an_approved_build_never_displaces_the_one_testers_are_on
+    @external = Hash.new('NOT_APPLICABLE').merge(14 => 'BETA_APPROVED', 13 => 'IN_BETA_TESTING')
+    train.expire('--apply')
+    assert_equal %w[/v1/builds/IOS-10 /v1/builds/MAC_OS-10], expired_paths
+    assert_equal 'IOS: keeps build 13 for external testers; expired 10', @lines.first
+  end
+
+  def test_an_approved_build_is_kept_when_none_is_in_testing
+    @external = Hash.new('NOT_APPLICABLE').merge(14 => 'BETA_APPROVED')
+    train.expire
+    assert_match(/keeps build 14 for external testers; would expire 10, 13/, @lines.first)
+  end
+
   def test_refuses_another_argument
     assert_raises(TrainError) { train.expire('--yes') }
     assert_empty @client.writes
