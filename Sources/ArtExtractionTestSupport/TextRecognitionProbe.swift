@@ -6,6 +6,11 @@ import Vision
 /// MatchingFailed for: AppleM2ScalerParavirtDriver"), so a test that reads text from a picture gates on this,
 /// and is skipped with its reason only where recognition can't work:
 /// `@Test(.enabled(if: textRecognitionWorks, "text recognition doesn't work on this machine"))`.
+///
+/// Keep the tests that read pictures (through `CardNameReader`, `PawnExtractor` on an image deck, or this probe) in
+/// one `.serialized` suite. Each read holds a thread of Swift's concurrency pool for the whole Vision call, about
+/// 20 seconds a picture where there is no GPU, and a runner with three cores has three such threads: three reads
+/// at once starved every other test until the job's time ran out (Pawn Shop on GitHub's macOS 26 image).
 public let textRecognitionWorks: Bool = {
     let word = "LONGSWORD"
     let folder = FileManager.default.temporaryDirectory
