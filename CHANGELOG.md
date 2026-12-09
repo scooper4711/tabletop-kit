@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [1.34.0] - 2026-12-09
+
+### Added
+- Choose the store build's Xcode, with fix releases and an override
+
+### Fixed
+- Choose the Xcode even beside a beta of a fix release
+
+### Changed
+- Specify choosing the Xcode for store builds
+- Read pictures one test at a time
+
+[1.34.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.34.0
+
 ## [1.33.2] - 2026-12-09
 
 ### Changed
