@@ -12,6 +12,7 @@
 #        release-train.rb accept           once Apple accepted: tag v<version>, write the release, open the next version
 #        release-train.rb expire [--apply] expire TestFlight builds older than external testers' newest (R8)
 # ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_FILE   the App Store Connect API key
+# TRAIN_XCODE   upload: build with this Xcode version instead of the one CI's Macs test on (with a warning)
 
 require 'date'
 require_relative 'changelog'
@@ -27,7 +28,10 @@ class ReleaseTrain
   ARGUMENTS = { 'status' => 0..0, 'upload' => 0..1, 'beta' => 0..1, 'submit' => 1..1, 'accept' => 0..0,
                 'expire' => 0..1 }.freeze
 
-  def initialize(repository:, github:, store:, log: ->(line) { puts line }, today: -> { Date.today })
+  # xcode: another Xcode version for appstore.yml to build an upload with (its xcode input), or '' for the one CI's
+  # Macs test on.
+  def initialize(repository:, github:, store:, log: ->(line) { puts line }, today: -> { Date.today }, xcode: '')
+    @xcode = xcode
     @repository = repository
     @github = github
     @store = store
@@ -99,7 +103,8 @@ class ReleaseTrain
     repository = TrainRepository.new(shell)
     client = AppStoreConnectClient.new(key_id: ENV.fetch('ASC_KEY_ID'), issuer_id: ENV.fetch('ASC_ISSUER_ID'),
                                        key_file: ENV.fetch('ASC_KEY_FILE'))
-    new(repository: repository, github: TrainGitHub.new(shell), store: TrainStore.new(client, repository.bundle_id))
+    new(repository: repository, github: TrainGitHub.new(shell), store: TrainStore.new(client, repository.bundle_id),
+        xcode: ENV.fetch('TRAIN_XCODE', ''))
       .public_send(command, *rest)
   end
 
@@ -140,7 +145,9 @@ class ReleaseTrain
     raise TrainError, 'CHANGELOG.md has nothing under Unreleased; pass a What to Test note' if note.empty?
     raise TrainError, 'the What to Test note is over 4,000 characters' if note.length > Changelog::NOTE_LIMIT
 
-    run = @github.dispatch('appstore.yml', branch, upload: true, internal_testers: true, notes: note)
+    inputs = { upload: true, internal_testers: true, notes: note }
+    inputs[:xcode] = @xcode unless @xcode.empty? # only then: an app without the input would refuse it
+    run = @github.dispatch('appstore.yml', branch, inputs)
     @github.watch(run)
     @repository.fetch
     @github.run_commit(run)
