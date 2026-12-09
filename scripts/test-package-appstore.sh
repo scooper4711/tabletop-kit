@@ -66,4 +66,16 @@ check "Development iCloud refused" '! TRIAL=1 BUILD_NUMBER=1 TEAM_ID=X scripts/p
 /usr/libexec/PlistBuddy -c "Delete :com.apple.developer.icloud-container-environment" "$DIR/app.entitlements"
 /usr/libexec/PlistBuddy -c "Add :TablesideSyncEnvironment string Development" "$APP/Contents/Info.plist"
 check "Development sync in Info.plist refused" '! TRIAL=1 BUILD_NUMBER=1 TEAM_ID=X scripts/package-appstore.sh "$APP" "$DIR/app.entitlements" a.b 2>/dev/null'
+/usr/libexec/PlistBuddy -c "Delete :TablesideSyncEnvironment" "$APP/Contents/Info.plist"
+# An extension arrives built and signed by its app, so the packager can only check it (Pawn Shop's Quick Look ones).
+APPEX="$APP/Contents/PlugIns/Preview.appex/Contents/MacOS"
+mkdir -p "$APPEX"
+xcrun vtool -set-build-version macos 14.0 14.0 -replace -output "$APPEX/Preview" "$DIR/Demo" 2>/dev/null
+check "a nested executable with another SDK is refused" \
+    '! TRIAL=1 BUILD_NUMBER=1 TEAM_ID=X scripts/package-appstore.sh "$APP" "$DIR/app.entitlements" a.b 2>"$DIR/err"'
+check "the refusal names it and says who stamps it" \
+    'grep -q "Contents/PlugIns/Preview.appex/Contents/MacOS/Preview names SDK 14.0.*must be stamped by its app" "$DIR/err"'
+cp "$DIR/Demo" "$APPEX/Preview"
+check "a nested executable with the SDK passes" \
+    'TRIAL=1 BUILD_NUMBER=1 TEAM_ID=X scripts/package-appstore.sh "$APP" "$DIR/app.entitlements" a.b >/dev/null 2>&1'
 echo "package-appstore: all checks passed"

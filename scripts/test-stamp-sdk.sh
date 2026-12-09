@@ -14,6 +14,9 @@ echo 'int main(void) { return 0; }' > "$DIR/main.c"
 xcrun clang -arch arm64 -arch x86_64 -mmacosx-version-min=15.0 "$DIR/main.c" -o "$DIR/right"
 xcrun vtool -set-build-version macos 15.0 15.0 -replace -output "$DIR/wrong" "$DIR/right" 2>/dev/null
 echo "not a binary" > "$DIR/text"
+xcrun clang -arch arm64 -mmacosx-version-min=15.0 "$DIR/main.c" -o "$DIR/arm64"
+xcrun clang -arch x86_64 -mmacosx-version-min=14.0 "$DIR/main.c" -o "$DIR/x86_64"
+lipo -create "$DIR/arm64" "$DIR/x86_64" -output "$DIR/mixed"
 
 check "the made-up binary starts wrong"   '[[ "$(marks "$DIR/wrong")" == "15.0 " ]]'
 OUTPUT="$(scripts/stamp-sdk.sh "$DIR/wrong")"
@@ -28,4 +31,6 @@ check "a right binary is left alone"      '[[ "$(shasum "$DIR/right")" == "$BEFO
 check "it says it did nothing"            '[[ "$OUTPUT" == "SDK $SDK is already stamped on right." ]]'
 check "a file without a build version is refused" '! scripts/stamp-sdk.sh "$DIR/text" 2>/dev/null'
 check "no binary named is refused"        '! scripts/stamp-sdk.sh 2>/dev/null'
+check "architectures needing different systems are refused" \
+    '! scripts/stamp-sdk.sh "$DIR/mixed" 2>"$DIR/err" && grep -q "need different systems (14.0, 15.0)" "$DIR/err"'
 echo "stamp-sdk: all checks passed"

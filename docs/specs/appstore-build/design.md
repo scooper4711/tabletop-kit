@@ -13,8 +13,9 @@ script follows the dependency pin.
 3a. SDK stamp: `scripts/stamp-sdk.sh` runs on each Mach-O file in `Contents/MacOS`. It compares the binary's
    `sdk` (`xcrun vtool -show-build`) with `xcrun --sdk macosx --show-sdk-version`, and when they differ rewrites it
    with `vtool -set-build-version macos <minos> <sdk> -replace`, keeping the deployment target; every architecture of
-   a universal binary gets it. It says which it did. Then the packager reads the marks again and fails on any that
-   isn't the SDK's. An app's own `build-app.sh` may run the same script on its local builds.
+   a universal binary gets it. It says which it did. Nested code isn't stamped: it arrives signed. After signing the
+   packager reads the marks of every Mach-O executable in the bundle (`find` plus `file`, libraries left out) and
+   fails on any that isn't the SDK's, telling nested code's app to stamp it before signing. An app's own `build-app.sh` may run the same script on its local builds.
 4. Profile: `PROVISIONING_PROFILE` (a file) is copied to `Contents/embedded.provisionprofile`. Then `xattr -cr`
    clears the extended attributes of the whole copy, the quarantine attribute among them (ITMS-91109).
 5. Entitlements: a copy of the file the app passes for this channel, with the two identifiers from `TEAM_ID` and the
@@ -28,5 +29,5 @@ script follows the dependency pin.
 
 `TRIAL=1` signs ad hoc, removes any profile the disk image build embedded, skips the installer signature, and so exercises 1-3 and 5 on any Mac,
 including CI. `scripts/test-package-appstore.sh` runs a trial package of a tiny generated app and checks `Assets.car`,
-the icon name, the deployment target, the SDK stamp on a universal binary marked with its deployment target, the plist keys, the entitlements, that no file is quarantined and the `.pkg`
+the icon name, the deployment target, the SDK stamp on a universal binary marked with its deployment target, the refusal of a nested extension marked so, the plist keys, the entitlements, that no file is quarantined and the `.pkg`
 payload.

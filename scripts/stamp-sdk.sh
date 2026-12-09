@@ -16,9 +16,9 @@ fail() { echo "stamp-sdk: $*" >&2; exit 1; }
 [[ $# -gt 0 ]] || fail "name at least one binary"
 SDK="$(xcrun --sdk macosx --show-sdk-version)"
 
-# Prints the binary's minimum system, the same in every architecture.
+# Prints the binary's minimum system; vtool sets one for all architectures, so they must agree.
 minimum_system() {
-    xcrun vtool -show-build "$1" 2>/dev/null | awk '$1 == "minos" { print $2; exit }'
+    xcrun vtool -show-build "$1" 2>/dev/null | awk '$1 == "minos" { print $2 }' | sort -u
 }
 
 # Prints each architecture's SDK mark that isn't the SDK's, one per line.
@@ -30,6 +30,7 @@ stamp() {
     local binary="$1" minimum others
     minimum="$(minimum_system "$binary")"
     [[ -n "$minimum" ]] || fail "$binary has no build version"
+    [[ "$minimum" != *$'\n'* ]] || fail "$binary's architectures need different systems (${minimum//$'\n'/, })"
     others="$(other_marks "$binary" | sort -u | tr '\n' ' ')"
     if [[ -z "$others" ]]; then
         echo "SDK $SDK is already stamped on $(basename "$binary")."
