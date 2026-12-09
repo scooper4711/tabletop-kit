@@ -111,11 +111,23 @@ class TrainStore
     find_builds(platform, 'filter[expired]' => 'false', 'sort' => '-uploadedDate')
   end
 
-  # The build numbers that any App Store version of the app holds on the platform, in any state.
-  def attached_build_numbers(platform)
+  # The builds that the app's App Store versions hold on the platform, in any state, as [{ number:, state: }].
+  def version_builds(platform)
     records = @client.get("/v1/apps/#{app_id}/appStoreVersions", 'filter[platform]' => platform, 'limit' => 200)
     records.filter_map do |record|
-      @client.get("/v1/appStoreVersions/#{record.fetch('id')}/build")&.dig('attributes', 'version')&.to_i
+      number = @client.get("/v1/appStoreVersions/#{record.fetch('id')}/build")&.dig('attributes', 'version')
+      number && { number: number.to_i, state: TrainStore.state(record) }
+    end
+  end
+
+  # The build numbers that the app's beta groups, internal and external, were given last on the platform. A group
+  # that gets every build has none of its own: the newest build is what it has.
+  def group_build_numbers(platform)
+    groups = @client.get("/v1/apps/#{app_id}/betaGroups", 'limit' => 200)
+    groups.filter_map do |group|
+      newest = find_builds(platform, 'filter[betaGroups]' => group.fetch('id'), 'sort' => '-uploadedDate',
+                                     'limit' => 1).first
+      newest&.dig('attributes', 'version')&.to_i
     end
   end
 

@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- `scripts/train <app> expire` expires only builds older than the App Store build, and nothing while no build is on sale. It keeps the newest build of every tester group, builds queued for Beta App Review, and a build just below the Public beta build that the App Store doesn't already hold
+
 ## [1.36.0] - 2026-12-09
 
 ### Fixed

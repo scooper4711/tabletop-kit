@@ -10,7 +10,7 @@
 #        release-train.rb beta [build]     promote an uploaded build to the Public beta group (default: the newest)
 #        release-train.rb submit <build>   cut release/<version> at the build and send both platforms to App Review
 #        release-train.rb accept           once Apple accepted: tag v<version>, write the release, open the next version
-#        release-train.rb expire [--apply] expire TestFlight builds older than external testers' newest (R8)
+#        release-train.rb expire [--apply] expire TestFlight builds older than the App Store's (R8)
 # ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_FILE   the App Store Connect API key
 # TRAIN_XCODE   upload: build with this Xcode version instead of the one CI's Macs test on (with a warning)
 
@@ -130,9 +130,12 @@ class ReleaseTrain
     kept = "#{platform}: keeps build #{TrainExpiry.number(builds.fetch(:kept))} for external testers"
     below = builds.fetch(:below).map { |build| TrainExpiry.number(build) }
     kept += " and #{below.join(', ')} below it" unless below.empty?
-    return "#{kept}; nothing older to expire" if numbers.empty?
+    on_sale = builds.fetch(:on_sale)
+    return "#{kept}; nothing expired, since no build is on the App Store" unless on_sale
+    return "#{kept}; nothing older than the App Store build #{on_sale} to expire" if numbers.empty?
 
-    "#{kept}; #{dry_run ? 'would expire' : 'expired'} #{numbers.join(', ')}#{dry_run ? ' (run with --apply)' : ''}"
+    expired = "#{dry_run ? 'would expire' : 'expired'} #{numbers.join(', ')}"
+    "#{kept}; #{expired}, older than the App Store build #{on_sale}#{dry_run ? ' (run with --apply)' : ''}"
   end
 
   def refuse_closed(version)
