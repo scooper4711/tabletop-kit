@@ -22,14 +22,24 @@ developer_dir() { echo "DEVELOPER_DIR=$XCODE_APPLICATIONS/Xcode_$1.app/Contents/
 xcode 26.6 17F100
 xcode 27.2 27B52
 xcode 27.3_beta 27C5
+xcode 27.2.2_beta 27B7
 OUTPUT="$(select_xcode 27.2)"
 check "the version CI's Macs test on is chosen" '[[ "$(chosen)" == "$(developer_dir 27.2)" ]]'
 check "it says which, and no warning" \
     '[[ "$OUTPUT" == *"Xcode 27.2 (27B52), the version"* && "$OUTPUT" != *warning* ]]'
 
 xcode 27.2.1 27B60
-select_xcode 27.2 >/dev/null
+OUTPUT="$(select_xcode 27.2)"
 check "the newest fix release is chosen"        '[[ "$(chosen)" == "$(developer_dir 27.2.1)" ]]'
+check "a fix release is noted as one" \
+    '[[ "$OUTPUT" == "::notice::"*"Xcode 27.2.1 (27B60), a fix release of 27.2"* ]]'
+xcode 27.2.3_Release_Candidate 27B90
+check "a release candidate isn't taken" \
+    '[[ "$(select_xcode 27.2 >/dev/null; chosen)" == "$(developer_dir 27.2.1)" ]]'
+mkdir -p "$XCODE_APPLICATIONS/Xcode_27.2.4.app"
+check "a folder without xcodebuild is refused by name" \
+    '! OUTPUT="$(select_xcode 27.2)" && [[ "$OUTPUT" == *"Xcode_27.2.4.app has no xcodebuild"* ]]'
+rm -rf "$XCODE_APPLICATIONS/Xcode_27.2.4.app"
 
 xcode 27.3 27C40
 OUTPUT="$(select_xcode 27.2 27.3)"

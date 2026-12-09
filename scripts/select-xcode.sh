@@ -24,7 +24,7 @@ installed() {
     for app in "$APPLICATIONS"/Xcode_"$version".app "$APPLICATIONS"/Xcode_"$version".[0-9]*.app; do
         [[ -d "$app" ]] || continue
         name="${app##*/Xcode_}"
-        [[ "${name%.app}" =~ ^[0-9.]+$ ]] && echo "${name%.app}"
+        if [[ "${name%.app}" =~ ^[0-9.]+$ ]]; then echo "${name%.app}"; fi
     done | sort -V
 }
 
@@ -36,10 +36,13 @@ wanted="${OVERRIDE:-$EXPECTED}"
 version="$(installed "$wanted" | tail -1)"
 [[ -n "$version" ]] || fail "no Xcode $wanted on this machine; it has: $(available)"
 developer_dir="$APPLICATIONS/Xcode_$version.app/Contents/Developer"
+[[ -x "$developer_dir/usr/bin/xcodebuild" ]] || fail "Xcode_$version.app has no xcodebuild"
 build="$("$developer_dir/usr/bin/xcodebuild" -version | awk '/Build version/ {print $3}')"
 
 if [[ -n "$OVERRIDE" ]]; then
     echo "::warning::Building with Xcode $version ($build), an override: CI's Macs test on Xcode $EXPECTED"
+elif [[ "$version" != "$EXPECTED" ]]; then
+    echo "::notice::Building with Xcode $version ($build), a fix release of $EXPECTED"
 else
     echo "Building with Xcode $version ($build), the version CI's Macs test on."
 fi
