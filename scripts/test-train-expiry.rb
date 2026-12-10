@@ -17,6 +17,7 @@ class TrainExpiryTest < Minitest::Test
     @attached = { 'old' => '11', 'next' => nil }
     @on_sale_state = 'READY_FOR_SALE'
     @group_newest = nil
+    @mac_numbers = (10..15).to_a
     @client = FakeStoreClient.new(answers)
     @lines = []
   end
@@ -41,7 +42,7 @@ class TrainExpiryTest < Minitest::Test
       return platform_builds(platform, params['filter[expired]'] == 'false' ? [@group_newest].compact : [])
     end
 
-    platform_builds(platform, (10..15).to_a)
+    platform_builds(platform, platform == 'MAC_OS' ? @mac_numbers : (10..15).to_a)
   end
 
   def platform_builds(platform, numbers)
@@ -155,6 +156,85 @@ class TrainExpiryTest < Minitest::Test
 
   def test_refuses_another_argument
     assert_raises(TrainError) { train.expire('--yes') }
+    assert_empty @client.writes
+  end
+
+  # R8.7: builds Stephen names, whatever their age.
+
+  def test_a_named_dry_run_says_what_it_would_expire_and_changes_nothing
+    train.expire('13')
+    assert_empty @client.writes
+    assert_equal ['IOS: would expire 13 (run with --apply)', 'MAC_OS: would expire 13 (run with --apply)'], @lines
+  end
+
+  def test_apply_expires_a_named_build_newer_than_the_store_build
+    train.expire('13', '--apply')
+    assert_equal %w[/v1/builds/IOS-13 /v1/builds/MAC_OS-13], expired_paths
+    assert_equal ['IOS: expired 13', 'MAC_OS: expired 13'], @lines
+  end
+
+  def test_apply_may_come_first_and_names_several_builds
+    train.expire('--apply', '13', '10')
+    assert_equal %w[/v1/builds/IOS-10 /v1/builds/IOS-13 /v1/builds/MAC_OS-10 /v1/builds/MAC_OS-13], expired_paths.sort
+    assert_equal 'IOS: expired 10, 13', @lines.first
+  end
+
+  def test_a_named_build_only_one_platform_has
+    @mac_numbers = (11..15).to_a
+    train.expire('10', '--apply')
+    assert_equal %w[/v1/builds/IOS-10], expired_paths
+    assert_equal ['IOS: expired 10', 'MAC_OS: has none of those builds'], @lines
+  end
+
+  def test_refuses_the_build_external_testers_are_on
+    assert_refused('14', /IOS build 14 is the one external testers are on/)
+  end
+
+  def test_refuses_a_build_waiting_for_review
+    assert_refused('15', /IOS build 15 is WAITING_FOR_BETA_REVIEW/)
+  end
+
+  def test_refuses_the_newest_build
+    @external = @external.merge(15 => 'NOT_APPLICABLE')
+    assert_refused('15', /IOS build 15 is the newest build/)
+  end
+
+  def test_refuses_the_newest_build_of_a_tester_group
+    @group_newest = 10
+    assert_refused('10', /IOS build 10 is the newest build of a tester group/)
+  end
+
+  def test_refuses_a_build_an_app_store_version_holds
+    assert_refused('11', /IOS build 11 is held by an App Store version/)
+  end
+
+  def test_refuses_a_build_that_was_not_processed
+    assert_refused('12', /IOS build 12 is FAILED, not processed/)
+  end
+
+  def test_refuses_every_named_build_when_one_is_kept
+    assert_refused(%w[10 14], /build 14 is the one external testers are on/)
+  end
+
+  def test_refuses_a_build_no_platform_has
+    assert_refused('99', /no platform has an unexpired build 99/)
+  end
+
+  def test_a_named_build_still_needs_a_build_testers_can_install
+    @external = Hash.new('NOT_APPLICABLE').merge(15 => 'WAITING_FOR_BETA_REVIEW')
+    assert_refused('10', /IOS has no build external testers can install/)
+  end
+
+  def test_refuses_a_named_build_that_is_not_a_number
+    assert_raises(TrainError) { train.expire('417a', '--apply') }
+    assert_empty @client.writes
+  end
+
+  private
+
+  def assert_refused(numbers, message)
+    error = assert_raises(TrainError) { train.expire(*Array(numbers), '--apply') }
+    assert_match(message, error.message)
     assert_empty @client.writes
   end
 end

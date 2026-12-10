@@ -29,8 +29,20 @@ class TrainExpiry
     TrainStore::PLATFORMS.to_h { |platform| [platform, platform_plan(platform)] }
   end
 
+  # Per platform, the named builds it has, as { 'IOS' => { named: [build, ...] } }. Stephen names them, so the age
+  # rules don't apply, but testers' hands do: refuses, expiring nothing, when a named build is one R8.2 keeps on any
+  # platform, or no platform has it (R8.7).
+  def named_plan(numbers)
+    plans = TrainStore::PLATFORMS.to_h { |platform| [platform, named_platform_plan(platform, numbers)] }
+    missing = numbers - plans.values.flat_map { |plan| plan.fetch(:named) }.map { |build| number(build) }
+    raise TrainError, "no platform has an unexpired build #{missing.join(', ')}, so nothing is expired" if missing.any?
+
+    plans
+  end
+
   def expire(plan)
-    plan.each_value { |platform| platform.fetch(:expire).each { |build| @store.expire_build(build.fetch('id')) } }
+    builds = plan.values.flat_map { |platform| platform.fetch(:expire, []) + platform.fetch(:named, []) }
+    builds.each { |build| @store.expire_build(build.fetch('id')) }
   end
 
   def self.number(build)
@@ -40,9 +52,8 @@ class TrainExpiry
   private
 
   def platform_plan(platform)
-    builds = @store.unexpired_builds(platform).select { |build| processed?(build) }
-                   .sort_by { |build| -number(build) }
-    states = builds.to_h { |build| [build.fetch('id'), @store.beta_states(build).fetch(:external)] }
+    builds = processed_builds(platform)
+    states = external_states(builds)
     kept = kept_build(builds, states, platform)
     versions = @store.version_builds(platform)
     held = versions.map { |version| version.fetch(:number) }
@@ -52,6 +63,44 @@ class TrainExpiry
     expire = builds.select { |build| on_sale && number(build) < on_sale }
                    .reject { |build| keep.include?(number(build)) || QUEUED_STATES.include?(states[build['id']]) }
     { kept: kept, below: below, on_sale: on_sale, expire: expire }
+  end
+
+  def named_platform_plan(platform, numbers)
+    builds = @store.unexpired_builds(platform)
+    named = builds.select { |build| numbers.include?(number(build)) }
+    return { named: [] } if named.empty?
+
+    processed = builds.select { |build| processed?(build) }.sort_by { |build| -number(build) }
+    states = external_states(processed)
+    kept = kept_build(processed, states, platform)
+    named.each { |build| refuse_kept(build, platform, { kept: kept, newest: processed.first, states: states }) }
+    { named: named }
+  end
+
+  def refuse_kept(build, platform, context)
+    reason = keep_reason(build, platform, context)
+    raise TrainError, "#{platform} build #{number(build)} #{reason}, so nothing is expired" if reason
+  end
+
+  # Why R8.2 keeps a build, in the words the refusal uses, or nil when it may go. A flat list of checks.
+  def keep_reason(build, platform, context)
+    return "is #{build.dig('attributes', 'processingState')}, not processed" unless processed?(build)
+    return 'is the one external testers are on' if number(build) == number(context.fetch(:kept))
+
+    state = context.fetch(:states).fetch(build.fetch('id'))
+    return "is #{state}" if QUEUED_STATES.include?(state)
+    return 'is the newest build' if number(build) == number(context.fetch(:newest))
+    return 'is the newest build of a tester group' if @store.group_build_numbers(platform).include?(number(build))
+
+    'is held by an App Store version' if @store.version_builds(platform).any? { |v| v.fetch(:number) == number(build) }
+  end
+
+  def processed_builds(platform)
+    @store.unexpired_builds(platform).select { |build| processed?(build) }.sort_by { |build| -number(build) }
+  end
+
+  def external_states(builds)
+    builds.to_h { |build| [build.fetch('id'), @store.beta_states(build).fetch(:external)] }
   end
 
   def kept_build(builds, states, platform)
