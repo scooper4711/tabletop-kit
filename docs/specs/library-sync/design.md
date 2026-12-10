@@ -268,7 +268,7 @@ CloudKit glue (`SyncEngineCloudKit`).
   such zone itself (`DatabaseZoneFetcher`: `CKDatabase.recordZoneChanges` from no token, page by page), beside its own
   fetches, and hands each page to the handler's `refetched` (by default `received`; a handler can keep only records
   it lacks, so an older page can't undo a newer change), then queues what merging left. A zone that doesn't exist
-  counts as fetched. When every page came, the handler hears `refetchFinished` and stops asking; after a failure it
+  counts as fetched. A record that fails to download (its payload or an asset) fails the refetch after the page's good records are handed over, so it isn't finished. When every page and record came, the handler hears `refetchFinished` and stops asking; after a failure it
   doesn't, so the next start tries again. Zones the engine never fetches, and zones the handler doesn't own, are
   left out. A handler that asks for nothing (the default, and the library's) sees no change.
 - **State.** The engine's state goes to a `SyncStateStore`, which `LibrarySync` keeps in `syncState`.
