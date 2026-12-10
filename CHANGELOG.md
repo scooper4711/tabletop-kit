@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.36.2] - 2026-12-10
+
 ### Changed
 
 - Load Organized Play covers from Paizo's image buckets at Amazon, and no longer from Warhorn's image hosts, since Warhorn keeps no covers of its own
@@ -14,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Refuse a cover address that steps out of Paizo's folder on a shared image host with `.` or `..`, plain or percent-encoded
+
+[1.36.2]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.36.2
 
 ## [1.36.1] - 2026-12-09
 
