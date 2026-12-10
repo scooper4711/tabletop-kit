@@ -27,16 +27,12 @@ public enum CoverHost {
         "s3-us-west-2.amazonaws.com": "paizo-images"
     ]
 
-    /// Whether the address stays inside the folder: it starts there and has no "." or ".." segment, plain or
-    /// percent-encoded, that could step out to another owner's folder.
+    /// Whether the address stays inside the folder: it starts there and has no "." or ".." segment that could step
+    /// out to another owner's folder. The whole path is decoded before it is split, on "/" and "\\", so an encoded
+    /// slash or a backslash can't hide the dots; a path that doesn't decode is refused.
     private static func isInside(folder: String, _ url: URL) -> Bool {
         let path = url.path(percentEncoded: true)
-        guard path.hasPrefix("/\(folder)/") else { return false }
-        return !path.split(separator: "/").contains { isDotSegment($0) }
-    }
-
-    private static func isDotSegment(_ segment: Substring) -> Bool {
-        let decoded = String(segment).removingPercentEncoding ?? String(segment)
-        return decoded == "." || decoded == ".."
+        guard path.hasPrefix("/\(folder)/"), let decoded = path.removingPercentEncoding else { return false }
+        return !decoded.split { $0 == "/" || $0 == "\\" }.contains { $0 == "." || $0 == ".." }
     }
 }

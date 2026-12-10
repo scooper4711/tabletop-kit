@@ -123,14 +123,27 @@ struct CoverHostTests {
         "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/%2E%2E/s-other/a.jpg",
         "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/.%2e/s-other/a.jpg",
         "https://s3-us-west-2.amazonaws.com/paizo-images/../other-bucket/a.jpg",
-        "https://s3-us-west-2.amazonaws.com/paizo-images/%2e%2e/other-bucket/a.jpg"
+        "https://s3-us-west-2.amazonaws.com/paizo-images/%2e%2e/other-bucket/a.jpg",
+        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/..%2fs-other/a.jpg",
+        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/%2e%2e%2Fs-other/a.jpg",
+        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/..%5Cs-other/a.jpg"
     ])
     func refusesPathsThatStepOutOfPaizosFolder(address: String) throws {
         #expect(!CoverHost.isAllowed(try #require(URL(string: address))))
     }
 
-    @Test func keepsFileNamesThatOnlyContainDots() throws {
-        let url = try #require(URL(string: "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/images/..a.b..jpg"))
-        #expect(CoverHost.isAllowed(url))
+    @Test func refusesABackslashBeforeTheDots() throws {
+        // URL(string:) doesn't take a bare backslash; URLComponents encodes it, as Foundation sends it: ..%5C
+        var components = URLComponents(string: "https://cdn11.bigcommerce.com")
+        components?.path = "/s-e0sdfpgiwh/..\\s-other/a.jpg"
+        #expect(!CoverHost.isAllowed(try #require(components?.url)))
+    }
+
+    @Test(arguments: [
+        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/images/..a.b..jpg",
+        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/%252e%252e/a.jpg"
+    ])
+    func keepsNamesThatOnlyContainDots(address: String) throws {
+        #expect(CoverHost.isAllowed(try #require(URL(string: address))))
     }
 }
