@@ -88,7 +88,8 @@ struct CoverHostTests {
     @Test(arguments: [
         "https://cdn.paizo.com/a.jpg", "https://paizo.com/a.jpg",
         "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/images/a.jpg",
-        "https://paizo-images.s3-us-west-2.amazonaws.com/a.jpg", "https://paizo-images.s3.us-west-2.amazonaws.com/a.jpg",
+        "https://paizo-images.s3-us-west-2.amazonaws.com/a.jpg",
+        "https://paizo-images.s3.us-west-2.amazonaws.com/a.jpg",
         "https://paizo.s3-us-west-2.amazonaws.com/a.jpg", "https://PAIZO.s3.us-west-2.amazonaws.com/a.jpg",
         "https://s3-us-west-2.amazonaws.com/paizo-images/covers/a.jpg"
     ])
