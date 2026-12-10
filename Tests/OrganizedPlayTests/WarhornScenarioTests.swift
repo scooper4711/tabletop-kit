@@ -126,7 +126,9 @@ struct CoverHostTests {
         "https://s3-us-west-2.amazonaws.com/paizo-images/%2e%2e/other-bucket/a.jpg",
         "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/..%2fs-other/a.jpg",
         "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/%2e%2e%2Fs-other/a.jpg",
-        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/..%5Cs-other/a.jpg"
+        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/..%5Cs-other/a.jpg",
+        // An escape that isn't UTF-8 stops the whole path decoding: refused, so it can't hide the ..%2f beside it.
+        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/..%2fs-other/%FF.jpg"
     ])
     func refusesPathsThatStepOutOfPaizosFolder(address: String) throws {
         #expect(!CoverHost.isAllowed(try #require(URL(string: address))))
