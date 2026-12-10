@@ -11,6 +11,7 @@
 #        release-train.rb submit <build>   cut release/<version> at the build and send both platforms to App Review
 #        release-train.rb accept           once Apple accepted: tag v<version>, write the release, open the next version
 #        release-train.rb expire [--apply] expire TestFlight builds older than the App Store's (R8)
+#        release-train.rb expire <build>... [--apply]  expire the named builds, unless testers need them (R8.7)
 # ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_FILE   the App Store Connect API key
 # TRAIN_XCODE   upload: build with this Xcode version instead of the one CI's Macs test on (with a warning)
 
@@ -24,9 +25,10 @@ require_relative 'train_store'
 
 # One app's train. Each command is safe to run again after it stopped halfway.
 class ReleaseTrain
-  USAGE = 'usage: release-train.rb status | upload [note] | beta [build] | submit <build> | accept | expire [--apply]'
+  USAGE = 'usage: release-train.rb status | upload [note] | beta [build] | submit <build> | accept | ' \
+          'expire [build...] [--apply]'
   ARGUMENTS = { 'status' => 0..0, 'upload' => 0..1, 'beta' => 0..1, 'submit' => 1..1, 'accept' => 0..0,
-                'expire' => 0..1 }.freeze
+                'expire' => (0..) }.freeze
 
   # xcode: another Xcode version for appstore.yml to build an upload with (its xcode input), or '' for the one CI's
   # Macs test on.
@@ -68,13 +70,16 @@ class ReleaseTrain
   end
 
   # Prints what would go; with --apply, expires it. Nothing is expired unless every platform keeps a build (R8).
-  def expire(apply = '')
-    raise TrainError, USAGE unless ['', '--apply'].include?(apply)
+  # Named builds go instead of the old ones, unless testers need them (R8.7).
+  def expire(*arguments)
+    apply = arguments.include?('--apply')
+    numbers = arguments - ['--apply']
+    raise TrainError, USAGE unless numbers.all? { |number| number.match?(/\A\d+\z/) }
 
     expiry = TrainExpiry.new(@store)
-    plan = expiry.plan
-    expiry.expire(plan) unless apply.empty?
-    plan.each { |platform, builds| @log.call(expiry_line(platform, builds, apply.empty?)) }
+    plan = numbers.empty? ? expiry.plan : expiry.named_plan(numbers.map(&:to_i))
+    expiry.expire(plan) if apply
+    plan.each { |platform, builds| @log.call(expiry_line(platform, builds, !apply)) }
   end
 
   def submit(build)
@@ -126,6 +131,8 @@ class ReleaseTrain
   end
 
   def expiry_line(platform, builds, dry_run)
+    return named_expiry_line(platform, builds.fetch(:named), dry_run) if builds.key?(:named)
+
     numbers = builds.fetch(:expire).map { |build| TrainExpiry.number(build) }.sort
     kept = "#{platform}: keeps build #{TrainExpiry.number(builds.fetch(:kept))} for external testers"
     below = builds.fetch(:below).map { |build| TrainExpiry.number(build) }
@@ -136,6 +143,13 @@ class ReleaseTrain
 
     expired = "#{dry_run ? 'would expire' : 'expired'} #{numbers.join(', ')}"
     "#{kept}; #{expired}, older than the App Store build #{on_sale}#{dry_run ? ' (run with --apply)' : ''}"
+  end
+
+  def named_expiry_line(platform, builds, dry_run)
+    numbers = builds.map { |build| TrainExpiry.number(build) }.sort.join(', ')
+    return "#{platform}: has none of those builds" if builds.empty?
+
+    dry_run ? "#{platform}: would expire #{numbers} (run with --apply)" : "#{platform}: expired #{numbers}"
   end
 
   def refuse_closed(version)

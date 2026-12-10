@@ -92,6 +92,14 @@ Old TestFlight builds are expired so testers see only what is worth testing (Ste
   Review is the open question of R8.5. So submit before expiring, or submit only the kept build or a newer one.
   Since R8.2 expires only builds older than the App Store's, and a build to submit is newer than that, this can
   hardly arise.
+- R8.7 `expire <build>... [--apply]` expires the builds named instead, on every platform that has them, whatever
+  their age, with no build kept below the Public beta build (Stephen, 2026-12-10, after the age rules kept Field
+  Guide's 417 below 469, both older than the store's 524: "Add expire <build>"). It still never expires a build in
+  testers' hands or queued: it refuses, expiring nothing on either platform, when a named build is the one external
+  testers are on, waits for or is in Beta App Review, is the newest build, is a tester group's newest, isn't
+  processed, or is held by an App Store version, when no platform has it, or as in R8.4. Without `--apply` it prints
+  what it would expire; `--apply` runs only on Stephen's word, as in R8.3. A named build newer than the store's
+  may be one to submit, so R8.6 applies to it.
 
 ## R7 Safety
 - R7.1 Every command can be run again after it stopped halfway: a step that is done is skipped.

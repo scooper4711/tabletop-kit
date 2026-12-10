@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `scripts/train <app> expire <build>... [--apply]` expires the builds you name, whatever their age, and refuses, expiring nothing, when one of them is the build external testers are on, the newest build, a tester group's newest, queued for Beta App Review, unprocessed, or held by an App Store version
+
 ## [1.37.0] - 2026-12-10
 
 ### Added
