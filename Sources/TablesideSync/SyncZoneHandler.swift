@@ -77,11 +77,24 @@ public protocol SyncZoneHandler: Sendable {
     /// everything it has.
     func zoneDeleted(_ zoneID: CKRecordZone.ID, reason: CKDatabase.DatabaseChange.Deletion.Reason) async -> Bool
     func phaseChanged(_ phase: SyncPhase) async
+    /// Zones of its own whose records must all be fetched again from the start, once, such as after an update
+    /// taught the handler kinds of record an older build skipped: the engine's change token has moved past them.
+    /// The engine asks at each start; none by default.
+    func zonesToRefetch() async -> [CKRecordZone.ID]
+    /// A page of the records a refetch brought, all in one zone. By default they go to `received(_:)`; a handler
+    /// can take only those it lacks, so a page fetched before a newer change can't undo it.
+    func refetched(_ changes: FetchedChanges) async
+    /// The refetch of `zoneID` brought every record, or found no such zone: the handler stops asking for it. Not
+    /// called when the refetch failed, so the next start tries again.
+    func refetchFinished(_ zoneID: CKRecordZone.ID) async
 }
 
 extension SyncZoneHandler {
     public func unfetchedZones() async -> [CKRecordZone.ID] { [] }
     public func phaseChanged(_ phase: SyncPhase) async {}
+    public func zonesToRefetch() async -> [CKRecordZone.ID] { [] }
+    public func refetched(_ changes: FetchedChanges) async { await received(changes) }
+    public func refetchFinished(_ zoneID: CKRecordZone.ID) async {}
 }
 
 /// Where the engine queues changes to send: `CKSyncEngine`'s state, or a recorder in tests.
@@ -89,6 +102,12 @@ protocol SyncChangeQueue: Sendable {
     func saveZones(_ zoneIDs: [CKRecordZone.ID])
     func add(_ changes: [SyncChange])
     func remove(_ changes: [SyncChange])
+}
+
+/// Where a zone's records are fetched from the start, a page at a time: the database, or a stand-in in tests.
+protocol ZoneFetcher: Sendable {
+    /// Hands `page` every record of `zoneID`; throws when a page can't be fetched.
+    func fetchAll(in zoneID: CKRecordZone.ID, page: @Sendable (FetchedChanges) async -> Void) async throws
 }
 
 /// Where the engine's state is kept between launches.

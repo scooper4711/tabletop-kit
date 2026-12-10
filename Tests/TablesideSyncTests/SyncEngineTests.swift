@@ -17,6 +17,8 @@ actor FakeHandler: SyncZoneHandler {
     private(set) var accounts: [String?] = []
     private(set) var deletedZones: [String] = []
     private(set) var phases: [SyncPhase] = []
+    var refetching: [CKRecordZone.ID] = []
+    private(set) var refetchedZones: [String] = []
 
     init(zone: String, unfetched: [String] = []) {
         zoneIDs = [CKRecordZone.ID(zoneName: zone)]
@@ -26,6 +28,7 @@ actor FakeHandler: SyncZoneHandler {
     func setPending(_ changes: [SyncChange]) { pending = changes }
     func setRecord(_ record: CKRecord) { records[record.recordID] = record }
     func saveZonesAgain() { savesZonesAgain = true }
+    func refetch(_ zones: [String]) { refetching = zones.map { CKRecordZone.ID(zoneName: $0) } }
 
     func zones() -> [CKRecordZone.ID] { zoneIDs }
     func unfetchedZones() -> [CKRecordZone.ID] { unfetched }
@@ -51,6 +54,26 @@ actor FakeHandler: SyncZoneHandler {
     }
 
     func phaseChanged(_ phase: SyncPhase) { phases.append(phase) }
+    func zonesToRefetch() -> [CKRecordZone.ID] { refetching }
+    func refetchFinished(_ zoneID: CKRecordZone.ID) { refetchedZones.append(zoneID.zoneName) }
+}
+
+/// Serves each zone's records in pages, or fails with a code, and records the zones asked for.
+actor FakeZoneFetcher: ZoneFetcher {
+    private let pages: [String: [[CKRecord]]]
+    private let failures: [String: CKError.Code]
+    private(set) var asked: [String] = []
+
+    init(pages: [String: [[CKRecord]]], failures: [String: CKError.Code] = [:]) {
+        self.pages = pages
+        self.failures = failures
+    }
+
+    func fetchAll(in zoneID: CKRecordZone.ID, page: @Sendable (FetchedChanges) async -> Void) async throws {
+        asked.append(zoneID.zoneName)
+        if let failure = failures[zoneID.zoneName] { throw CKError(failure) }
+        for records in pages[zoneID.zoneName] ?? [] { await page(FetchedChanges(modifications: records)) }
+    }
 }
 
 /// One engine for several zones' owners (library sync design, "The engine").
@@ -195,5 +218,48 @@ actor FakeHandler: SyncZoneHandler {
         #expect(await engine.savedState() == nil)
         await engine.saveState(Data([7]))
         #expect(await engine.savedState() == Data([7]))
+    }
+
+    @Test func refetchesTheZonesAHandlerAsksForAndQueuesWhatMergingLeaves() async {
+        let engine = await engine()
+        queue.clear()
+        await campaign.refetch(["Campaign", "Elsewhere"])
+        await campaign.setPending([.save(recordID("merged", in: "Campaign"))])
+        let fetcher = FakeZoneFetcher(pages: ["Campaign": [[record("a", in: "Campaign")], [],
+                                                           [record("b", in: "Campaign"), record("x", in: "Other")]]])
+        await engine.refetchZones(using: fetcher)
+
+        #expect(await fetcher.asked == ["Campaign"])
+        #expect(await campaign.received.map { $0.modifications.map(\.recordID.recordName) } == [["a"], ["b"]])
+        #expect(await campaign.refetchedZones == ["Campaign"])
+        #expect(await library.received.isEmpty)
+        #expect(await library.refetchedZones.isEmpty)
+        #expect(queue.added.count == 2)
+    }
+
+    @Test func neverRefetchesAZoneTheEngineLeavesOut() async {
+        await library.refetch(["Pictures"])
+        let fetcher = FakeZoneFetcher(pages: [:])
+        await engine().refetchZones(using: fetcher)
+        #expect(await fetcher.asked.isEmpty)
+        #expect(await library.refetchedZones.isEmpty)
+    }
+
+    @Test func finishesARefetchOfAMissingZoneAndRetriesOneThatFailed() async {
+        let engine = await engine()
+        await library.refetch(["Library"])
+        await campaign.refetch(["Campaign"])
+        let fetcher = FakeZoneFetcher(pages: [:], failures: ["Library": .zoneNotFound, "Campaign": .networkFailure])
+        await engine.refetchZones(using: fetcher)
+
+        #expect(await fetcher.asked == ["Library", "Campaign"])
+        #expect(await library.refetchedZones == ["Library"])
+        #expect(await campaign.refetchedZones.isEmpty)
+    }
+
+    @Test func asksForNoRefetchByDefault() async {
+        let handler = try? LibrarySync(folder: TestDevice().folder, app: .turnkeeper)
+        #expect(await handler?.zonesToRefetch() == [])
+        await handler?.refetchFinished(LibraryRecordCoder.libraryZone)
     }
 }

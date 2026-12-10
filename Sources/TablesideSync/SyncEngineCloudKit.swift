@@ -20,6 +20,7 @@ extension SyncEngine {
         } else {
             await handlersChanged()
         }
+        Task { await self.refetchZones(using: DatabaseZoneFetcher(database: database)) }
     }
 }
 
@@ -72,6 +73,58 @@ extension SyncPhase {
         case .didSendChanges: self = .didSend
         default: return nil
         }
+    }
+}
+
+/// Fetches a zone of the database from the start, outside `CKSyncEngine`, which can only fetch from its saved change
+/// token or, without saved state, every zone at once.
+struct DatabaseZoneFetcher: ZoneFetcher {
+    let database: CKDatabase
+
+    func fetchAll(in zoneID: CKRecordZone.ID, page: @Sendable (FetchedChanges) async -> Void) async throws {
+        var token: CKServerChangeToken?
+        var moreComing = true
+        while moreComing {
+            let fetched = try await database.recordZoneChanges(inZoneWith: zoneID, since: token)
+            let split = FetchResults.split(Array(fetched.modificationResultsByID.values))
+            let deletions = fetched.deletions.map {
+                FetchedChanges.Deletion(recordID: $0.recordID, recordType: $0.recordType)
+            }
+            await page(FetchedChanges(modifications: split.values.map(\.record), deletions: deletions))
+            if let failure = split.failure {
+                throw ZoneRefetchError.recordFailed(zone: zoneID.zoneName, underlying: failure)
+            }
+            token = fetched.changeToken
+            moreComing = fetched.moreComing
+        }
+    }
+}
+
+/// A refetch that didn't bring every record, so it isn't finished and the next start tries again.
+enum ZoneRefetchError: Error, CustomStringConvertible {
+    case recordFailed(zone: String, underlying: any Error)
+
+    var description: String {
+        switch self {
+        case let .recordFailed(zone, underlying):
+            "Refetching zone \(zone) failed: a record didn't download (\(underlying.localizedDescription))."
+        }
+    }
+}
+
+/// Splits a page's per-record results into the records that came and the first failure, so the good ones are
+/// applied and the failure still keeps the refetch from counting as finished.
+enum FetchResults {
+    static func split<Value>(_ results: [Result<Value, any Error>]) -> (values: [Value], failure: (any Error)?) {
+        var values: [Value] = []
+        var failure: (any Error)?
+        for result in results {
+            switch result {
+            case .success(let value): values.append(value)
+            case .failure(let error): failure = failure ?? error
+            }
+        }
+        return (values, failure)
     }
 }
 
