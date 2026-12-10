@@ -108,6 +108,18 @@ actor SyncEngine {
         }
     }
 
+    /// Fetches from the start the zones handlers ask for (`zonesToRefetch`), one at a time, beside the engine's
+    /// own fetches. A zone the engine never fetches, or one the handler doesn't own, is left out.
+    func refetchZones(using fetcher: any ZoneFetcher) async {
+        let unfetched = Set(await unfetchedZones())
+        for handler in handlers {
+            let owned = Set(await handler.zones()).subtracting(unfetched)
+            for zoneID in await handler.zonesToRefetch() where owned.contains(zoneID) {
+                await refetch(zoneID, of: handler, using: fetcher)
+            }
+        }
+    }
+
     func phaseChanged(_ phase: SyncPhase) async {
         for handler in handlers { await handler.phaseChanged(phase) }
     }
@@ -125,6 +137,28 @@ actor SyncEngine {
     private func signedIn(as user: CKRecord.ID) async {
         await accountKnown(user.recordName)
         await uploadEverything()
+    }
+
+    /// Hands each page to the handler and queues what merging it left. A missing zone holds nothing to fetch; any
+    /// other failure leaves the zone for the next start.
+    private func refetch(_ zoneID: CKRecordZone.ID, of handler: any SyncZoneHandler,
+                         using fetcher: any ZoneFetcher) async {
+        do {
+            try await fetcher.fetchAll(in: zoneID) { page in
+                await self.deliverRefetched(page.within([zoneID]), to: handler)
+            }
+        } catch let error as CKError where error.code == .zoneNotFound {
+            // Nothing was ever saved there: finished.
+        } catch {
+            return
+        }
+        await handler.refetchFinished(zoneID)
+    }
+
+    private func deliverRefetched(_ page: FetchedChanges, to handler: any SyncZoneHandler) async {
+        guard !page.isEmpty else { return }
+        await handler.refetched(page)
+        await queueChanges(of: handler)
     }
 
     private func upload(_ handler: any SyncZoneHandler) async {

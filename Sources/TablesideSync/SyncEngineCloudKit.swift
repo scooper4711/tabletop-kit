@@ -20,6 +20,7 @@ extension SyncEngine {
         } else {
             await handlersChanged()
         }
+        Task { await self.refetchZones(using: DatabaseZoneFetcher(database: database)) }
     }
 }
 
@@ -71,6 +72,27 @@ extension SyncPhase {
         case .willSendChanges: self = .willSend
         case .didSendChanges: self = .didSend
         default: return nil
+        }
+    }
+}
+
+/// Fetches a zone of the database from the start, outside `CKSyncEngine`, which can only fetch from its saved change
+/// token or, without saved state, every zone at once.
+struct DatabaseZoneFetcher: ZoneFetcher {
+    let database: CKDatabase
+
+    func fetchAll(in zoneID: CKRecordZone.ID, page: @Sendable (FetchedChanges) async -> Void) async throws {
+        var token: CKServerChangeToken?
+        var moreComing = true
+        while moreComing {
+            let fetched = try await database.recordZoneChanges(inZoneWith: zoneID, since: token)
+            let records = fetched.modificationResultsByID.values.compactMap { try? $0.get().record }
+            let deletions = fetched.deletions.map {
+                FetchedChanges.Deletion(recordID: $0.recordID, recordType: $0.recordType)
+            }
+            await page(FetchedChanges(modifications: records, deletions: deletions))
+            token = fetched.changeToken
+            moreComing = fetched.moreComing
         }
     }
 }

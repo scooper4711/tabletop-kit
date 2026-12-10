@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A sync zone's handler can ask for its zones to be fetched again from the start, once, so records an older app version skipped reach it after an update (`zonesToRefetch`, `refetched`, `refetchFinished`; none by default)
+
 ## [1.36.2] - 2026-12-10
 
 ### Changed

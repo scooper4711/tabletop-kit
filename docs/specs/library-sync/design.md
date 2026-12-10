@@ -261,6 +261,16 @@ CloudKit glue (`SyncEngineCloudKit`).
   what that one learned, instead of sending every record again.
 - **A deleted zone** is told to every handler with its reason, since a handler may no longer list a zone that is
   gone. A handler that answers true has its zones saved again and everything queued.
+- **Refetching a zone.** A handler can ask for zones of its own to be fetched from the start, once
+  (`zonesToRefetch`), as when an update taught it kinds of record an older build dropped while the change token moved
+  past them. `CKSyncEngine` can't do this: its state is opaque, a fetch's options only narrow or order the zones, and
+  only an engine without saved state starts over, and then for every zone. So at each start the engine fetches each
+  such zone itself (`DatabaseZoneFetcher`: `CKDatabase.recordZoneChanges` from no token, page by page), beside its own
+  fetches, and hands each page to the handler's `refetched` (by default `received`; a handler can keep only records
+  it lacks, so an older page can't undo a newer change), then queues what merging left. A zone that doesn't exist
+  counts as fetched. When every page came, the handler hears `refetchFinished` and stops asking; after a failure it
+  doesn't, so the next start tries again. Zones the engine never fetches, and zones the handler doesn't own, are
+  left out. A handler that asks for nothing (the default, and the library's) sees no change.
 - **State.** The engine's state goes to a `SyncStateStore`, which `LibrarySync` keeps in `syncState`.
 - **Subscriptions.** The subscription ID is `tableside-sync-` and the app's bundle identifier, so each app keeps its
   own.
@@ -390,8 +400,8 @@ container, which no key names, passes. `scripts/test-check-icloud-containers.sh`
 - Art's name, size, traits and fingerprint, where two devices differ, are still the incoming record's: two devices
   that sync at the same moment can swap them until one goes first.
 - Each app's engine fetches the same changes; the second finds them applied and writes nothing.
-- The CloudKit glue (`SyncEngineCloudKit`, `LibrarySyncStart`, `CloudPictureStore`) has no unit tests: a container
-  without the entitlement stops the process. The end-to-end check below covers it.
+- The CloudKit glue (`SyncEngineCloudKit` with `DatabaseZoneFetcher`, `LibrarySyncStart`, `CloudPictureStore`) has no
+  unit tests: a container without the entitlement stops the process. The end-to-end check below covers it.
 - After iCloud data was deleted by the user, an app that starts for the first time still makes the two empty zones;
   nothing is uploaded to them until `resume()`.
 - A picture iCloud didn't have when a device that keeps everything asked for it is asked for again only when the app
