@@ -16,7 +16,7 @@ struct WarhornScenarioTests {
         #expect(adventure.coverArt == URL(string: "https://cdn.paizo.com/cover.jpg"))
     }
 
-    @Test func aCoverKeptOutsidePaizoAndWarhornIsLeftOut() throws {
+    @Test func aCoverKeptOutsidePaizosServersIsLeftOut() throws {
         let listed = Listed(name: "PFS2 6-04: An Enkindled Carnival", cover: "https://i.imgur.com/cover.png")
         #expect(try #require(try listed.adventure()).coverArt == nil)
     }
@@ -86,19 +86,66 @@ struct WarhornScenarioTests {
 
 struct CoverHostTests {
     @Test(arguments: [
-        "https://cdn.paizo.com/a.jpg", "https://paizo.com/a.jpg", "https://warhorn.imgix.net/a.jpg",
-        "https://warhorn-uploads.s3.amazonaws.com/a.jpg", "https://warhorn-prod.s3.us-east-1.amazonaws.com/a.jpg",
-        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/images/a.jpg"
+        "https://cdn.paizo.com/a.jpg", "https://paizo.com/a.jpg",
+        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/images/a.jpg",
+        "https://paizo-images.s3-us-west-2.amazonaws.com/a.jpg",
+        "https://paizo-images.s3.us-west-2.amazonaws.com/a.jpg",
+        "https://paizo.s3-us-west-2.amazonaws.com/a.jpg", "https://PAIZO.s3.us-west-2.amazonaws.com/a.jpg",
+        "https://s3-us-west-2.amazonaws.com/paizo-images/covers/a.jpg"
     ])
-    func allowsPaizoAndWarhorn(address: String) throws {
+    func allowsPaizosServers(address: String) throws {
         #expect(CoverHost.isAllowed(try #require(URL(string: address))))
     }
 
     @Test(arguments: [
         "http://cdn.paizo.com/a.jpg", "https://i.imgur.com/a.jpg", "https://notpaizo.com/a.jpg",
-        "https://cdn11.bigcommerce.com/s-other/a.jpg", "https://evil.s3.amazonaws.com/a.jpg"
+        "https://cdn11.bigcommerce.com/s-other/a.jpg", "https://evil.s3.amazonaws.com/a.jpg",
+        "https://paizo-images-evil.s3-us-west-2.amazonaws.com/a.jpg", "https://paizo.s3.us-east-1.amazonaws.com/a.jpg",
+        "https://s3-us-west-2.amazonaws.com/other-bucket/a.jpg", "https://s3-us-west-2.amazonaws.com/paizo-images",
+        "http://paizo-images.s3-us-west-2.amazonaws.com/a.jpg"
     ])
     func refusesEveryoneElse(address: String) throws {
         #expect(!CoverHost.isAllowed(try #require(URL(string: address))))
+    }
+
+    @Test(arguments: [
+        "https://warhorn.imgix.net/a.jpg", "https://warhorn-uploads.s3.amazonaws.com/a.jpg",
+        "https://warhorn-prod.s3.us-east-1.amazonaws.com/a.jpg"
+    ])
+    func refusesWarhornHostsSinceWarhornKeepsNoCovers(address: String) throws {
+        #expect(!CoverHost.isAllowed(try #require(URL(string: address))))
+    }
+
+    @Test(arguments: [
+        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/../s-other/a.jpg",
+        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/./a.jpg",
+        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/%2e%2e/s-other/a.jpg",
+        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/%2E%2E/s-other/a.jpg",
+        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/.%2e/s-other/a.jpg",
+        "https://s3-us-west-2.amazonaws.com/paizo-images/../other-bucket/a.jpg",
+        "https://s3-us-west-2.amazonaws.com/paizo-images/%2e%2e/other-bucket/a.jpg",
+        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/..%2fs-other/a.jpg",
+        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/%2e%2e%2Fs-other/a.jpg",
+        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/..%5Cs-other/a.jpg",
+        // An escape that isn't UTF-8 stops the whole path decoding: refused, so it can't hide the ..%2f beside it.
+        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/..%2fs-other/%FF.jpg"
+    ])
+    func refusesPathsThatStepOutOfPaizosFolder(address: String) throws {
+        #expect(!CoverHost.isAllowed(try #require(URL(string: address))))
+    }
+
+    @Test func refusesABackslashBeforeTheDots() throws {
+        // URL(string:) doesn't take a bare backslash; URLComponents encodes it, as Foundation sends it: ..%5C
+        var components = URLComponents(string: "https://cdn11.bigcommerce.com")
+        components?.path = "/s-e0sdfpgiwh/..\\s-other/a.jpg"
+        #expect(!CoverHost.isAllowed(try #require(components?.url)))
+    }
+
+    @Test(arguments: [
+        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/images/..a.b..jpg",
+        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/%252e%252e/a.jpg"
+    ])
+    func keepsNamesThatOnlyContainDots(address: String) throws {
+        #expect(CoverHost.isAllowed(try #require(URL(string: address))))
     }
 }

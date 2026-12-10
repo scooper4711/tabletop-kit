@@ -34,9 +34,12 @@ for reporting sessions to Paizo.
   there is none), its levels, whether it is repeatable, and its cover.
 - R2.7 One adventure is listed once, sorted by campaign (R1.2), then by title
   with numbers in order ("#6-04" before "#6-10").
-- R2.8 A cover is kept only from Paizo's servers (paizo.com, its store's folder
-  on BigCommerce) and Warhorn's (imgix, its own S3 buckets), so the app never
-  sends the user's address to a server its privacy policy doesn't name.
+- R2.8 A cover is kept only from Paizo's servers (paizo.com) and the places Paizo
+  keeps its pictures (its two image buckets at Amazon, by exact name, and its
+  folders on BigCommerce and on Amazon's shared S3 host, with no `.` or `..`
+  segment), so the app never sends the user's address to a server its privacy
+  policy doesn't name. Warhorn keeps no covers of its own: its cover addresses
+  point wherever the picture already is.
 - R2.9 A failure says what failed and why: Warhorn's HTTP status, its request to
   slow down (429), its own error message, or an answer the library can't read.
   An app can tell being offline apart from other failures.

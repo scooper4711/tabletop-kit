@@ -30,7 +30,7 @@ Swift libraries shared by three of the [Tableside Toolkit](#the-apps) apps,
   [docs/source-attribution-gaps.md](docs/source-attribution-gaps.md) (`make attribution-gaps` regenerates it).
 - **OrganizedPlay** looks up the adventures Paizo published for Organized Play on Warhorn, with their levels and
   covers, for Chronicle Keeper and Turnkeeper. It sends only the text being searched for, to warhorn.net, and loads
-  covers only from Paizo's and Warhorn's servers. It keeps the user's paizo.com sign-in in the Keychain.
+  covers only from Paizo's servers and the places Paizo keeps its pictures. It keeps the user's paizo.com sign-in in the Keychain.
 
 It contains no Paizo art or text, and works only with PDFs you supply. Pathfinder and Starfinder are trademarks
 of Paizo Inc.
