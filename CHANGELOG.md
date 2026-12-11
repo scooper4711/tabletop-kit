@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `DocumentCapture`: bring a paper document into an app as one PDF, from the camera scanner (iPhone and iPad), the photo library, PDF or picture files, or a drop; pages can be added to a kept document later, and `DocumentPageView` shows it zoomable. Moved from Chronicle Keeper
+
 ## [1.38.0] - 2026-12-10
 
 ### Added
