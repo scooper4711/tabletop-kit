@@ -45,28 +45,47 @@ struct DocumentCaptureModifier: ViewModifier {
         Binding {
             request == kind
         } set: { isPresented in
-            if !isPresented, request == kind { request = nil }
+            request = DocumentCaptureDelivery.request(request, presenting: kind, isPresented: isPresented)
         }
     }
 
     private func take(_ chosen: [PhotosPickerItem]) {
         guard !chosen.isEmpty else { return }
         photos = []
+        let onCapture = onCapture
         Task {
             var pictures: [Data] = []
             for item in chosen {
                 if let data = try? await item.loadTransferable(type: Data.self) { pictures.append(data) }
             }
-            capture { [pictures] in DocumentPDF.document(ofPictures: pictures) }
+            await DocumentCaptureDelivery.deliver(to: onCapture) { [pictures] in
+                DocumentPDF.document(ofPictures: pictures)
+            }
         }
     }
 
-    /// Makes the document off the main thread, and hands it to the app when there is one.
     private func capture(_ make: @escaping @Sendable () -> CapturedDocument?) {
         let onCapture = onCapture
-        Task {
-            guard let document = await Task.detached(priority: .userInitiated, operation: make).value else { return }
-            onCapture(document)
-        }
+        Task { await DocumentCaptureDelivery.deliver(to: onCapture, make) }
+    }
+}
+
+/// How a capture reaches the app, apart from the views that present it.
+enum DocumentCaptureDelivery {
+    /// The request once the picker for `kind` says whether it is up: closing it clears the request, unless another
+    /// capture has been asked for meanwhile.
+    static func request(
+        _ request: DocumentCaptureRequest?, presenting kind: DocumentCaptureRequest, isPresented: Bool
+    ) -> DocumentCaptureRequest? {
+        !isPresented && request == kind ? nil : request
+    }
+
+    /// Makes the document off the main thread, and hands it to the app when there is one.
+    static func deliver(
+        to onCapture: @escaping @MainActor (CapturedDocument) -> Void,
+        _ make: @escaping @Sendable () -> CapturedDocument?
+    ) async {
+        guard let document = await Task.detached(priority: .userInitiated, operation: make).value else { return }
+        await onCapture(document)
     }
 }

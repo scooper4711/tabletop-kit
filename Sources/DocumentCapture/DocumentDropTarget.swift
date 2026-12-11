@@ -10,18 +10,23 @@ extension View {
         onDrop: @escaping @MainActor (CapturedDocument) -> Void
     ) -> some View {
         dropDestination(for: URL.self) { urls, _ in
-            let accepted = sources.acceptedFiles(urls)
-            guard !accepted.isEmpty else { return false }
-            Task {
-                let made = Task.detached(priority: .userInitiated) { DocumentPDF.document(from: accepted) }
-                if let document = await made.value { onDrop(document) }
-            }
-            return true
+            sources.takeDrop(of: urls, onDrop: onDrop) != nil
         } isTargeted: { isTargeted($0) }
     }
 }
 
 extension DocumentCaptureSources {
+    /// Takes the files it accepts and makes their document, handing it to `onDrop`; nil, taking nothing, when it
+    /// accepts none of them. The task is returned so a test can wait for it.
+    @discardableResult
+    func takeDrop(
+        of urls: [URL], onDrop: @escaping @MainActor (CapturedDocument) -> Void
+    ) -> Task<Void, Never>? {
+        let accepted = acceptedFiles(urls)
+        guard !accepted.isEmpty else { return nil }
+        return Task { await DocumentCaptureDelivery.deliver(to: onDrop) { DocumentPDF.document(from: accepted) } }
+    }
+
     /// The files whose kind, from their name, the sources accept, in order.
     func acceptedFiles(_ urls: [URL]) -> [URL] {
         urls.filter { url in
