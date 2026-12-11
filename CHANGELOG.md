@@ -7,9 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.39.0] - 2026-12-11
+
 ### Added
 
 - `DocumentCapture`: bring a paper document into an app as one PDF, from the camera scanner (iPhone and iPad), the photo library, PDF or picture files, or a drop; pages can be added to a kept document later, and `DocumentPageView` shows it zoomable. Moved from Chronicle Keeper
+
+[1.39.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.39.0
 
 ## [1.38.0] - 2026-12-10
 
