@@ -14,7 +14,8 @@ dependencies. The scanner and the PDF maker were moved from Chronicle Keeper (`D
 - **`UprightPicture`.** Any picture ImageIO reads, as a JPEG whose pixels are upright and whose longer side is at
   most 3300 pixels (R1.2, R1.3): `CGImageSourceCreateThumbnailAtIndex` with
   `kCGImageSourceCreateThumbnailWithTransform` applies the orientation and the cap in one step, and never scales
-  up. The scanner's `UIImage` pages go through the same path after `jpegData`, which keeps their orientation tag.
+  up. The scanner's `UIImage` pages are drawn upright instead (Chronicle Keeper's `uprightJPEG`), at a scale that
+  keeps them under the same cap, and go straight into `data(jpegPages:)`.
 - **`DocumentCaptureSources`.** An option set: `camera`, `photos`, `pdfFiles`, `pictureFiles`; `files` is both
   file kinds and `all` everything (R2.1). `fileTypes` gives the content types for the file picker and drops.
 - **`DocumentCaptureRequest`.** Which capture the user started: `camera`, `photos` or `files`. The app keeps an
