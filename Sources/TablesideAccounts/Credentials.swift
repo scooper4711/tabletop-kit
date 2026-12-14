@@ -13,7 +13,7 @@ public struct Credentials: Sendable, Equatable {
     public var isComplete: Bool { !email.isEmpty && !password.isEmpty }
 }
 
-/// Where the Paizo account is kept between launches.
+/// Where an account's credentials are kept between launches.
 public protocol CredentialStore: Sendable {
     func load() -> Credentials?
     func save(_ credentials: Credentials) throws
@@ -80,7 +80,7 @@ public struct KeychainCredentialStore: CredentialStore {
             let status = SecItemDelete(query(keychain) as CFDictionary)
             let ignorable: Set<OSStatus> = [errSecSuccess, errSecItemNotFound, errSecMissingEntitlement]
             guard ignorable.contains(status) else {
-                throw KeychainError(operation: "Removing the paizo.com password from the Keychain", status: status)
+                throw KeychainError(operation: "Removing the \(server) password from the Keychain", status: status)
             }
         }
     }
@@ -129,6 +129,6 @@ public struct KeychainCredentialStore: CredentialStore {
     }
 
     private func saveError(_ status: OSStatus) -> KeychainError {
-        KeychainError(operation: "Saving the paizo.com password to the Keychain", status: status)
+        KeychainError(operation: "Saving the \(server) password to the Keychain", status: status)
     }
 }

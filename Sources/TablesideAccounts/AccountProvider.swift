@@ -4,7 +4,9 @@ import Foundation
 /// model implements it, usually an `@Observable` class, so the views follow `state` as it changes.
 @MainActor
 public protocol AccountProvider: AnyObject {
-    /// The service's name, as in "Paizo Account" and "Sign In to Paizo".
+    /// The service's name, as in "Paizo Library Account" and "Sign In to Paizo Library". Services that share a
+    /// brand but not a password need names that tell them apart: "Paizo Library" (Paizo's store) and "Paizo
+    /// Organized Play" (paizo.com's Organized Play pages), never just "Paizo".
     var serviceName: String { get }
     /// What signing in asks for.
     var kind: AccountKind { get }
@@ -17,7 +19,8 @@ public protocol AccountProvider: AnyObject {
     var signOutMessage: String { get }
 
     /// Checks the credentials with the service and keeps them only when it accepts them. Throws an error whose
-    /// description is the service's reason when it doesn't.
+    /// description is the service's reason when it doesn't. Call `try Task.checkCancellation()` just before
+    /// keeping them: the user may have canceled the form while the service answered.
     func signIn(_ credentials: Credentials) async throws
     /// Forgets the account. Throws when it can't, and the account stays as it is.
     func signOut() async throws
@@ -29,7 +32,7 @@ extension AccountProvider {
     public var footnote: String? { nil }
     public var signOutMessage: String { "You can sign in again at any time." }
 
-    /// "Paizo Account".
+    /// "Paizo Library Account".
     public var accountName: String { "\(serviceName) Account" }
 }
 

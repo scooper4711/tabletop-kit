@@ -19,7 +19,7 @@ final class TestAccount: AccountProvider {
     private(set) var signIns: [Credentials] = []
     private let store = InMemoryCredentialStore()
 
-    init(serviceName: String = "Paizo", kind: AccountKind = .emailAndPassword, accepted: String = "right") {
+    init(serviceName: String = "Paizo Library", kind: AccountKind = .emailAndPassword, accepted: String = "right") {
         self.serviceName = serviceName
         self.kind = kind
         self.accepted = accepted

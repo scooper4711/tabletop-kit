@@ -28,7 +28,8 @@ with. Each app keeps its own way of checking a password with its service, and it
 - R3.1 One form for every account: an email address and a password, or one key field for a service that signs in
   with a key. The email is filled in with the one the app knows, if any.
 - R3.2 Sign In is the default button and stays disabled until every field has something in it (spaces around
-  the email don't count). Cancel closes the form and changes nothing.
+  the email don't count). Cancel closes the form; what the app does after a sign-in (such as sending a report)
+  never follows a canceled one. A password the service accepted just before Cancel may already be kept.
 - R3.3 While the app checks the password with the service, the fields and Sign In are disabled and progress is
   shown. Cancel stays available.
 - R3.4 The app checks the password with the service before keeping it. A rejected password keeps the form open
@@ -46,5 +47,5 @@ with. Each app keeps its own way of checking a password with its service, and it
 
 ## R5 Compatibility
 - R5.1 `Credentials`, `CredentialStore`, `InMemoryCredentialStore`, `KeychainCredentialStore` and `KeychainError`
-  move from `OrganizedPlay` to this library unchanged. `OrganizedPlay` re-exports them, so an app that imports
+  move from `OrganizedPlay` to this library, unchanged except that the Keychain errors name the item's server. `OrganizedPlay` re-exports them, so an app that imports
   it builds as before.

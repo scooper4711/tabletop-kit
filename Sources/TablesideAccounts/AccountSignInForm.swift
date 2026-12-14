@@ -14,10 +14,11 @@ public struct AccountSignInForm: View {
     @Environment(\.dismiss) private var dismiss
 
     /// - Parameters:
-    ///   - serviceName: "Paizo", as in the title "Sign In to Paizo".
+    ///   - serviceName: "Paizo Library", as in the title "Sign In to Paizo Library".
     ///   - submitTitle: The button that signs in.
     ///   - signIn: Checks the credentials with the service and keeps them; throws the service's reason.
-    ///   - onSignedIn: Called once the service accepted them, before the form closes.
+    ///   - onSignedIn: Called once the service accepted them, before the form closes; never after Cancel or after
+    ///     the form was swiped away.
     public init(
         serviceName: String, kind: AccountKind = .emailAndPassword, email: String = "",
         submitTitle: String = "Sign In", footnote: String? = nil,
@@ -50,6 +51,7 @@ public struct AccountSignInForm: View {
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
+            .onDisappear { attempt?.cancel() }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel", action: cancel)

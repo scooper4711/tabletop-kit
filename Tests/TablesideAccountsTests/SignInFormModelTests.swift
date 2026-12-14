@@ -37,7 +37,7 @@ struct SignInFormModelTests {
         let model = SignInFormModel(email: "gm@example.com")
         model.secret = "wrong"
         #expect(!(await model.submit(account.signIn)))
-        #expect(model.problem == "Paizo didn't accept the email address and password.")
+        #expect(model.problem == "Paizo Library didn't accept the email address and password.")
         #expect(model.secret == "wrong")
         #expect(account.state == .signedOut)
 
@@ -50,6 +50,36 @@ struct SignInFormModelTests {
         let model = SignInFormModel(email: "gm@example.com")
         model.secret = "right"
         #expect(!(await model.submit { _ in throw CancellationError() }))
+        #expect(model.problem == nil)
+    }
+
+    @Test func aSignInCanceledWhileTheServiceAnsweredIsNotASuccess() async {
+        let account = TestAccount()
+        let model = SignInFormModel(email: "gm@example.com")
+        model.secret = "right"
+        // The service accepts, but the user canceled meanwhile: what follows a sign-in must not run.
+        // In a task of its own, so only the attempt is cancelled, not the test.
+        let accepted = await Task {
+            await model.submit { credentials in
+                withUnsafeCurrentTask { $0?.cancel() }
+                try await account.signIn(credentials)
+            }
+        }.value
+        #expect(!accepted)
+        #expect(model.problem == nil)
+        #expect(model.secret == "right")
+    }
+
+    @Test func aCancelledURLSessionCallGivesNoReason() async {
+        let model = SignInFormModel(email: "gm@example.com")
+        model.secret = "right"
+        let accepted = await Task {
+            await model.submit { _ in
+                withUnsafeCurrentTask { $0?.cancel() }
+                throw URLError(.cancelled)
+            }
+        }.value
+        #expect(!accepted)
         #expect(model.problem == nil)
     }
 

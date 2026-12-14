@@ -34,7 +34,9 @@ public final class SignInFormModel {
     public var canSubmit: Bool { isComplete && !isWorking }
 
     /// Asks the service through `signIn`. True when it accepted the credentials, which clears the password
-    /// field; false when it didn't, keeping its reason in `problem`. A cancelled try leaves no reason.
+    /// field; false when it didn't, keeping its reason in `problem`. A try cancelled meanwhile (the user canceled
+    /// or closed the form) is false and leaves no reason, even when `signIn` finished: what follows a sign-in must
+    /// not run after Cancel.
     @discardableResult
     public func submit(_ signIn: (Credentials) async throws -> Void) async -> Bool {
         guard canSubmit else { return false }
@@ -42,6 +44,10 @@ public final class SignInFormModel {
         defer { isWorking = false }
         do {
             try await signIn(credentials)
+            guard !Task.isCancelled else {
+                problem = nil
+                return false
+            }
             secret = ""
             problem = nil
             return true
@@ -49,7 +55,8 @@ public final class SignInFormModel {
             problem = nil
             return false
         } catch {
-            problem = error.localizedDescription
+            // A cancelled URLSession call throws URLError(.cancelled), not CancellationError.
+            problem = Task.isCancelled ? nil : error.localizedDescription
             return false
         }
     }

@@ -4,7 +4,7 @@ A library target, `TablesideAccounts` (not `Accounts`, which is an Apple framewo
 Security and SwiftUI. `OrganizedPlay` depends on it and re-exports it (`@_exported import`), so the credentials
 moved out of `OrganizedPlay/Credentials.swift` keep working where apps already use them (R5.1).
 
-- **`AccountProvider`.** The app's side of one account, a `@MainActor` class protocol: `serviceName` ("Paizo"),
+- **`AccountProvider`.** The app's side of one account, a `@MainActor` class protocol: `serviceName` ("Paizo Library"),
   `kind`, `state`, `suggestedEmail`, `footnote`, `signOutMessage`, `signIn(_:) async throws` and
   `signOut() async throws`. The app's model implements it, usually an `@Observable` class, so the views follow
   its `state`. `signIn` checks the password with the service and keeps it only when the service accepts it, and
@@ -17,10 +17,12 @@ moved out of `OrganizedPlay/Credentials.swift` keep working where apps already u
 - **`SignInFormModel`.** The form's state, an `@Observable` class tested on its own: the fields, `canSubmit`
   (complete and not working, R3.2), `isWorking`, `problem`, and `submit(_:) async -> Bool`. The email is trimmed.
   A cancellation shows no problem. Success clears the password field.
-- **`AccountSignInForm`.** The form in a `NavigationStack`, titled "Sign In to Paizo", with Cancel and the submit
+- **`AccountSignInForm`.** The form in a `NavigationStack`, titled "Sign In to Paizo Library", with Cancel and the submit
   button (default "Sign In", R3.6) as toolbar actions. It takes the sign-in action as a closure, so the settings
   pass `provider.signIn` and Turnkeeper's report passes its own (R3.6). It calls `onSignedIn` when the action
-  succeeds.
+  succeeds, and never after Cancel or a swipe: closing the form cancels the attempt, and `submit` reports a
+  cancelled attempt as no success even when the app's `signIn` finished. A provider checks for cancellation
+  just before keeping the credentials, since the kit can't take them back.
 - **`AccountSection`.** One account's `Section` (R2): the state row, the buttons, the sign-in sheet, the sign-out
   confirmation and the sign-out error. The state row's words come from `AccountSection.Status`, tested on its own.
 - **`AccountsForm`.** A grouped `Form` of the providers' sections: the Mac's Accounts tab (R1.1) and the sheet's
@@ -31,5 +33,6 @@ moved out of `OrganizedPlay/Credentials.swift` keep working where apps already u
 
 ## Testing
 
+`OrganizedPlayTests` builds `Credentials` with only `import OrganizedPlay`, pinning the re-export (R5.1).
 `SignInFormModel` and `AccountSection.Status` are tested with a stand-in provider; the views are laid out in a test
 host on the Mac, as `DocumentCapture`'s are. The credential stores keep their tests (moved from `OrganizedPlay`'s).
