@@ -1,0 +1,35 @@
+# Accounts: design
+
+A library target, `TablesideAccounts` (not `Accounts`, which is an Apple framework), depending on Foundation,
+Security and SwiftUI. `OrganizedPlay` depends on it and re-exports it (`@_exported import`), so the credentials
+moved out of `OrganizedPlay/Credentials.swift` keep working where apps already use them (R5.1).
+
+- **`AccountProvider`.** The app's side of one account, a `@MainActor` class protocol: `serviceName` ("Paizo"),
+  `kind`, `state`, `suggestedEmail`, `footnote`, `signOutMessage`, `signIn(_:) async throws` and
+  `signOut() async throws`. The app's model implements it, usually an `@Observable` class, so the views follow
+  its `state`. `signIn` checks the password with the service and keeps it only when the service accepts it, and
+  throws an error whose description is the service's reason (R3.4). The kit never sees the app's Keychain items
+  (R4.1).
+- **`AccountKind`.** `.emailAndPassword`, or `.key(name:link:)` for a service that signs in with a key
+  (DriveThruRPG's "Application Key", with a link to where the user makes one). A key comes to `signIn` as the
+  password of `Credentials` with an empty email.
+- **`AccountState`.** `.signedOut`, or `.signedIn(email:)`; the email is nil for a key account (R2.1, R2.2).
+- **`SignInFormModel`.** The form's state, an `@Observable` class tested on its own: the fields, `canSubmit`
+  (complete and not working, R3.2), `isWorking`, `problem`, and `submit(_:) async -> Bool`. The email is trimmed.
+  A cancellation shows no problem. Success clears the password field.
+- **`AccountSignInForm`.** The form in a `NavigationStack`, titled "Sign In to Paizo", with Cancel and the submit
+  button (default "Sign In", R3.6) as toolbar actions. It takes the sign-in action as a closure, so the settings
+  pass `provider.signIn` and Turnkeeper's report passes its own (R3.6). It calls `onSignedIn` when the action
+  succeeds.
+- **`AccountSection`.** One account's `Section` (R2): the state row, the buttons, the sign-in sheet, the sign-out
+  confirmation and the sign-out error. The state row's words come from `AccountSection.Status`, tested on its own.
+- **`AccountsForm`.** A grouped `Form` of the providers' sections: the Mac's Accounts tab (R1.1) and the sheet's
+  content (R1.2).
+- **`AccountsSheet`.** `AccountsForm` in a `NavigationStack` titled "Accounts" with Done, for iPad and iPhone.
+- **`AccountsSettingsTab`.** `AccountsForm` with the tab's label ("Accounts", `person.crop.circle`), for the Mac's
+  `Settings` scene.
+
+## Testing
+
+`SignInFormModel` and `AccountSection.Status` are tested with a stand-in provider; the views are laid out in a test
+host on the Mac, as `DocumentCapture`'s are. The credential stores keep their tests (moved from `OrganizedPlay`'s).
