@@ -1,8 +1,10 @@
 import SwiftUI
 
 /// The one sign-in form for every account: an email address and a password, or a key. Shown as a sheet from the
-/// account settings, or by an app where a call needs a sign-in, with its own button title ("Sign In and Submit").
-/// It stays open when the service says no, with the service's reason, and closes itself when it says yes.
+/// account settings, or by an app where a call needs a sign-in that stands on its own. It stays open when the
+/// service says no, with the service's reason, and closes itself when it says yes. Cancel stays available while
+/// the service is asked, so never use it for one step of a run that must not be left half done (Turnkeeper's
+/// report): show `SignInFields` in the run's own sheet instead.
 public struct AccountSignInForm: View {
     let serviceName: String
     let submitTitle: String
@@ -18,7 +20,9 @@ public struct AccountSignInForm: View {
     ///   - submitTitle: The button that signs in.
     ///   - signIn: Checks the credentials with the service and keeps them; throws the service's reason.
     ///   - onSignedIn: Called once the service accepted them, before the form closes; never after Cancel or after
-    ///     the form was swiped away.
+    ///     the form was swiped away. Present the form from a value of its own and leave closing it to the form:
+    ///     a sheet that closes because the app's state turned signed in cancels the attempt first, and
+    ///     `onSignedIn` is skipped.
     public init(
         serviceName: String, kind: AccountKind = .emailAndPassword, email: String = "",
         submitTitle: String = "Sign In", footnote: String? = nil,
@@ -44,7 +48,7 @@ public struct AccountSignInForm: View {
     public var body: some View {
         NavigationStack {
             Form {
-                SignInFields(model: model, footnote: footnote, submit: submit)
+                SignInFields(model: model, footnote: footnote, onSubmit: submit)
             }
             .formStyle(.grouped)
             .navigationTitle("Sign In to \(serviceName)")
@@ -82,13 +86,30 @@ public struct AccountSignInForm: View {
     }
 }
 
-/// The form's fields, the service's reason for saying no, and the footnote.
-struct SignInFields: View {
+/// The sign-in form's fields alone, as a `Section`: the email and the password (or key), a message line above
+/// them, the key's link and a footnote. It has no Cancel, no task and no dismissal of its own, so an app can put it
+/// in a sheet whose closing it controls, where signing in is one step of a larger run (Turnkeeper's report). The
+/// app's own submit button reads `model.credentials` and `model.isComplete`.
+public struct SignInFields: View {
     @Bindable var model: SignInFormModel
+    let message: String?
     let footnote: String?
-    let submit: () -> Void
+    let onSubmit: () -> Void
 
-    var body: some View {
+    /// - Parameters:
+    ///   - message: What the header says, such as the service's reason for asking again; nil shows the model's
+    ///     `problem`, if any.
+    ///   - onSubmit: Called when the user presses Return in the password field.
+    public init(
+        model: SignInFormModel, message: String? = nil, footnote: String? = nil, onSubmit: @escaping () -> Void = {}
+    ) {
+        self.model = model
+        self.message = message
+        self.footnote = footnote
+        self.onSubmit = onSubmit
+    }
+
+    public var body: some View {
         Section {
             if model.kind.asksForEmail {
                 TextField("Email Address", text: $model.email)
@@ -101,13 +122,13 @@ struct SignInFields: View {
             }
             SecureField(model.kind.secretName, text: $model.secret)
                 .textContentType(model.kind.asksForEmail ? .password : nil)
-                .onSubmit(submit)
+                .onSubmit(onSubmit)
             if case .key(_, let link?) = model.kind {
                 Link(link.title, destination: link.url)
             }
         } header: {
-            if let problem = model.problem {
-                Label(problem, systemImage: "exclamationmark.triangle.fill")
+            if let shown = message ?? model.problem {
+                Label(shown, systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(.orange)
                     .textCase(nil)
             }
