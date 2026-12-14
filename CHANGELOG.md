@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.41.0] - 2026-12-14
+
 ### Added
 
 - `SkinStylePicker` and `SkinStyleCommands`: one Style setting (Painted or Flat) for every app with painted skins, in the Mac's View menu and the app's menu on iPad and iPhone, offered only when the painted art is all there (`SkinCatalog.offersStyle(in:)`, `SkinStyleSetting`)
@@ -16,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `SkinStyleCommands` is available on iPad too, for an app that wants Style in its menu bar
+
+[1.41.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.41.0
 
 ## [1.40.0] - 2026-12-14
 
