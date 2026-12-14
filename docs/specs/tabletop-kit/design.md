@@ -443,6 +443,12 @@ everything about campaigns and fights stay in Turnkeeper.
   The coding is written by hand in `SkinData.swift` and `SkinData+Layers.swift`, so the file is readable and every
   field is written; a slot map is an object keyed by the slot's raw value, and a decoder refuses a key, a kind or a
   format it doesn't know. `SkinArtImport` writes no such file: only the app knows its own faces.
+- `SkinStyleSetting.swift` holds the Style setting (R5a.26). `SkinStyleSetting` is the app's key and its standard
+  style; `.app` is "style" and Painted, the key Field Guide and Chronicle Keeper already use (Turnkeeper passes its
+  own "boardStyle", so nobody's choice is lost). `SkinCatalog.offersStyle(in:)` is `completeSkins(in:)` not empty.
+  `SkinStylePicker(_:isOffered:)` is a menu-style `Picker("Style")` over `SkinStyle.allCases` on `@AppStorage`
+  under the setting's key, and nothing when not offered; `SkinStyleCommands` puts it after the View menu's sidebar
+  items on the Mac. Reading the style for the skin stays the app's own `@AppStorage(setting.key)`.
 
 ## About screen (`AppNotices`)
 - `AboutInfo` holds what differs per app: its name, a one-line description, credits and a contact link. It builds

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `SkinStylePicker` and `SkinStyleCommands`: one Style setting (Painted or Flat) for every app with painted skins, in the Mac's View menu and the app's menu on iPad and iPhone, offered only when the painted art is all there (`SkinCatalog.offersStyle(in:)`, `SkinStyleSetting`)
+
 ## [1.40.0] - 2026-12-14
 
 ### Added

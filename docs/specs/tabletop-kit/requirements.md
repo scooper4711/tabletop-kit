@@ -164,6 +164,11 @@ share. It contains no Paizo art or text.
 - R5a.25 An app can write its skins as data (tabletop-kit#163), for a platform that can't read the Swift tables:
   everything it draws, its own slots and faces and the groups it asked for included, in a strict, versioned format
   (`skin-data-format.md`). The kit's tests keep fixtures of every case and of the arithmetic another reader ports.
+- R5a.26 The Style setting works the same in every app with painted skins (tabletop-kit#191). It is a "Style" menu of
+  Painted and Flat (`SkinStyle.title`): in the Mac's View menu, and on iPad and iPhone in the app's ⋯ or settings
+  menu, beside the Accounts item (#190) when the app has one. It is offered only when a painted skin's art is all
+  there. It is one setting for the whole app, kept under the app's key (Painted when never set), and takes effect
+  without a restart.
 
 ## R6a Empty window (`AppNotices`)
 - R6a.1 A newly opened window of Pluck and Mapsmith, before a file is open, shows the same view: a title, the
