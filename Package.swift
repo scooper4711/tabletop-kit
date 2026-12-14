@@ -26,6 +26,7 @@ let package = Package(
         .library(name: "DemoLibrary", targets: ["DemoLibrary"]),
         .library(name: "OrganizedPlay", targets: ["OrganizedPlay"]),
         .library(name: "DocumentCapture", targets: ["DocumentCapture"]),
+        .library(name: "TablesideAccounts", targets: ["TablesideAccounts"]),
         .executable(name: "DemoLibraryTool", targets: ["DemoLibraryTool"])
     ],
     targets: [
@@ -65,9 +66,11 @@ let package = Package(
         .executableTarget(name: "DemoLibraryTool", dependencies: ["DemoLibrary"]),
         .testTarget(name: "DemoLibraryTests",
                     dependencies: ["DemoLibrary", "ArtExtraction", "ArtExtractionTestSupport"]),
-        .target(name: "OrganizedPlay", resources: [.process("Resources")]),
+        .target(name: "OrganizedPlay", dependencies: ["TablesideAccounts"], resources: [.process("Resources")]),
         .testTarget(name: "OrganizedPlayTests", dependencies: ["OrganizedPlay"]),
         .target(name: "DocumentCapture"),
-        .testTarget(name: "DocumentCaptureTests", dependencies: ["DocumentCapture"])
+        .testTarget(name: "DocumentCaptureTests", dependencies: ["DocumentCapture"]),
+        .target(name: "TablesideAccounts"),
+        .testTarget(name: "TablesideAccountsTests", dependencies: ["TablesideAccounts"])
     ]
 )
