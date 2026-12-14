@@ -8,15 +8,19 @@ with. Each app keeps its own way of checking a password with its service, and it
 ## R1 Where accounts live
 - R1.1 On the Mac, accounts are in the app's Settings window (⌘,), in an Accounts tab.
 - R1.2 On iPad and iPhone, accounts are in a sheet the app opens from an "Accounts…" item in its menu.
-- R1.3 Both show the same form: one section per account, named for its service ("Paizo Account",
-  "DriveThruRPG Account").
+- R1.3 Both show the same form: one section per account, named for its service ("DriveThruRPG Account").
+- R1.4 Services that share a brand but not a password get names that tell them apart. Paizo's store
+  (store.paizo.com, Scrollkeeper) and paizo.com's Organized Play pages (Chronicle Keeper, Turnkeeper) are separate
+  sign-ins with separate passwords, though both say "paizo.com". They are the "Paizo Library Account" and the
+  "Paizo Organized Play Account" (Stephen's names), never just "Paizo Account". Their Keychain items stay apart
+  (`store.paizo.com`, `paizo.com`).
 
 ## R2 What an account shows
 - R2.1 Signed out: "Not signed in", and Sign In….
 - R2.2 Signed in: "Signed in as" and the email address, or, for an account with a key, "Signed in with an
   application key" (the key's own name). Then Change Password… (Change Key…) and Sign Out….
 - R2.3 The app can add one line under the section, such as where the password is kept or what the account is for.
-- R2.4 Sign Out… asks first ("Sign out of your Paizo account?"), with the app's own message about what signing
+- R2.4 Sign Out… asks first ("Sign out of your Paizo Library account?"), with the app's own message about what signing
   out removes.
 - R2.5 When signing out fails, the section says why and the account stays as it is.
 
