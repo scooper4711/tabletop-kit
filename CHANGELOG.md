@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.40.0] - 2026-12-14
+
 ### Added
 
 - `TablesideAccounts`: one account settings form and sign-in form for every app that signs in to a service. Each account shows whom the app is signed in as, with Sign In…, Change Password… and Sign Out…; on the Mac in Settings, on iPad and iPhone in an Accounts sheet. The apps keep their own password checks and Keychain items
@@ -14,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `Credentials` and the credential stores moved from `OrganizedPlay` to `TablesideAccounts`; `OrganizedPlay` still provides them
+
+[1.40.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.40.0
 
 ## [1.39.0] - 2026-12-11
 
