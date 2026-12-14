@@ -32,7 +32,8 @@ to what doesn't depend on Chronicle Keeper's models.
 - **`CatalogError`** (`operation`, `reason`) for the failures of R2.9, and
   `CatalogError.isOffline(_:)` for the `URLError` codes that mean no
   connection. What to tell the user stays with each app.
-- **Credentials.** `Credentials` (email, password, `isComplete`), the
+- **Credentials** (in `TablesideAccounts` since tabletop-kit#190, re-exported
+  by `OrganizedPlay` with `@_exported import`). `Credentials` (email, password, `isComplete`), the
   `CredentialStore` protocol, `InMemoryCredentialStore` (an `NSLock`, R3.5)
   and `KeychainCredentialStore(server:)`: `save` deletes, then adds a
   `kSecClassInternetPassword` with `kSecAttrSynchronizable` to the

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OrganizedPlay
+@testable import TablesideAccounts
 #if os(macOS)
 import CoreGraphics
 #endif
