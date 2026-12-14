@@ -21,6 +21,14 @@ public struct SkinStyleSetting: Sendable, Equatable {
     }
 }
 
+extension AppStorage where Value == SkinStyle {
+    /// The app's Style choice, read under the setting's key with its standard style: what the app's skin reads and
+    /// what `SkinStylePicker` shows, so the two never disagree. `@AppStorage(AppSkins.style) private var style`.
+    public init(_ setting: SkinStyleSetting, store: UserDefaults? = nil) {
+        self.init(wrappedValue: setting.standard, setting.key, store: store)
+    }
+}
+
 extension SkinCatalog {
     /// Whether an app offers the Style setting: when a painted skin's art is all there.
     @MainActor
@@ -40,7 +48,7 @@ public struct SkinStylePicker: View {
     ///   - isOffered: Whether a painted skin's art is all there (`SkinCatalog.offersStyle(in:)`).
     public init(_ setting: SkinStyleSetting = .app, isOffered: Bool) {
         self.isOffered = isOffered
-        _style = AppStorage(wrappedValue: setting.standard, setting.key)
+        _style = AppStorage(setting)
     }
 
     public var body: some View {
@@ -53,8 +61,7 @@ public struct SkinStylePicker: View {
     }
 }
 
-#if os(macOS)
-/// Style in the Mac's View menu, after the sidebar's items.
+/// Style in the View menu, after the sidebar's items: on the Mac, and in an iPad's menu bar where the app wants it.
 public struct SkinStyleCommands: Commands {
     let setting: SkinStyleSetting
     let isOffered: Bool
@@ -70,4 +77,3 @@ public struct SkinStyleCommands: Commands {
         }
     }
 }
-#endif

@@ -48,12 +48,21 @@ struct AccountViewTests {
         #expect(key > 0)
     }
 
+    @Test func theAppsMessageIsShownAboveTheFieldsAlone() {
+        let model = SignInFormModel(email: "gm@example.com")
+        let plain = height(of: Form { SignInFields(model: model) })
+        let asked = height(of: Form {
+            SignInFields(model: model, message: "paizo.com asked to sign in again.", footnote: "Kept in the Keychain.")
+        })
+        #expect(asked > plain)
+    }
+
     @Test func aProblemIsShownAboveTheFields() async {
         let model = SignInFormModel(email: "gm@example.com")
-        let before = height(of: Form { SignInFields(model: model, footnote: nil, submit: {}) })
+        let before = height(of: Form { SignInFields(model: model) })
         model.secret = "wrong"
         await model.submit(TestAccount().signIn)
-        let after = height(of: Form { SignInFields(model: model, footnote: nil, submit: {}) })
+        let after = height(of: Form { SignInFields(model: model) })
         #expect(after > before)
     }
 }

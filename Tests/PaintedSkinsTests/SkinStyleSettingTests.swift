@@ -1,9 +1,9 @@
 import Foundation
+import SwiftUI
 import Testing
 @testable import PaintedSkins
 #if os(macOS)
 import AppKit
-import SwiftUI
 #endif
 
 @MainActor
@@ -42,6 +42,14 @@ struct SkinStyleSettingTests {
         #expect(!SkinCatalog(extraPieces: ["icon"]).offersStyle(in: SkinArt(folder: complete.folder)))
     }
 
+    @Test func theAppsReaderUsesTheSettingsKeyAndStandardStyle() throws {
+        let defaults = try defaults()
+        let reader = AppStorage(SkinStyleSetting(key: "boardStyle", standard: .flat), store: defaults)
+        #expect(reader.wrappedValue == .flat)
+        defaults.set(SkinStyle.painted.rawValue, forKey: "boardStyle")
+        #expect(reader.wrappedValue == .painted)
+    }
+
     #if os(macOS)
     @Test func thePickerShowsOnlyWhenOffered() {
         let offered = NSHostingView(rootView: SkinStylePicker(isOffered: true).fixedSize()).fittingSize
@@ -50,8 +58,9 @@ struct SkinStyleSettingTests {
         #expect(hidden == .zero)
     }
 
+    #endif
+
     @Test func theCommandsBuild() {
         _ = SkinStyleCommands(SkinStyleSetting(key: "boardStyle"), isOffered: true).body
     }
-    #endif
 }

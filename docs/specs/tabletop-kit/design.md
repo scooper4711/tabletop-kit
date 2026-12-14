@@ -448,7 +448,9 @@ everything about campaigns and fights stay in Turnkeeper.
   own "boardStyle", so nobody's choice is lost). `SkinCatalog.offersStyle(in:)` is `completeSkins(in:)` not empty.
   `SkinStylePicker(_:isOffered:)` is a menu-style `Picker("Style")` over `SkinStyle.allCases` on `@AppStorage`
   under the setting's key, and nothing when not offered; `SkinStyleCommands` puts it after the View menu's sidebar
-  items on the Mac. Reading the style for the skin stays the app's own `@AppStorage(setting.key)`.
+  items, on the Mac and, if the app wants, in an iPad's menu bar. The app reads the style for its skin with
+  `@AppStorage(setting)`, the kit's initializer that the picker uses too, so the two can't disagree on the key or
+  the standard style.
 
 ## About screen (`AppNotices`)
 - `AboutInfo` holds what differs per app: its name, a one-line description, credits and a contact link. It builds

@@ -35,8 +35,11 @@ with. Each app keeps its own way of checking a password with its service, and it
 - R3.4 The app checks the password with the service before keeping it. A rejected password keeps the form open
   with the service's reason, so the user can try again; an accepted one closes it and clears the password field.
 - R3.5 Changing the password is signing in again over the kept account, with the same form.
-- R3.6 An app can use the form where a call needs a sign-in (Turnkeeper's report), with its own button title
-  ("Sign In and Submit").
+- R3.6 Where signing in is one step of something larger that must not be left half done, such as Turnkeeper's
+  report to Paizo, the app doesn't use the form: Cancel stays available there while the service is asked, and the
+  form closes itself. Stephen: "We can't let half-filled in event reports clutter up the Paizo reporting." Such an
+  app shows the form's fields alone (the same email, password and message line), inside its own sheet, and keeps
+  control of when the user can cancel and when the sheet closes.
 - R3.7 The words are "Sign In" and "Sign Out", never "Log In" or "Log Out".
 
 ## R4 Shared behavior

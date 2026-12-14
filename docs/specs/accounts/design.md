@@ -8,7 +8,9 @@ moved out of `OrganizedPlay/Credentials.swift` keep working where apps already u
   `kind`, `state`, `suggestedEmail`, `footnote`, `signOutMessage`, `signIn(_:) async throws` and
   `signOut() async throws`. The app's model implements it, usually an `@Observable` class, so the views follow
   its `state`. `signIn` checks the password with the service and keeps it only when the service accepts it, and
-  throws an error whose description is the service's reason (R3.4). The kit never sees the app's Keychain items
+  throws an error whose description is the service's reason (R3.4). Change Password… calls it while
+  signed in (R3.5), so the check runs in a session of its own: one already signed in must not pass a wrong
+  password, and a failed or canceled change leaves the working session as it was. The kit never sees the app's Keychain items
   (R4.1).
 - **`AccountKind`.** `.emailAndPassword`, or `.key(name:link:)` for a service that signs in with a key
   (DriveThruRPG's "Application Key", with a link to where the user makes one). A key comes to `signIn` as the
@@ -18,11 +20,16 @@ moved out of `OrganizedPlay/Credentials.swift` keep working where apps already u
   (complete and not working, R3.2), `isWorking`, `problem`, and `submit(_:) async -> Bool`. The email is trimmed.
   A cancellation shows no problem. Success clears the password field.
 - **`AccountSignInForm`.** The form in a `NavigationStack`, titled "Sign In to Paizo Library", with Cancel and the submit
-  button (default "Sign In", R3.6) as toolbar actions. It takes the sign-in action as a closure, so the settings
-  pass `provider.signIn` and Turnkeeper's report passes its own (R3.6). It calls `onSignedIn` when the action
+  button (default "Sign In") as toolbar actions. It takes the sign-in action as a closure, or a provider's
+  `signIn`. It is for a sign-in that stands on its own, never for one step of a larger run (R3.6). It calls
+  `onSignedIn` when the action
   succeeds, and never after Cancel or a swipe: closing the form cancels the attempt, and `submit` reports a
   cancelled attempt as no success even when the app's `signIn` finished. A provider checks for cancellation
   just before keeping the credentials, since the kit can't take them back.
+- **`SignInFields`.** The form's fields alone (R3.6): a `Section` with the email and password (or key) fields
+  bound to a `SignInFormModel`, a message line in its header (the app's `message`, else the model's `problem`), the
+  key's link and a footnote. No Cancel, no task, no `NavigationStack` and no dismissal: the app's own sheet and
+  buttons decide those, and read `model.credentials` and `model.isComplete` for its submit button.
 - **`AccountSection`.** One account's `Section` (R2): the state row, the buttons, the sign-in sheet, the sign-out
   confirmation and the sign-out error. The state row's words come from `AccountSection.Status`, tested on its own.
 - **`AccountsForm`.** A grouped `Form` of the providers' sections: the Mac's Accounts tab (R1.1) and the sheet's

@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `SkinStylePicker` and `SkinStyleCommands`: one Style setting (Painted or Flat) for every app with painted skins, in the Mac's View menu and the app's menu on iPad and iPhone, offered only when the painted art is all there (`SkinCatalog.offersStyle(in:)`, `SkinStyleSetting`)
+- `SignInFields`: the sign-in form's fields alone, for a sign-in that is one step of a larger run the app controls (Turnkeeper's report to Paizo), where the self-closing `AccountSignInForm` mustn't be used
+- `AppStorage(_: SkinStyleSetting)`: the app reads its Style with the same key and standard style the picker uses
+
+### Changed
+
+- `SkinStyleCommands` is available on iPad too, for an app that wants Style in its menu bar
 
 ## [1.40.0] - 2026-12-14
 
