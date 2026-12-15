@@ -7,9 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.41.3] - 2026-12-15
+
 ### Fixed
 
 - The Accounts sheet, the sign-in form and the About sheet keep the system's tint when opened from a toolbar menu, where Done and Update Password… could show white on white
+
+[1.41.3]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.41.3
 
 ## [1.41.2] - 2026-12-15
 
