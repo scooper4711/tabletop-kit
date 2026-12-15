@@ -15,10 +15,14 @@ public struct AccountSection<Provider: AccountProvider>: View {
     public var body: some View {
         let status = Status(state: provider.state, kind: provider.kind)
         Section {
-            // The sheet and the dialog hang on this row, which is always there. On a `Section` they would go to
-            // each of its rows: three sheets on one binding, which on iPad close the form a moment after it opens.
+            // The sheet hangs on this row, which is always there. On a `Section` it would go to each of its rows:
+            // three sheets on one binding, which on iPad close the form a moment after it opens.
             LabeledContent(status.label, value: status.value)
-                .modifier(prompts)
+                .sheet(isPresented: $signsIn) {
+                    // No `onSignedIn`: the form closes itself with nothing else changing (#198). A sign-out problem
+                    // is cleared as the form opens instead.
+                    AccountSignInForm(provider: provider)
+                }
             if let signOutProblem {
                 Label(signOutProblem, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
             }
@@ -30,20 +34,21 @@ public struct AccountSection<Provider: AccountProvider>: View {
         }
     }
 
-    private var prompts: AccountPrompts<Provider> {
-        AccountPrompts(
-            provider: provider, signsIn: $signsIn, asksSignOut: $asksSignOut, signOutProblem: $signOutProblem
-        )
-    }
-
     @ViewBuilder
     private func buttons(_ status: Status) -> some View {
         if status.isSignedIn {
-            Button(status.changeTitle) { signsIn = true }
+            Button(status.changeTitle, action: openSignIn)
+            // The question hangs on its own button, so on iPad it points at the button the user tapped.
             Button("Sign Out…", role: .destructive) { asksSignOut = true }
+                .modifier(SignOutQuestion(provider: provider, isAsked: $asksSignOut, problem: $signOutProblem))
         } else {
-            Button("Sign In…") { signsIn = true }
+            Button("Sign In…", action: openSignIn)
         }
+    }
+
+    private func openSignIn() {
+        signOutProblem = nil
+        signsIn = true
     }
 
     /// The words of an account's state row and its change button.
@@ -130,21 +135,16 @@ public struct AccountsSettingsTab<Content: View>: View {
     }
 }
 
-/// The account's sign-in sheet and its sign-out question, on one row of its section.
-struct AccountPrompts<Provider: AccountProvider>: ViewModifier {
+/// The question before signing out of an account, and the sign-out itself.
+struct SignOutQuestion<Provider: AccountProvider>: ViewModifier {
     let provider: Provider
-    @Binding var signsIn: Bool
-    @Binding var asksSignOut: Bool
-    @Binding var signOutProblem: String?
+    @Binding var isAsked: Bool
+    @Binding var problem: String?
 
     func body(content: Content) -> some View {
         content
-            .sheet(isPresented: $signsIn) {
-                AccountSignInForm(provider: provider) { signOutProblem = nil }
-            }
             .confirmationDialog(
-                "Sign out of your \(provider.serviceName) account?", isPresented: $asksSignOut,
-                titleVisibility: .visible
+                "Sign out of your \(provider.serviceName) account?", isPresented: $isAsked, titleVisibility: .visible
             ) {
                 Button("Sign Out", role: .destructive, action: signOut)
                 Button("Cancel", role: .cancel) { /* The dialog closes by itself. */ }
@@ -157,9 +157,9 @@ struct AccountPrompts<Provider: AccountProvider>: ViewModifier {
         Task {
             do {
                 try await provider.signOut()
-                signOutProblem = nil
+                problem = nil
             } catch {
-                signOutProblem = error.localizedDescription
+                problem = error.localizedDescription
             }
         }
     }
