@@ -32,6 +32,9 @@ moved out of `OrganizedPlay/Credentials.swift` keep working where apps already u
   buttons decide those, and read `model.credentials` and `model.isComplete` for its submit button.
 - **`AccountSection`.** One account's `Section` (R2): the state row, the buttons, the sign-in sheet, the sign-out
   confirmation and the sign-out error. The state row's words come from `AccountSection.Status`, tested on its own.
+  The sheet and the confirmation hang on the state row (`AccountPrompts`), which is always there, never on the
+  `Section`: in a `Form` a section's modifiers go to each of its rows, and three sheets on one binding close the
+  form a moment after it opens on iPad (found in Scrollkeeper, v1.41.0).
 - **`AccountsForm`.** A grouped `Form` of the providers' sections: the Mac's Accounts tab (R1.1) and the sheet's
   content (R1.2).
 - **`AccountsSheet`.** `AccountsForm` in a `NavigationStack` titled "Accounts" with Done, for iPad and iPhone.

@@ -15,7 +15,10 @@ public struct AccountSection<Provider: AccountProvider>: View {
     public var body: some View {
         let status = Status(state: provider.state, kind: provider.kind)
         Section {
+            // The sheet and the dialog hang on this row, which is always there. On a `Section` they would go to
+            // each of its rows: three sheets on one binding, which on iPad close the form a moment after it opens.
             LabeledContent(status.label, value: status.value)
+                .modifier(prompts)
             if let signOutProblem {
                 Label(signOutProblem, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
             }
@@ -25,17 +28,12 @@ public struct AccountSection<Provider: AccountProvider>: View {
         } footer: {
             if let footnote = provider.footnote { Text(footnote) }
         }
-        .sheet(isPresented: $signsIn) {
-            AccountSignInForm(provider: provider) { signOutProblem = nil }
-        }
-        .confirmationDialog(
-            "Sign out of your \(provider.serviceName) account?", isPresented: $asksSignOut, titleVisibility: .visible
-        ) {
-            Button("Sign Out", role: .destructive, action: signOut)
-            Button("Cancel", role: .cancel) { /* The dialog closes by itself. */ }
-        } message: {
-            Text(provider.signOutMessage)
-        }
+    }
+
+    private var prompts: AccountPrompts<Provider> {
+        AccountPrompts(
+            provider: provider, signsIn: $signsIn, asksSignOut: $asksSignOut, signOutProblem: $signOutProblem
+        )
     }
 
     @ViewBuilder
@@ -45,17 +43,6 @@ public struct AccountSection<Provider: AccountProvider>: View {
             Button("Sign Out…", role: .destructive) { asksSignOut = true }
         } else {
             Button("Sign In…") { signsIn = true }
-        }
-    }
-
-    private func signOut() {
-        Task {
-            do {
-                try await provider.signOut()
-                signOutProblem = nil
-            } catch {
-                signOutProblem = error.localizedDescription
-            }
         }
     }
 
@@ -140,5 +127,40 @@ public struct AccountsSettingsTab<Content: View>: View {
     public var body: some View {
         AccountsForm { content }
             .tabItem { Label("Accounts", systemImage: "person.crop.circle") }
+    }
+}
+
+/// The account's sign-in sheet and its sign-out question, on one row of its section.
+struct AccountPrompts<Provider: AccountProvider>: ViewModifier {
+    let provider: Provider
+    @Binding var signsIn: Bool
+    @Binding var asksSignOut: Bool
+    @Binding var signOutProblem: String?
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(isPresented: $signsIn) {
+                AccountSignInForm(provider: provider) { signOutProblem = nil }
+            }
+            .confirmationDialog(
+                "Sign out of your \(provider.serviceName) account?", isPresented: $asksSignOut,
+                titleVisibility: .visible
+            ) {
+                Button("Sign Out", role: .destructive, action: signOut)
+                Button("Cancel", role: .cancel) { /* The dialog closes by itself. */ }
+            } message: {
+                Text(provider.signOutMessage)
+            }
+    }
+
+    private func signOut() {
+        Task {
+            do {
+                try await provider.signOut()
+                signOutProblem = nil
+            } catch {
+                signOutProblem = error.localizedDescription
+            }
+        }
     }
 }

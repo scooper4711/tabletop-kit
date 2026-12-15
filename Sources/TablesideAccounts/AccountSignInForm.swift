@@ -89,7 +89,8 @@ public struct AccountSignInForm: View {
 /// The sign-in form's fields alone, as a `Section`: the email and the password (or key), a message line above
 /// them, the key's link and a footnote. It has no Cancel, no task and no dismissal of its own, so an app can put it
 /// in a sheet whose closing it controls, where signing in is one step of a larger run (Turnkeeper's report). The
-/// app's own submit button reads `model.credentials` and `model.isComplete`.
+/// app's own submit button reads `model.credentials` and `model.isComplete`. The fields turn themselves off only
+/// while `model.submit` runs, which such an app doesn't call: it turns them off itself while its run works.
 public struct SignInFields: View {
     @Bindable var model: SignInFormModel
     let message: String?
