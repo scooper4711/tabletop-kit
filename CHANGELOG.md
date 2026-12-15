@@ -7,9 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.41.2] - 2026-12-15
+
 ### Changed
 
 - The account settings' Change Password… is now Update Password… (or "Update" and the key's own name, such as Update Application Key…, for a service that uses a key): it takes in a password already changed elsewhere, and doesn't change it on the service
+
+[1.41.2]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.41.2
 
 ## [1.41.1] - 2026-12-15
 
