@@ -22,7 +22,7 @@ public protocol AccountProvider: AnyObject {
     /// description is the service's reason when it doesn't. Call `try Task.checkCancellation()` just before
     /// keeping them: the user may have canceled the form while the service answered.
     ///
-    /// It may be called while signed in (Change Password…): an existing session must not be able to satisfy the
+    /// It may be called while signed in (Update Password…): an existing session must not be able to satisfy the
     /// check. Check the new credentials in a session of their own, or after dropping the old one, and leave the
     /// working session as it is unless the new credentials were accepted and kept.
     func signIn(_ credentials: Credentials) async throws

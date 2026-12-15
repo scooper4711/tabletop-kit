@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// One account in the account settings: whether the app is signed in and as whom, and the buttons to sign in, to
-/// change the password and to sign out. Sign Out asks first.
+/// update the password kept here and to sign out. Sign Out asks first.
 public struct AccountSection<Provider: AccountProvider>: View {
     let provider: Provider
     @State private var signsIn = false
@@ -37,7 +37,7 @@ public struct AccountSection<Provider: AccountProvider>: View {
     @ViewBuilder
     private func buttons(_ status: Status) -> some View {
         if status.isSignedIn {
-            Button(status.changeTitle, action: openSignIn)
+            Button(status.updateTitle, action: openSignIn)
             // The question hangs on its own button, so on iPad it points at the button the user tapped.
             Button("Sign Out…", role: .destructive) { asksSignOut = true }
                 .modifier(SignOutQuestion(provider: provider, isAsked: $asksSignOut, problem: $signOutProblem))
@@ -51,16 +51,17 @@ public struct AccountSection<Provider: AccountProvider>: View {
         signsIn = true
     }
 
-    /// The words of an account's state row and its change button.
+    /// The words of an account's state row and its update button. "Update", not "Change": the button takes in a
+    /// password already changed elsewhere, such as on the service's website; it doesn't change it there (Stephen).
     struct Status: Equatable {
         let label: String
         let value: String
-        let changeTitle: String
+        let updateTitle: String
         let isSignedIn: Bool
 
         init(state: AccountState, kind: AccountKind) {
             isSignedIn = state.isSignedIn
-            changeTitle = "Change \(kind.secretName)…"
+            updateTitle = "Update \(kind.secretName)…"
             switch state {
             case .signedOut:
                 label = "Not signed in"

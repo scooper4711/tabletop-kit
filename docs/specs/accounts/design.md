@@ -8,7 +8,7 @@ moved out of `OrganizedPlay/Credentials.swift` keep working where apps already u
   `kind`, `state`, `suggestedEmail`, `footnote`, `signOutMessage`, `signIn(_:) async throws` and
   `signOut() async throws`. The app's model implements it, usually an `@Observable` class, so the views follow
   its `state`. `signIn` checks the password with the service and keeps it only when the service accepts it, and
-  throws an error whose description is the service's reason (R3.4). Change Password… calls it while
+  throws an error whose description is the service's reason (R3.4). Update Password… calls it while
   signed in (R3.5), so the check runs in a session of its own: one already signed in must not pass a wrong
   password, and a failed or canceled change leaves the working session as it was. The kit never sees the app's Keychain items
   (R4.1).
