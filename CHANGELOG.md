@@ -7,9 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.41.1] - 2026-12-15
+
 ### Fixed
 
 - On iPad and iPhone, the account settings' Sign In… and Change Password… form no longer closes a moment after it opens, taking the Accounts sheet with it
+
+[1.41.1]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.41.1
 
 ## [1.41.0] - 2026-12-14
 
