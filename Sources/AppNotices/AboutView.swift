@@ -44,7 +44,7 @@ public struct AboutView: View {
     }
 }
 
-/// The About screen in a sheet with a Done button.
+/// The About screen in a sheet with a Done button. It resets any inherited tint to the app's accent color.
 public struct AboutSheet: View {
     private let info: AboutInfo
     @Environment(\.dismiss) private var dismiss
@@ -60,6 +60,8 @@ public struct AboutSheet: View {
                     ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
                 }
         }
+        // The system's tint: a sheet opened from a toolbar menu can inherit a light one (chronicle-keeper#166).
+        .tint(nil)
     }
 }
 

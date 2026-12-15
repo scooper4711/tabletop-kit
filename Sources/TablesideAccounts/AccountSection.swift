@@ -100,7 +100,7 @@ public struct AccountsForm<Content: View>: View {
 }
 
 /// The accounts on iPad and iPhone: `AccountsForm` in a sheet titled "Accounts", with Done. The app opens it from
-/// an "Accounts…" item in its menu.
+/// an "Accounts…" item in its menu. It resets any inherited tint to the app's accent color.
 public struct AccountsSheet<Content: View>: View {
     let content: Content
     @Environment(\.dismiss) private var dismiss
@@ -119,6 +119,9 @@ public struct AccountsSheet<Content: View>: View {
                     }
                 }
         }
+        // The system's tint: a sheet opened from a toolbar menu can inherit a light tint, which left Done and Update
+        // Password… white on white on an iPhone (chronicle-keeper#166).
+        .tint(nil)
     }
 }
 

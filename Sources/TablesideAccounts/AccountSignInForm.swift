@@ -69,6 +69,8 @@ public struct AccountSignInForm: View {
                 }
             }
         }
+        // The system's tint, whatever the app opened the form from: apps also open it alone (see `AccountsSheet`).
+        .tint(nil)
     }
 
     private func submit() {
