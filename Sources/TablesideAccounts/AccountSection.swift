@@ -15,7 +15,14 @@ public struct AccountSection<Provider: AccountProvider>: View {
     public var body: some View {
         let status = Status(state: provider.state, kind: provider.kind)
         Section {
+            // The sheet hangs on this row, which is always there. On a `Section` it would go to each of its rows:
+            // three sheets on one binding, which on iPad close the form a moment after it opens.
             LabeledContent(status.label, value: status.value)
+                .sheet(isPresented: $signsIn) {
+                    // No `onSignedIn`: the form closes itself with nothing else changing (#198). A sign-out problem
+                    // is cleared as the form opens instead.
+                    AccountSignInForm(provider: provider)
+                }
             if let signOutProblem {
                 Label(signOutProblem, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
             }
@@ -25,38 +32,23 @@ public struct AccountSection<Provider: AccountProvider>: View {
         } footer: {
             if let footnote = provider.footnote { Text(footnote) }
         }
-        .sheet(isPresented: $signsIn) {
-            AccountSignInForm(provider: provider) { signOutProblem = nil }
-        }
-        .confirmationDialog(
-            "Sign out of your \(provider.serviceName) account?", isPresented: $asksSignOut, titleVisibility: .visible
-        ) {
-            Button("Sign Out", role: .destructive, action: signOut)
-            Button("Cancel", role: .cancel) { /* The dialog closes by itself. */ }
-        } message: {
-            Text(provider.signOutMessage)
-        }
     }
 
     @ViewBuilder
     private func buttons(_ status: Status) -> some View {
         if status.isSignedIn {
-            Button(status.changeTitle) { signsIn = true }
+            Button(status.changeTitle, action: openSignIn)
+            // The question hangs on its own button, so on iPad it points at the button the user tapped.
             Button("Sign Out…", role: .destructive) { asksSignOut = true }
+                .modifier(SignOutQuestion(provider: provider, isAsked: $asksSignOut, problem: $signOutProblem))
         } else {
-            Button("Sign In…") { signsIn = true }
+            Button("Sign In…", action: openSignIn)
         }
     }
 
-    private func signOut() {
-        Task {
-            do {
-                try await provider.signOut()
-                signOutProblem = nil
-            } catch {
-                signOutProblem = error.localizedDescription
-            }
-        }
+    private func openSignIn() {
+        signOutProblem = nil
+        signsIn = true
     }
 
     /// The words of an account's state row and its change button.
@@ -140,5 +132,35 @@ public struct AccountsSettingsTab<Content: View>: View {
     public var body: some View {
         AccountsForm { content }
             .tabItem { Label("Accounts", systemImage: "person.crop.circle") }
+    }
+}
+
+/// The question before signing out of an account, and the sign-out itself.
+struct SignOutQuestion<Provider: AccountProvider>: ViewModifier {
+    let provider: Provider
+    @Binding var isAsked: Bool
+    @Binding var problem: String?
+
+    func body(content: Content) -> some View {
+        content
+            .confirmationDialog(
+                "Sign out of your \(provider.serviceName) account?", isPresented: $isAsked, titleVisibility: .visible
+            ) {
+                Button("Sign Out", role: .destructive, action: signOut)
+                Button("Cancel", role: .cancel) { /* The dialog closes by itself. */ }
+            } message: {
+                Text(provider.signOutMessage)
+            }
+    }
+
+    private func signOut() {
+        Task {
+            do {
+                try await provider.signOut()
+                problem = nil
+            } catch {
+                problem = error.localizedDescription
+            }
+        }
     }
 }
