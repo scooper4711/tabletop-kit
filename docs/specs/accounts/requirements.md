@@ -18,7 +18,9 @@ with. Each app keeps its own way of checking a password with its service, and it
 ## R2 What an account shows
 - R2.1 Signed out: "Not signed in", and Sign In….
 - R2.2 Signed in: "Signed in as" and the email address, or, for an account with a key, "Signed in with an
-  application key" (the key's own name). Then Change Password… (Change Key…) and Sign Out….
+  application key" (the key's own name). Then Update Password… (Update Key…) and Sign Out…. "Update", not
+  "Change": it takes in a password already changed elsewhere, such as on the service's website, and doesn't change
+  it there (Stephen, 2026-12-15).
 - R2.3 The app can add one line under the section, such as where the password is kept or what the account is for.
 - R2.4 Sign Out… asks first ("Sign out of your Paizo Library account?"), with the app's own message about what signing
   out removes.

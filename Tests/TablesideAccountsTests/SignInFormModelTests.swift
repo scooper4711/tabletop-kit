@@ -111,18 +111,18 @@ struct AccountStatusTests {
         #expect(!status.isSignedIn)
     }
 
-    @Test func signedInShowsTheEmailAndChangePassword() {
+    @Test func signedInShowsTheEmailAndUpdatePassword() {
         let status = Status(state: .signedIn(email: "gm@example.com"), kind: .emailAndPassword)
         #expect(status.label == "Signed in as")
         #expect(status.value == "gm@example.com")
-        #expect(status.changeTitle == "Change Password…")
+        #expect(status.updateTitle == "Update Password…")
         #expect(status.isSignedIn)
     }
 
     @Test func aKeyAccountIsSignedInWithItsKey() {
         let status = Status(state: .signedIn(email: nil), kind: .key(name: "Application Key"))
         #expect(status.label == "Signed in with an application key")
-        #expect(status.changeTitle == "Change Application Key…")
+        #expect(status.updateTitle == "Update Application Key…")
         #expect(Status(state: .signedIn(email: nil), kind: .key(name: "Token")).label == "Signed in with a token")
     }
 
