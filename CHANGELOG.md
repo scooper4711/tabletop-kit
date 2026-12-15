@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The Accounts sheet and the sign-in form keep the system's tint when opened from a painted toolbar, where Done and Update Password… showed white on white
+
 ## [1.41.2] - 2026-12-15
 
 ### Changed

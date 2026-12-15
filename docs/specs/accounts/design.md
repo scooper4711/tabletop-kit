@@ -40,6 +40,10 @@ moved out of `OrganizedPlay/Credentials.swift` keep working where apps already u
 - **`AccountsForm`.** A grouped `Form` of the providers' sections: the Mac's Accounts tab (R1.1) and the sheet's
   content (R1.2).
 - **`AccountsSheet`.** `AccountsForm` in a `NavigationStack` titled "Accounts" with Done, for iPad and iPhone.
+  It and the sign-in form reset the tint (`.tint(nil)`): opened from a painted app's toolbar menu, the sheet
+  inherited a light tint, and Done and Update Password… showed white on white on an iPhone (chronicle-keeper#166).
+  Only the tint: `systemLook()` would also force the primary color on secondary text and a destructive button, and
+  TablesideAccounts doesn't depend on PaintedSkins.
 - **`AccountsSettingsTab`.** `AccountsForm` with the tab's label ("Accounts", `person.crop.circle`), for the Mac's
   `Settings` scene.
 

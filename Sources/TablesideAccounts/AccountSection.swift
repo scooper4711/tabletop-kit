@@ -119,6 +119,9 @@ public struct AccountsSheet<Content: View>: View {
                     }
                 }
         }
+        // The system's tint: opened from a painted app's toolbar menu, the sheet inherited a light one, and Done
+        // showed white on white on an iPhone (chronicle-keeper#166).
+        .tint(nil)
     }
 }
 
