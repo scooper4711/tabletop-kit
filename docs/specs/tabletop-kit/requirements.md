@@ -177,6 +177,10 @@ share. It contains no Paizo art or text.
   helpers through the kit. A skin has a palette for what such a page draws beyond its faces: danger ink on a section,
   a destructive button's plate and its ink, the chosen chip, and the line under a bar and a section's header, which
   only Starship draws. Each reads at 4.5 to 1 where it is used. Flat has no palette: the system's own colors are used.
+- R5a.28 An app marks a `Form` or `List` as a painted page or sheet. It gets the skin's ground, its sections as faces,
+  and on iOS the skin's bar, with the title inline; a sheet's own background takes the ground's color. A `List` is
+  painted on iOS only: on the Mac it keeps the system's look. The page's helpers paint by the page's skin, so a view
+  that only inherits a skin, such as a sheet opened from painted content, stays as it was, and Flat changes nothing.
 
 ## R6a Empty window (`AppNotices`)
 - R6a.1 A newly opened window of Pluck and Mapsmith, before a file is open, shows the same view: a title, the

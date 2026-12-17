@@ -480,6 +480,13 @@ everything about campaigns and fights stay in Turnkeeper.
   reads it; they are fixed per look rather than faces in the tables, since no app changes them. Flat's is nil, not
   the system's colors: those change with the light and dark appearance, which a `HexColor` can't. `palette` is
   `@_disfavoredOverload`, so Turnkeeper's own `Skin.palette`, of its own type, stays the one its code calls.
+- `PaintedPage.swift` (R5a.28): `paintedPage(_:)` and `paintedSheet(_:)` take a `PaintedPageContent` (`.form`, the
+  default, or `.list`). Where the skin has a background and a section face, and the content is painted on this
+  platform (`isPainted(on:)`: a list only on iOS), they apply `skinForm(.section)`, the bar on iOS (inline title, the
+  bar face's ground and color scheme, `PaintedLine` under it from the palette), a sheet's `presentationBackground`,
+  `recordingDeviceColorScheme()` and `\.isOnPaintedPage`. The app sets `\.skin` above them; Turnkeeper's own
+  `paintedPage()` adds its game's skin around the kit's. `@PageSkin` is `PageSkin.resolve(_:isOnPaintedPage:)`: the
+  environment's skin on a marked page, unless Flat. `PageSkinReader` hands it to a closure.
 
 ## About screen (`AppNotices`)
 - `AboutInfo` holds what differs per app: its name, a one-line description, credits and a contact link. It builds
