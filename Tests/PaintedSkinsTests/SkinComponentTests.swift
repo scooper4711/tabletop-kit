@@ -195,7 +195,7 @@ struct SkinComponentTests {
         #expect(measure(menu.skinMenu(.plain) { $0.menuStyle(.button) }) == measure(menu.menuStyle(.button)))
     }
 
-    @Test("A button is painted in its color, and a disabled one is fainter")
+    @Test("A button is painted in its color, and a disabled one has no plate")
     func buttonFace() throws {
         try withSkins { (skin: Skin) throws in
             let button = Button(action: {}, label: { Color.clear.frame(width: 60, height: 30) })

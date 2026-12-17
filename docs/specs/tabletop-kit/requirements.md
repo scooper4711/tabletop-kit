@@ -131,7 +131,9 @@ share. It contains no Paizo art or text.
 - R5a.4 A skin is whole or it isn't used: without every piece a game's skin needs, that game is Flat. One app's missing
   piece doesn't matter to another app, nor one skin's to the other skin.
 - R5a.5 Text on a face has a contrast of at least 4.5 to 1: primary, secondary and accent ink. Everything inside a face
-  gets the color scheme its ink needs, in light and dark. With Increase Contrast faces are outlined.
+  gets the color scheme its ink needs, in light and dark. With Increase Contrast faces are outlined. A disabled
+  button, toggle or menu still reads as disabled, and its title keeps 4.5 to 1 on the face it lies on
+  (tabletop-kit#197): it is an outline without a plate, in that face's quiet ink.
 - R5a.6 A skin can be set on any part of a screen, and two can show at once.
 - R5a.7 A panel can be any height: its corners keep their proportions.
 - R5a.8 No Rexard art is in this repository, in tests either. `SkinArtImport` copies the pieces from the packs into an

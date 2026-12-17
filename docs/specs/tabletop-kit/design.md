@@ -403,6 +403,14 @@ everything about campaigns and fights stay in Turnkeeper.
   `skinFace(_:tint:flat:)` is the general one. Painted, the face is a background and an overlay.
 - A painted button is sized by a hidden system button in the same style, since a `ButtonStyle` loses the system's
   padding; a menu by a hidden menu, which on the Mac has an arrow. The hidden ones take no taps and no shortcuts.
+- A disabled button, toggle or menu has no plate (tabletop-kit#197): its label, and an outline with rounded corners
+  where the plate would be, are drawn at full strength in `SkinUnavailableInk`. That is the secondary ink of the face
+  the button lies on (`\.skinInk`, looked up where it is drawn), which reads there at 4.5 to 1 as every ink does on
+  its face; on no face, the background's, where a painted page's content lies; in a skin without a background, the
+  system's secondary color. A plate faded to half under a title faded to half, as it was, left the title unreadable
+  on Starship's cyan, and no fading of the plate alone holds 4.5 to 1 over a ground the button doesn't know. The
+  outline is 1.5 points, and 2.5 for the primary role, so a disabled toggle still shows whether it is on. A label
+  that sets a color of its own keeps it, and the app answers for that color on the ground.
 - `skinInk(_:flat:)` gives text a face's secondary or accent ink. It has to be asked for: a `Text`'s own
   `.foregroundStyle(.secondary)` is half the primary ink whatever levels it inherits, and a `Link` ignores the tint.
   The ink is a style (`SkinRoleInk`) that looks up `\.skinInk` where the text is drawn, not where it was asked for
