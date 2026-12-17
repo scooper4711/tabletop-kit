@@ -19,12 +19,19 @@ public enum SkinButtonRole: Sendable, Hashable {
         guard case .tinted(let color) = self else { return .standard }
         return .color(color)
     }
+
+    /// How heavy a disabled button's outline is. A primary button's is heavier, so a disabled toggle still shows
+    /// whether it is on.
+    var unavailableLine: CGFloat {
+        self == .primary ? 2.5 : 1.5
+    }
 }
 
 extension View {
     /// Paints a button. Flat applies the style it has in the app:
     /// `.skinButton(.primary) { $0.buttonStyle(.borderedProminent) }`. Painted, it measures what a bordered button
-    /// does, at any control size.
+    /// does, at any control size. Disabled, it is an outline in the quiet ink of the face it lies on, without its
+    /// plate; so are a disabled toggle and menu.
     public func skinButton<Flat: View>(_ role: SkinButtonRole, @ViewBuilder flat: (Self) -> Flat) -> some View {
         SkinButtonFaced(role: role, content: self, flat: flat(self))
     }
@@ -49,7 +56,7 @@ private struct SkinButtonFaced<Content: View, Flat: View>: View {
 
     var body: some View {
         if let face = skin.face(role.slot) {
-            content.buttonStyle(SkinButtonStyle(face: face, tint: role.tint))
+            content.buttonStyle(SkinButtonStyle(face: face, role: role))
         } else {
             flat
         }
@@ -64,7 +71,7 @@ private struct SkinMenuFaced<Content: View, Flat: View>: View {
 
     var body: some View {
         if let face = skin.face(role.slot) {
-            content.menuStyle(.button).buttonStyle(SkinMenuStyle(face: face, tint: role.tint))
+            content.menuStyle(.button).buttonStyle(SkinMenuStyle(face: face, role: role))
         } else {
             flat
         }
@@ -92,7 +99,8 @@ struct SkinToggleStyle: ToggleStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         Button(action: { configuration.isOn.toggle() }, label: { configuration.label })
-            .buttonStyle(SkinButtonStyle(face: configuration.isOn ? on : off, tint: .standard))
+            .buttonStyle(configuration.isOn ? SkinButtonStyle(face: on, role: .primary)
+                         : SkinButtonStyle(face: off, role: .plain))
             .accessibilityRepresentation {
                 Toggle(isOn: configuration.$isOn) { configuration.label }.toggleStyle(.button)
             }
@@ -103,7 +111,7 @@ struct SkinToggleStyle: ToggleStyle {
 /// that button takes no taps, and not the painted one's keyboard shortcut either.
 struct SkinButtonStyle: ButtonStyle {
     let face: SkinFace
-    let tint: SkinTint
+    let role: SkinButtonRole
 
     func makeBody(configuration: Configuration) -> some View {
         Button(action: {}, label: { configuration.label })
@@ -111,7 +119,7 @@ struct SkinButtonStyle: ButtonStyle {
             .keyboardShortcut(nil)
             .modifier(SkinMeasure())
             .overlay {
-                configuration.label.modifier(SkinButtonPaint(face: face, tint: tint,
+                configuration.label.modifier(SkinButtonPaint(face: face, role: role,
                                                              isPressed: configuration.isPressed))
             }
             .contentShape(Rectangle())
@@ -121,7 +129,7 @@ struct SkinButtonStyle: ButtonStyle {
 /// A painted menu, sized by a hidden system menu.
 struct SkinMenuStyle: ButtonStyle {
     let face: SkinFace
-    let tint: SkinTint
+    let role: SkinButtonRole
 
     func makeBody(configuration: Configuration) -> some View {
         Menu(content: { Text(verbatim: "") }, label: { configuration.label })
@@ -129,7 +137,7 @@ struct SkinMenuStyle: ButtonStyle {
             .buttonStyle(.bordered)
             .modifier(SkinMeasure())
             .overlay {
-                label(configuration).modifier(SkinButtonPaint(face: face, tint: tint,
+                label(configuration).modifier(SkinButtonPaint(face: face, role: role,
                                                               isPressed: configuration.isPressed))
             }
             .contentShape(Rectangle())
@@ -155,20 +163,50 @@ private struct SkinMeasure: ViewModifier {
     }
 }
 
-/// A button's face and ink around its label, darker while pressed and fainter while disabled.
+/// A button's face and ink around its label, darker while pressed. A disabled one has no plate: a faded plate under a
+/// faded title, as it was, left the title below 4.5 to 1 on a bright plate (tabletop-kit#197).
 private struct SkinButtonPaint: ViewModifier {
     let face: SkinFace
-    let tint: SkinTint
+    let role: SkinButtonRole
     let isPressed: Bool
     @Environment(\.isEnabled) private var isEnabled
 
     func body(content: Content) -> some View {
+        if isEnabled {
+            content
+                .modifier(SkinInked(face: face))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background { SkinFaceView(face.layers, tint: role.tint) }
+                .overlay { SkinOutline(face: face) }
+                .brightness(isPressed ? -0.12 : 0)
+        } else {
+            content.modifier(SkinUnavailablePlate(lineWidth: role.unavailableLine))
+        }
+    }
+}
+
+/// A button that can't be used now: its label, and an outline where its plate would be, both at full strength in the
+/// quiet ink of what the button lies on. A label that sets a color of its own keeps it.
+private struct SkinUnavailablePlate: ViewModifier {
+    let lineWidth: CGFloat
+
+    func body(content: Content) -> some View {
         content
-            .modifier(SkinInked(face: face))
+            .foregroundStyle(SkinUnavailableInk())
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background { SkinFaceView(face.layers, tint: tint) }
-            .overlay { SkinOutline(face: face) }
-            .brightness(isPressed ? -0.12 : 0)
-            .opacity(isEnabled ? 1 : 0.5)
+            .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(SkinUnavailableInk(), lineWidth: lineWidth) }
+    }
+}
+
+/// The ink of something that can't be used now: the quiet ink of the face it is drawn on, which reads on that face
+/// at 4.5 to 1 as every ink does. On no face it is the background's, where a painted page's content lies; a skin
+/// without a background leaves the system's secondary color.
+struct SkinUnavailableInk: ShapeStyle {
+    func resolve(in environment: EnvironmentValues) -> Color {
+        Self.ink(in: environment)?.color ?? .secondary
+    }
+
+    static func ink(in environment: EnvironmentValues) -> HexColor? {
+        (environment.skinInk ?? environment.skin.face(.background)?.ink)?.secondary
     }
 }

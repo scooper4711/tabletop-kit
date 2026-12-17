@@ -131,7 +131,9 @@ share. It contains no Paizo art or text.
 - R5a.4 A skin is whole or it isn't used: without every piece a game's skin needs, that game is Flat. One app's missing
   piece doesn't matter to another app, nor one skin's to the other skin.
 - R5a.5 Text on a face has a contrast of at least 4.5 to 1: primary, secondary and accent ink. Everything inside a face
-  gets the color scheme its ink needs, in light and dark. With Increase Contrast faces are outlined.
+  gets the color scheme its ink needs, in light and dark. With Increase Contrast faces are outlined. A disabled
+  button, toggle or menu still reads as disabled, and its title keeps 4.5 to 1 on the face it lies on
+  (tabletop-kit#197): it is an outline without a plate, in that face's quiet ink.
 - R5a.6 A skin can be set on any part of a screen, and two can show at once.
 - R5a.7 A panel can be any height: its corners keep their proportions.
 - R5a.8 No Rexard art is in this repository, in tests either. `SkinArtImport` copies the pieces from the packs into an
@@ -157,10 +159,12 @@ share. It contains no Paizo art or text.
   doesn't report that group's pieces as missing. An app can ask which pieces a skin lacks.
 - R5a.23 A grouped form keeps the system's rows, swipe actions, reordering and VoiceOver; painted, each of its sections
   has an edge's face, as one piece however many rows it holds, on the iPad, the iPhone and the Mac. Its headers and
-  footers lie on the background and take its ink. Two sections' frames don't touch.
+  footers lie on the background and take its ink. A row takes its section's ink, also when the row is nothing but
+  quiet or accent text (tabletop-kit#196). Two sections' frames don't touch.
 - R5a.24 The apps share a page's helpers (tabletop-kit#152): quiet text in the face's secondary ink; a painted page
   with the skin's background behind it and its bar either in the skin's color or clear; and the system's own look
-  for a sheet opened from painted content, in the device's color scheme. Flat, each leaves the page as it is.
+  for a sheet opened from painted content, in the device's color scheme, with the system's own colors for text
+  levels, links and buttons (tabletop-kit#201). Flat, each leaves the page as it is.
 - R5a.25 An app can write its skins as data (tabletop-kit#163), for a platform that can't read the Swift tables:
   everything it draws, its own slots and faces and the groups it asked for included, in a strict, versioned format
   (`skin-data-format.md`). The kit's tests keep fixtures of every case and of the arithmetic another reader ports.

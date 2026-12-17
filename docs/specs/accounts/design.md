@@ -40,12 +40,17 @@ moved out of `OrganizedPlay/Credentials.swift` keep working where apps already u
 - **`AccountsForm`.** A grouped `Form` of the providers' sections: the Mac's Accounts tab (R1.1) and the sheet's
   content (R1.2).
 - **`AccountsSheet`.** `AccountsForm` in a `NavigationStack` titled "Accounts" with Done, for iPad and iPhone.
-  It and the sign-in form reset the tint (`.tint(nil)`, the app's accent color): a sheet opened from a toolbar menu
-  can inherit a light tint, which left Done and Update Password… white on white on an iPhone (chronicle-keeper#166).
-  Where the tint comes from (a painted face or the bar) isn't settled; the reset holds either way. Only the tint:
-  `systemLook()` would also force the primary color on secondary text and a destructive button, and
-  TablesideAccounts doesn't depend on PaintedSkins. The kit's `AboutSheet`, opened from the same menus, resets it
-  too.
+  It and the sign-in form reset the tint (`.tint(nil)`, the app's accent color): in the painted style, sheets
+  opened from a toolbar menu inherit a light tint; reset it with `.tint(nil)`. It left Done and Update Password…
+  white on white on an iPhone, and Flat was fine (chronicle-keeper#166, Alex). The tint isn't a painted face's
+  accent: where it was seen, Chronicle Keeper's Account menu is a toolbar item set outside every face, and
+  PaintedSkins sets a tint nowhere but inside a face (`SkinInked`). A painted page gives its bar a color and the
+  dark color scheme (`toolbarColorScheme`) and no tint. The remaining suspect is the system's own handling of a
+  toolbar in that scheme, which isn't proven on a device; the kit has no tint of its own to take back there, and
+  the reset holds either way. Only the tint:
+  TablesideAccounts doesn't depend on PaintedSkins, so it can't use `systemLook()` (which, until tabletop-kit#201,
+  also forced the primary color on secondary text and a destructive button). The kit's `AboutSheet`, opened from
+  the same menus, resets it too.
 - **`AccountsSettingsTab`.** `AccountsForm` with the tab's label ("Accounts", `person.crop.circle`), for the Mac's
   `Settings` scene.
 

@@ -44,6 +44,49 @@ struct SkinPageTests {
         }
     }
 
+    @Test("Inside the system look, text levels, the tint, links and buttons have the colors they have off a face",
+          arguments: [ColorScheme.light, .dark])
+    func systemStyles(device: ColorScheme) throws {
+        let offAFace = try styles(SystemStyles().environment(\.colorScheme, device))
+        #expect(Set(offAFace).count >= 5)
+        try components.withSkins { (skin: Skin) throws in
+            let looked = SystemStyles().systemLook().skinPanel { $0 }.environment(\.skin, skin)
+                .recordingDeviceColorScheme().environment(\.colorScheme, device)
+            #expect(try styles(looked) == offAFace)
+            let onTheFace = SystemStyles().skinPanel { $0 }.environment(\.skin, skin)
+            #expect(try styles(onTheFace) != offAFace)
+        }
+    }
+
+    /// The color each of the system's styles is drawn in, as a window shows them.
+    func styles(_ view: some View) throws -> [HexColor] {
+        let picture = try components.display(view, size: CGSize(width: CGFloat(SystemStyles.count) * 40, height: 40))
+        return try (0..<SystemStyles.count).map { index in
+            let middle = CGPoint(x: (CGFloat(index) + 0.5) / CGFloat(SystemStyles.count), y: 0.5)
+            return try components.color(in: picture, at: middle)
+        }
+    }
+
+    /// What a sheet may show in the system's own colors, each filling a cell, on the ground of its color scheme: the
+    /// three levels of text, the tint, and a link and buttons whose color is their own.
+    struct SystemStyles: View {
+        static let count = 7
+        @Environment(\.colorScheme) private var scheme
+
+        var body: some View {
+            HStack(spacing: 0) {
+                Rectangle()
+                Rectangle().foregroundStyle(.secondary)
+                Rectangle().foregroundStyle(.tertiary)
+                Rectangle().foregroundStyle(.tint)
+                Button(role: .destructive) {} label: { Rectangle() }.buttonStyle(.borderless)
+                Button {} label: { Rectangle() }.buttonStyle(.link)
+                Link(destination: URL(filePath: "/")) { Rectangle() }
+            }
+            .background(scheme == .dark ? Color.black : .white)
+        }
+    }
+
     @Test("Without a recorded color scheme, the system look keeps the one it is in")
     func unrecorded() throws {
         try components.withSkins { (skin: Skin) throws in

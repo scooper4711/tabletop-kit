@@ -403,8 +403,23 @@ everything about campaigns and fights stay in Turnkeeper.
   `skinFace(_:tint:flat:)` is the general one. Painted, the face is a background and an overlay.
 - A painted button is sized by a hidden system button in the same style, since a `ButtonStyle` loses the system's
   padding; a menu by a hidden menu, which on the Mac has an arrow. The hidden ones take no taps and no shortcuts.
+- A disabled button, toggle or menu has no plate (tabletop-kit#197): its label, and an outline with rounded corners
+  where the plate would be, are drawn at full strength in `SkinUnavailableInk`. That is the secondary ink of the face
+  the button lies on (`\.skinInk`, looked up where it is drawn), which reads there at 4.5 to 1 as every ink does on
+  its face; on no face, the background's, where a painted page's content lies; in a skin without a background, the
+  system's secondary color. A plate faded to half under a title faded to half, as it was, left the title unreadable
+  on Starship's cyan, and no fading of the plate alone holds 4.5 to 1 over a ground the button doesn't know. The
+  outline is 1.5 points, and 2.5 for the primary role, so a disabled toggle still shows whether it is on. A label
+  that sets a color of its own keeps it, and the app answers for that color on the ground.
 - `skinInk(_:flat:)` gives text a face's secondary or accent ink. It has to be asked for: a `Text`'s own
   `.foregroundStyle(.secondary)` is half the primary ink whatever levels it inherits, and a `Link` ignores the tint.
+  The ink is a style (`SkinRoleInk`) that looks up `\.skinInk` where the text is drawn, not where it was asked for
+  (tabletop-kit#196). A form finds its rows by running the bodies of the views that make them, in the form's own
+  environment: on the Mac before a section's `GroupBox` is around them, and anywhere when the rows are taken apart
+  (`Group(subviews:)`) before each gets its face. A row that is itself `quiet()` or `skinInk(_:flat:)` would pick the
+  background's ink there. Painted or flat is still decided where it was asked for, which is the same on both. A
+  view of an app's own that reads `\.skinInk` or the color scheme in its body, as a whole row, still gets the
+  form's.
 - A face sets one foreground level, the primary ink. With a second, macOS fills bordered buttons and pop-ups with it,
   under text in the first. A face that doesn't shadow its text has no shadow effect at all, as a panel may hold a web
   view or a whole page.
@@ -436,8 +451,18 @@ everything about campaigns and fights stay in Turnkeeper.
 - `SkinPage.swift` holds the page's helpers (R5a.24). `quiet()` is `skinInk(.secondary)`, `.secondary` in Flat.
   `skinnedPage(bar:)` hides the scroll background and puts `SkinBackground` behind the page; `.painted` fills the
   navigation bar (the Mac's window toolbar) with the bar face's ground, `.clear` leaves it clear in light ink on iOS.
-  `systemLook()` gives a sheet Flat, no skin ink, the primary style, no tint, and the color scheme that
+  Neither sets a tint. Still, in the painted style, sheets opened from a toolbar menu inherit a light tint; reset it
+  with `.tint(nil)`, or with `systemLook()`, which does (seen on an iPhone in chronicle-keeper#166, from a menu
+  outside every face; the accounts spec has what is known about its source).
+  `systemLook()` gives a sheet Flat, no skin ink, no foreground style, no tint, and the color scheme that
   `recordingDeviceColorScheme()` kept in `\.deviceColorScheme` above the face; with none kept, the one it is in.
+  The face's ink is taken away with `foregroundColor(nil)`, the one call that removes a foreground style instead of
+  setting one (tabletop-kit#201). Any style set in its place, `Color.primary` as before or `.foreground`, is also
+  the color of whatever has a color of its own only while none is set: on the Mac a `Link`, a borderless and a
+  link-style button, and in Chronicle Keeper's sheets on an iPhone a form's gray text and a destructive button's red.
+  The hierarchical `.primary` doesn't reset anything: it is the first level of the face's ink. A test draws the three
+  text levels, the tint, a link and two buttons inside the system look on a face, and compares each with what is
+  drawn off a face, on the Mac.
 - `SkinArtImport PACKS OUTPUT [EXTRA_PIECES.json]` copies the manifest and an app's pieces, 1.2 MB without any.
 - `SkinCatalog.encodedData()` and `SkinCatalog(data:)` write and read the format in `skin-data-format.md` (R5a.25).
   The coding is written by hand in `SkinData.swift` and `SkinData+Layers.swift`, so the file is readable and every
