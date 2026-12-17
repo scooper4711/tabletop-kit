@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.42.0] - 2026-12-17
+
 ### Added
 
 - `scripts/run-ipad-uitests.sh`, one UI-test runner for every app's iPad or iPhone simulator, in place of each app's own copy. A caller's `CI_SIMULATOR=/nonexistent` now takes effect, so a run on a CI Mac can use a simulator of its own
@@ -19,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In a painted form, a row that is nothing but quiet or accent text (`quiet()`, `skinInk(_:flat:)`) takes its section's ink, not the background's, which was pale on Parchment's paper
 - A sheet shown in the system's look from a painted screen (`systemLook()`) keeps the system's own colors for gray text, links and buttons, which all took the text's color
 - A disabled painted button, toggle or menu keeps a readable title: it is drawn as an outline in the quiet ink of what it lies on, without its plate, where a faded plate left the title unreadable on Starship's cyan
+
+[1.42.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.42.0
 
 ## [1.41.3] - 2026-12-15
 
