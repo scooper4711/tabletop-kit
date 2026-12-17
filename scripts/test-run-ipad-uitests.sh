@@ -1,0 +1,131 @@
+#!/usr/bin/env bash
+# check() evals its quoted expression, so the variables in it are used, and expand, there.
+# shellcheck disable=SC2016,SC2034
+# Checks run-ipad-uitests.sh against stand-ins for xcrun, xcodebuild and the CI slot hook, so no simulator is ever
+# created or booted (docs/specs/ui-tests).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+SCRIPT="$PWD/scripts/run-ipad-uitests.sh"
+DIR="$(mktemp -d)"; trap 'rm -rf "$DIR"' EXIT
+CALLS="$DIR/calls"
+check() { if ! eval "$2"; then echo "FAIL: $1" >&2; cat "$CALLS" >&2 2>/dev/null || true; exit 1; fi; }
+
+mkdir -p "$DIR/bin" "$DIR/app"
+cat > "$DIR/bin/xcrun" <<'EOF'
+#!/bin/sh
+echo "xcrun $*" >> "$CALLS"
+case "$2" in
+    list) cat "$DEVICES" ;;
+    clone) [ -z "${CLONE_FAILS:-}" ] || exit 1; echo COPY-1 ;;
+esac
+EOF
+cat > "$DIR/bin/xcodebuild" <<'EOF'
+#!/bin/sh
+echo "xcodebuild $*" >> "$CALLS"
+cat "$XCODEBUILD_OUTPUT"
+exit "${XCODEBUILD_STATUS:-0}"
+EOF
+cat > "$DIR/ci-hook" <<'EOF'
+#!/bin/sh
+echo "hook $*" >> "$CALLS"
+[ "$1" = checkout ] && echo "${SLOT_DEVICE-SLOT-1}"
+exit 0
+EOF
+chmod +x "$DIR/bin/xcrun" "$DIR/bin/xcodebuild" "$DIR/ci-hook"
+cat > "$DIR/devices.json" <<'EOF'
+{"devices": {
+  "com.apple.CoreSimulator.SimRuntime.iOS-18-5": [
+    {"name": "iPad Air 11-inch (M3)", "udid": "IPAD-18"},
+    {"name": "iPhone 16e", "udid": "IPHONE-18"}],
+  "com.apple.CoreSimulator.SimRuntime.iOS-26-2": [
+    {"name": "iPad Pro 13-inch (M4)", "udid": "IPAD-26"},
+    {"name": "iPhone 17", "udid": "IPHONE-26"}],
+  "com.apple.CoreSimulator.SimRuntime.watchOS-11-0": [{"name": "iPad Watch", "udid": "WATCH"}]
+}}
+EOF
+printf '%s\n' "Test Case '-[A testOne]' started." "Test Case '-[A testOne]' passed (1.0 seconds)." \
+    "** TEST SUCCEEDED **" > "$DIR/passed.log"
+export PATH="$DIR/bin:$PATH" CALLS DEVICES="$DIR/devices.json" XCODEBUILD_OUTPUT="$DIR/passed.log"
+export CI_SIMULATOR=/nonexistent
+unset IPAD_SIMULATOR SIMULATOR_FAMILY DEVICE_KIND ONLY DERIVED_DATA RESULT_BUNDLE SLOT_DEVICE CLONE_FAILS \
+    XCODEBUILD_STATUS
+
+# Usage: run [args...]; runs the script in the stand-in app folder with the app's usual arguments, or the ones given,
+# keeping its output in OUTPUT and its status in STATUS.
+run() {
+    : > "$CALLS"
+    [ "$#" -gt 0 ] || set -- ios/App.xcodeproj App-iPad AppUITests CODE_SIGNING_ALLOWED=NO
+    STATUS=0
+    OUTPUT="$(cd "$DIR/app" && "$SCRIPT" "$@" 2>&1)" || STATUS=$?
+}
+called() { grep -qF -- "$1" "$CALLS"; }
+xcodebuild_call() { grep '^xcodebuild ' "$CALLS"; }
+
+run ios/App.xcodeproj App-iPad
+check "fewer than three arguments are refused" '[[ $STATUS -eq 2 && "$OUTPUT" == Usage:* ]]'
+check "and nothing runs" '[[ ! -s "$CALLS" ]]'
+
+mkdir -p "$DIR/app/ios/build/UITests.xcresult"
+run
+check "a run passes" '[[ $STATUS -eq 0 && "$OUTPUT" == *"testOne]'"'"' passed"* ]]'
+check "a test's start isn't printed" '[[ "$OUTPUT" != *started* ]]'
+check "the newest iOS's iPad is copied" 'called "xcrun simctl clone IPAD-26 UI tests"'
+check "the copy is erased first" 'called "xcrun simctl erase COPY-1"'
+check "and shut down and deleted afterward" \
+    'called "xcrun simctl shutdown COPY-1" && called "xcrun simctl delete COPY-1"'
+check "xcodebuild gets the project, scheme, simulator, folders and the app's own arguments" \
+    '[[ "$(xcodebuild_call)" == "xcodebuild test -project ios/App.xcodeproj -scheme App-iPad -destination platform=iOS Simulator,id=COPY-1 -derivedDataPath ios/build -resultBundlePath ios/build/UITests.xcresult CODE_SIGNING_ALLOWED=NO" ]]'
+check "the old result bundle is removed" '[[ ! -e "$DIR/app/ios/build/UITests.xcresult" ]]'
+check "the result bundle is named" '[[ "$OUTPUT" == *"The result bundle is ios/build/UITests.xcresult."* ]]'
+
+SIMULATOR_FAMILY=iPhone run
+check "SIMULATOR_FAMILY=iPhone copies the newest iPhone" 'called "xcrun simctl clone IPHONE-26 "'
+DEVICE_KIND=iPhone run
+check "Turnkeeper's DEVICE_KIND is read too" 'called "xcrun simctl clone IPHONE-26 "'
+SIMULATOR_FAMILY=Watch run
+check "another family is refused" '[[ $STATUS -eq 1 && "$OUTPUT" == *"must be iPad or iPhone"* ]]'
+IPAD_SIMULATOR="iPad Air 11-inch (M3)" run
+check "IPAD_SIMULATOR names the simulator to copy" 'called "xcrun simctl clone IPAD-18 "'
+IPAD_SIMULATOR="iPhone 16e" run
+check "even an iPhone" 'called "xcrun simctl clone IPHONE-18 "'
+IPAD_SIMULATOR="iPad Mini" run
+check "a simulator that isn't installed is refused by name" \
+    '[[ $STATUS -eq 1 && "$OUTPUT" == *"no simulator named \"iPad Mini\""* ]] && ! called xcodebuild'
+echo '{"devices": {}}' > "$DIR/none.json"
+DEVICES="$DIR/none.json" run
+check "no simulator of the family is refused" '[[ $STATUS -eq 1 && "$OUTPUT" == *"no iPad simulator is installed."* ]]'
+CLONE_FAILS=1 run
+check "a copy that fails is refused" '[[ $STATUS -eq 1 && "$OUTPUT" == *"couldn'"'"'t be copied"* ]] && ! called xcodebuild'
+
+ONLY="LayoutUITests/testOne SearchUITests" run
+check "ONLY runs the tests named, in the UI-test target" \
+    '[[ "$(xcodebuild_call)" == *" -only-testing:AppUITests/LayoutUITests/testOne -only-testing:AppUITests/SearchUITests" ]]'
+touch "$DIR/app/Layout1"
+ONLY="Layout*" run
+check "ONLY's names are not file patterns" '[[ "$(xcodebuild_call)" == *" -only-testing:AppUITests/Layout*" ]]'
+DERIVED_DATA=build/ui RESULT_BUNDLE=tmp/ui.xcresult run
+check "DERIVED_DATA and RESULT_BUNDLE move the folders" \
+    '[[ "$(xcodebuild_call)" == *"-derivedDataPath build/ui -resultBundlePath tmp/ui.xcresult"* ]]'
+
+CI_SIMULATOR="$DIR/ci-hook" run
+check "the CI slot hook lends its simulator" 'called "hook checkout IPAD-26" && [[ "$OUTPUT" == *"SLOT-1, this CI slot"* ]]'
+check "it runs on it, uncopied" 'called "id=SLOT-1 " && ! called "simctl clone" && ! called "simctl erase"'
+check "and gives it back" 'called "hook checkin SLOT-1"'
+CI_SIMULATOR="$DIR/ci-hook" SLOT_DEVICE="" run
+check "a hook that lends none leaves a copy of one's own" 'called "hook checkout" && called "xcrun simctl clone IPAD-26 "'
+# Not run without CI_SIMULATOR: on a CI Mac that would borrow a real simulator.
+check "CI_SIMULATOR defaults to toolkit-ci-runner's hook, and a caller's value overrides it" \
+    'grep -qF "CI_SIMULATOR:-/usr/local/libexec/ci-slots/simulator.sh" "$SCRIPT"'
+
+printf '%s\n' "Test Case '-[A testTwo]' started." "/x/A.swift:9: error: -[A testTwo] : Not found." \
+    "  Element tree:" "    Button" "Test Case '-[A testTwo]' failed (2.0 seconds)." "Failing tests:" \
+    "	A.testTwo()" "** TEST FAILED **" > "$DIR/failed.log"
+XCODEBUILD_OUTPUT="$DIR/failed.log" XCODEBUILD_STATUS=65 run
+check "a failed run fails with xcodebuild's status" '[[ $STATUS -eq 65 ]]'
+check "an error's whole message is printed" '[[ "$OUTPUT" == *"error: -[A testTwo]"*"Element tree:"*"    Button"* ]]'
+check "and xcodebuild's reasons" '[[ "$OUTPUT" == *"Why the run failed"*"Failing tests:"*"A.testTwo()"* ]]'
+check "the copy is removed after a failure too" 'called "xcrun simctl delete COPY-1"'
+echo "Ending the build early." > "$DIR/other.log"
+XCODEBUILD_OUTPUT="$DIR/other.log" XCODEBUILD_STATUS=1 run
+check "without test results the log's end is printed" '[[ $STATUS -eq 1 && "$OUTPUT" == *"Ending the build early."* ]]'
+echo "run-ipad-uitests: all checks passed"

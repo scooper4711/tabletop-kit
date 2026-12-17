@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `scripts/run-ipad-uitests.sh`, one UI-test runner for every app's iPad or iPhone simulator, in place of each app's own copy. A caller's `CI_SIMULATOR=/nonexistent` now takes effect, so a run on a CI Mac can use a simulator of its own
+
 ### Fixed
 
 - In a painted form, a row that is nothing but quiet or accent text (`quiet()`, `skinInk(_:flat:)`) takes its section's ink, not the background's, which was pale on Parchment's paper

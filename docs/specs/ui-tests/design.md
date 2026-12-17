@@ -1,0 +1,16 @@
+# UI tests: design
+
+The apps run `run-ipad-uitests.sh` from `.build/checkouts/tabletop-kit`, the version in `Package.resolved`, as they
+run `archive-ios.sh`: from their root folder, after `swift build` or `swift test` has checked the kit out. A fix to it
+reaches an app with a kit release and a dependency update.
+
+- What differs per app is an argument: the project, scheme and UI-test target, then `xcodebuild` arguments such as
+  `CODE_SIGNING_ALLOWED=NO`, `TABLESIDE_SYNC_CONTAINER=` and `-skipPackageUpdates`. A check of the app's own data
+  before the run (Field Guide's `Generated/`) stays in the app's Makefile.
+- The simulator is looked up in `xcrun simctl list devices available --json`, as the apps' `*simulator-id.sh` do.
+- The CI slot hook is toolkit-ci-runner's `/usr/local/libexec/ci-slots/simulator.sh`: `checkout <udid>` prints the
+  slot's simulator (nothing: no slot, so a copy is made) and `checkin <udid>` resets it. An EXIT trap gives back or
+  deletes the simulator, and an INT/TERM trap turns a signal into an exit so that trap runs (R3.1).
+- `ONLY`'s names are split on spaces with globbing off, so `Layout*` reaches xcodebuild as written.
+- `scripts/test-run-ipad-uitests.sh` (`make test-scripts`) checks it against stand-ins for `xcrun`, `xcodebuild` and
+  the hook on `PATH`; it never creates or boots a simulator.
