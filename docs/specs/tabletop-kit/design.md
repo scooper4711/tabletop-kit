@@ -451,8 +451,15 @@ everything about campaigns and fights stay in Turnkeeper.
 - `SkinPage.swift` holds the page's helpers (R5a.24). `quiet()` is `skinInk(.secondary)`, `.secondary` in Flat.
   `skinnedPage(bar:)` hides the scroll background and puts `SkinBackground` behind the page; `.painted` fills the
   navigation bar (the Mac's window toolbar) with the bar face's ground, `.clear` leaves it clear in light ink on iOS.
-  `systemLook()` gives a sheet Flat, no skin ink, the primary style, no tint, and the color scheme that
+  `systemLook()` gives a sheet Flat, no skin ink, no foreground style, no tint, and the color scheme that
   `recordingDeviceColorScheme()` kept in `\.deviceColorScheme` above the face; with none kept, the one it is in.
+  The face's ink is taken away with `foregroundColor(nil)`, the one call that removes a foreground style instead of
+  setting one (tabletop-kit#201). Any style set in its place, `Color.primary` as before or `.foreground`, is also
+  the color of whatever has a color of its own only while none is set: on the Mac a `Link`, a borderless and a
+  link-style button, and in Chronicle Keeper's sheets on an iPhone a form's gray text and a destructive button's red.
+  The hierarchical `.primary` doesn't reset anything: it is the first level of the face's ink. A test draws the three
+  text levels, the tint, a link and two buttons inside the system look on a face, and compares each with what is
+  drawn off a face, on the Mac.
 - `SkinArtImport PACKS OUTPUT [EXTRA_PIECES.json]` copies the manifest and an app's pieces, 1.2 MB without any.
 - `SkinCatalog.encodedData()` and `SkinCatalog(data:)` write and read the format in `skin-data-format.md` (R5a.25).
   The coding is written by hand in `SkinData.swift` and `SkinData+Layers.swift`, so the file is readable and every

@@ -26,8 +26,9 @@ extension View {
     }
 
     /// The system's own look, for a sheet opened from inside a painted face: its ground is the system's, so the face's
-    /// skin, ink and color scheme must not reach it. Flat is left as it is. The color scheme comes back only where
-    /// `recordingDeviceColorScheme()` is applied above the face.
+    /// skin, ink, tint and color scheme must not reach it. Text levels, links and buttons get the system's own colors
+    /// back. Flat is left as it is. The color scheme comes back only where `recordingDeviceColorScheme()` is applied
+    /// above the face.
     @_disfavoredOverload
     public func systemLook() -> some View {
         modifier(SystemLook())
@@ -97,7 +98,11 @@ private struct SystemLook: ViewModifier {
             content
         } else {
             content
-                .foregroundStyle(Color.primary)
+                // Takes the face's ink away, where a style in its place, `Color.primary` too, would also be the color
+                // of everything that has one of its own: a link, a borderless button, a form's gray text and a
+                // destructive button's red (tabletop-kit#201). `foregroundStyle` can only set a style, and the
+                // hierarchical `.primary` is the first level of the face's ink.
+                .foregroundColor(nil)
                 .tint(nil)
                 .environment(\.skinInk, nil)
                 .environment(\.skin, .flat)

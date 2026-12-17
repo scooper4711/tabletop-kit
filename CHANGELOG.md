@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - In a painted form, a row that is nothing but quiet or accent text (`quiet()`, `skinInk(_:flat:)`) takes its section's ink, not the background's, which was pale on Parchment's paper
+- A sheet shown in the system's look from a painted screen (`systemLook()`) keeps the system's own colors for gray text, links and buttons, which all took the text's color
 - A disabled painted button, toggle or menu keeps a readable title: it is drawn as an outline in the quiet ink of what it lies on, without its plate, where a faded plate left the title unreadable on Starship's cyan
 
 ## [1.41.3] - 2026-12-15

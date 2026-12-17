@@ -102,11 +102,7 @@ struct SkinButtonUnavailableTests {
 
     /// The color in the middle of a view, drawn in a skin.
     private func drawn(_ view: some View, in skin: Skin) throws -> HexColor {
-        let picture = try components.draw(view.environment(\.skin, skin), size: size)
-        let pixel = try #require(picture.colorAt(x: picture.pixelsWide / 2, y: picture.pixelsHigh / 2))
-        return HexColor([pixel.redComponent, pixel.greenComponent, pixel.blueComponent].reduce(0) { value, part in
-            value << 8 | UInt32((part * 255).rounded())
-        })
+        try components.color(in: components.draw(view.environment(\.skin, skin), size: size))
     }
 
     private func distance(_ first: HexColor, _ second: HexColor) -> Double {

@@ -163,7 +163,8 @@ share. It contains no Paizo art or text.
   quiet or accent text (tabletop-kit#196). Two sections' frames don't touch.
 - R5a.24 The apps share a page's helpers (tabletop-kit#152): quiet text in the face's secondary ink; a painted page
   with the skin's background behind it and its bar either in the skin's color or clear; and the system's own look
-  for a sheet opened from painted content, in the device's color scheme. Flat, each leaves the page as it is.
+  for a sheet opened from painted content, in the device's color scheme, with the system's own colors for text
+  levels, links and buttons (tabletop-kit#201). Flat, each leaves the page as it is.
 - R5a.25 An app can write its skins as data (tabletop-kit#163), for a platform that can't read the Swift tables:
   everything it draws, its own slots and faces and the groups it asked for included, in a strict, versioned format
   (`skin-data-format.md`). The kit's tests keep fixtures of every case and of the arithmetic another reader ports.

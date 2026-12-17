@@ -35,13 +35,20 @@ struct SkinComponentTests {
         return NSBitmapImageRep(cgImage: try #require(context.makeImage()))
     }
 
-    /// How a color differs from one in a picture, in the worst channel, from 0 to 1. Points are parts of the picture.
-    func difference(_ picture: NSBitmapImageRep, at point: CGPoint = CGPoint(x: 0.5, y: 0.5),
-                    from color: HexColor) throws -> Double {
+    /// The color at a point of a picture. Points are parts of the picture.
+    func color(in picture: NSBitmapImageRep, at point: CGPoint = CGPoint(x: 0.5, y: 0.5)) throws -> HexColor {
         let pixel = try #require(picture.colorAt(x: Int(CGFloat(picture.pixelsWide) * point.x),
                                                  y: Int(CGFloat(picture.pixelsHigh) * point.y)))
-        let found = [pixel.redComponent, pixel.greenComponent, pixel.blueComponent].map(Double.init)
-        return zip(found, color.components).map { abs($0 - $1) }.max() ?? 1
+        return HexColor([pixel.redComponent, pixel.greenComponent, pixel.blueComponent].reduce(0) { value, part in
+            value << 8 | UInt32((part * 255).rounded())
+        })
+    }
+
+    /// How a color differs from one in a picture, in the worst channel, from 0 to 1.
+    func difference(_ picture: NSBitmapImageRep, at point: CGPoint = CGPoint(x: 0.5, y: 0.5),
+                    from color: HexColor) throws -> Double {
+        let found = try self.color(in: picture, at: point)
+        return zip(found.components, color.components).map { abs($0 - $1) }.max() ?? 1
     }
 
     /// The same for a view, drawn at a size.
