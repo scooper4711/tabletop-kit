@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- In a painted form, a row that is nothing but quiet or accent text (`quiet()`, `skinInk(_:flat:)`) takes its section's ink, not the background's, which was pale on Parchment's paper
+
 ## [1.41.3] - 2026-12-15
 
 ### Fixed

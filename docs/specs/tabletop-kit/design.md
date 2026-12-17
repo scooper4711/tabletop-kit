@@ -405,6 +405,13 @@ everything about campaigns and fights stay in Turnkeeper.
   padding; a menu by a hidden menu, which on the Mac has an arrow. The hidden ones take no taps and no shortcuts.
 - `skinInk(_:flat:)` gives text a face's secondary or accent ink. It has to be asked for: a `Text`'s own
   `.foregroundStyle(.secondary)` is half the primary ink whatever levels it inherits, and a `Link` ignores the tint.
+  The ink is a style (`SkinRoleInk`) that looks up `\.skinInk` where the text is drawn, not where it was asked for
+  (tabletop-kit#196). A form finds its rows by running the bodies of the views that make them, in the form's own
+  environment: on the Mac before a section's `GroupBox` is around them, and anywhere when the rows are taken apart
+  (`Group(subviews:)`) before each gets its face. A row that is itself `quiet()` or `skinInk(_:flat:)` would pick the
+  background's ink there. Painted or flat is still decided where it was asked for, which is the same on both. A
+  view of an app's own that reads `\.skinInk` or the color scheme in its body, as a whole row, still gets the
+  form's.
 - A face sets one foreground level, the primary ink. With a second, macOS fills bordered buttons and pop-ups with it,
   under text in the first. A face that doesn't shadow its text has no shadow effect at all, as a panel may hold a web
   view or a whole page.

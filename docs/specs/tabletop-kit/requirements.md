@@ -157,7 +157,8 @@ share. It contains no Paizo art or text.
   doesn't report that group's pieces as missing. An app can ask which pieces a skin lacks.
 - R5a.23 A grouped form keeps the system's rows, swipe actions, reordering and VoiceOver; painted, each of its sections
   has an edge's face, as one piece however many rows it holds, on the iPad, the iPhone and the Mac. Its headers and
-  footers lie on the background and take its ink. Two sections' frames don't touch.
+  footers lie on the background and take its ink. A row takes its section's ink, also when the row is nothing but
+  quiet or accent text (tabletop-kit#196). Two sections' frames don't touch.
 - R5a.24 The apps share a page's helpers (tabletop-kit#152): quiet text in the face's secondary ink; a painted page
   with the skin's background behind it and its bar either in the skin's color or clear; and the system's own look
   for a sheet opened from painted content, in the device's color scheme. Flat, each leaves the page as it is.

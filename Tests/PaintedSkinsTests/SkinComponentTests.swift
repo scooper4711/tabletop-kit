@@ -11,7 +11,22 @@ struct SkinComponentTests {
     /// Draws a view at its size and gives its pixels, in sRGB whatever the Mac's display is in.
     func draw(_ view: some View, size: CGSize) throws -> NSBitmapImageRep {
         let renderer = ImageRenderer(content: view.frame(width: size.width, height: size.height))
-        let image = try #require(renderer.cgImage)
+        return try pixels(of: try #require(renderer.cgImage))
+    }
+
+    /// Draws a view as a window shows it, where a form lays out its sections, and gives its pixels in sRGB.
+    func display(_ view: some View, size: CGSize) throws -> NSBitmapImageRep {
+        let window = NSWindow(contentRect: CGRect(origin: .zero, size: size), styleMask: .borderless,
+                              backing: .buffered, defer: false)
+        let hosting = NSHostingView(rootView: view.frame(width: size.width, height: size.height))
+        window.contentView = hosting
+        hosting.layoutSubtreeIfNeeded()
+        let picture = try #require(hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds))
+        hosting.cacheDisplay(in: hosting.bounds, to: picture)
+        return try pixels(of: try #require(picture.cgImage))
+    }
+
+    private func pixels(of image: CGImage) throws -> NSBitmapImageRep {
         let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
         let context = try #require(CGContext(data: nil, width: image.width, height: image.height,
                                              bitsPerComponent: 8, bytesPerRow: 0, space: space,
@@ -138,13 +153,7 @@ struct SkinComponentTests {
             guard skin.id == .parchment, let face = skin.face(.panel) else { return }
             let button = Button(action: {}, label: { Color.clear.frame(width: 60, height: 30) })
                 .buttonStyle(.bordered).skinPanel { $0 }.environment(\.skin, skin)
-            let window = NSWindow(contentRect: CGRect(origin: .zero, size: box), styleMask: .borderless,
-                                  backing: .buffered, defer: false)
-            let hosting = NSHostingView(rootView: button.frame(width: box.width, height: box.height))
-            window.contentView = hosting
-            hosting.layoutSubtreeIfNeeded()
-            let picture = try #require(hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds))
-            hosting.cacheDisplay(in: hosting.bounds, to: picture)
+            let picture = try display(button, size: box)
             for ink in face.ink.all { #expect(try difference(picture, from: ink) > 0.15) }
         }
     }
