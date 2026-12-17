@@ -39,7 +39,7 @@ public struct WarhornCatalog: AdventureSearching {
         self.http = http
     }
 
-    @available(*, deprecated, message: "Sends no app name: use init(http: URLSessionHTTPClient(appName:)) (tabletop-kit#175)")
+    @available(*, deprecated, message: "Sends no app name: use init(http:) with URLSessionHTTPClient(appName:)")
     public init() {
         self.init(http: URLSessionHTTPClient(session: URLSessionHTTPClient.ephemeralSession()))
     }

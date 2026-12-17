@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `TablesideUserAgent`: the suite's User-Agent, `<App>/<version> (Tableside Toolkit; +https://www.tablesidetoolkit.com)`, for a request's header or a web view's `applicationNameForUserAgent`
+- `URLSessionHTTPClient(appName:)` names the app on every request it sends, as the suite asks of every request to an outside service (Warhorn, Paizo's covers)
+
+### Deprecated
+
+- `URLSessionHTTPClient()` and `WarhornCatalog()` without arguments: they send no app name. Use `URLSessionHTTPClient(appName:)`
+
 ### Fixed
 
 - A document chosen from Photos or Files on iPad and iPhone reaches the app only once the picker has gone, so an alert or sheet the app presents then is no longer lost
