@@ -451,6 +451,9 @@ everything about campaigns and fights stay in Turnkeeper.
 - `SkinPage.swift` holds the page's helpers (R5a.24). `quiet()` is `skinInk(.secondary)`, `.secondary` in Flat.
   `skinnedPage(bar:)` hides the scroll background and puts `SkinBackground` behind the page; `.painted` fills the
   navigation bar (the Mac's window toolbar) with the bar face's ground, `.clear` leaves it clear in light ink on iOS.
+  Neither sets a tint. Still, in the painted style, sheets opened from a toolbar menu inherit a light tint; reset it
+  with `.tint(nil)`, or with `systemLook()`, which does (seen on an iPhone in chronicle-keeper#166, from a menu
+  outside every face; the accounts spec has what is known about its source).
   `systemLook()` gives a sheet Flat, no skin ink, no foreground style, no tint, and the color scheme that
   `recordingDeviceColorScheme()` kept in `\.deviceColorScheme` above the face; with none kept, the one it is in.
   The face's ink is taken away with `foregroundColor(nil)`, the one call that removes a foreground style instead of
