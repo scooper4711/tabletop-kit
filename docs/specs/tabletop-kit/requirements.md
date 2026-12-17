@@ -173,6 +173,10 @@ share. It contains no Paizo art or text.
   menu, beside the Accounts item (#190) when the app has one. It is offered only when a painted skin's art is all
   there. It is one setting for the whole app, kept under the app's key (Painted when never set), and takes effect
   without a restart.
+- R5a.27 A painted page built of the system's `Form` or `List` (tabletop-kit#202, from Turnkeeper's #336) shares its
+  helpers through the kit. A skin has a palette for what such a page draws beyond its faces: danger ink on a section,
+  a destructive button's plate and its ink, the chosen chip, and the line under a bar and a section's header, which
+  only Starship draws. Each reads at 4.5 to 1 where it is used. Flat has no palette: the system's own colors are used.
 
 ## R6a Empty window (`AppNotices`)
 - R6a.1 A newly opened window of Pluck and Mapsmith, before a file is open, shows the same view: a title, the

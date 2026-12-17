@@ -476,6 +476,10 @@ everything about campaigns and fights stay in Turnkeeper.
   items, on the Mac and, if the app wants, in an iPad's menu bar. The app reads the style for its skin with
   `@AppStorage(setting)`, the kit's initializer that the picker uses too, so the two can't disagree on the key or
   the standard style.
+- `SkinPalette.swift` holds a skin's palette (R5a.27). `SkinPalette.of(_:)` gives one per look and `Skin.palette`
+  reads it; they are fixed per look rather than faces in the tables, since no app changes them. Flat's is nil, not
+  the system's colors: those change with the light and dark appearance, which a `HexColor` can't. `palette` is
+  `@_disfavoredOverload`, so Turnkeeper's own `Skin.palette`, of its own type, stays the one its code calls.
 
 ## About screen (`AppNotices`)
 - `AboutInfo` holds what differs per app: its name, a one-line description, credits and a contact link. It builds
