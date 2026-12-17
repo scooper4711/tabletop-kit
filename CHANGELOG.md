@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `scripts/run-ipad-uitests.sh`, one UI-test runner for every app's iPad or iPhone simulator, in place of each app's own copy. A caller's `CI_SIMULATOR=/nonexistent` now takes effect, so a run on a CI Mac can use a simulator of its own
+
 ## [1.41.3] - 2026-12-15
 
 ### Fixed
