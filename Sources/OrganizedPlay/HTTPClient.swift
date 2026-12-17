@@ -1,4 +1,5 @@
 import Foundation
+import TablesideShared
 
 public struct HTTPResponse: Sendable {
     public let data: Data
@@ -19,11 +20,32 @@ public protocol HTTPClient: Sendable {
 
 /// `HTTPClient` backed by a `URLSession`. By default the session is ephemeral: its cookies, such as a paizo.com
 /// sign-in, and its cache stay in memory and are never written to disk or sent with another client's requests.
+/// Made with the app's name, it names the app on every request (`TablesideUserAgent`).
 public struct URLSessionHTTPClient: HTTPClient {
     private let session: URLSession
+    /// Headers set on each request that doesn't set them itself.
+    private let headers: [String: String]
 
-    public init(session: URLSession = URLSessionHTTPClient.ephemeralSession()) {
+    /// A client of an ephemeral session that sends `TablesideUserAgent.forRunningApp(named: appName)`.
+    public init(appName: String) {
+        self.init(session: Self.ephemeralSession(), userAgent: TablesideUserAgent.forRunningApp(named: appName))
+    }
+
+    /// A client of `session` that sends `userAgent`.
+    public init(session: URLSession, userAgent: String) {
         self.session = session
+        headers = ["User-Agent": userAgent]
+    }
+
+    /// A client of `session` that sends the session's own User-Agent.
+    public init(session: URLSession) {
+        self.session = session
+        headers = [:]
+    }
+
+    @available(*, deprecated, message: "Sends no app name: use init(appName:) (tabletop-kit#175)")
+    public init() {
+        self.init(session: Self.ephemeralSession())
     }
 
     /// A session of its own that keeps cookies in memory only and caches nothing.
@@ -35,6 +57,10 @@ public struct URLSessionHTTPClient: HTTPClient {
     }
 
     public func send(_ request: URLRequest) async throws -> HTTPResponse {
+        var request = request
+        for (field, value) in headers where request.value(forHTTPHeaderField: field) == nil {
+            request.setValue(value, forHTTPHeaderField: field)
+        }
         let (data, response) = try await session.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         return HTTPResponse(data: data, statusCode: status, finalURL: response.url)

@@ -35,8 +35,13 @@ public struct WarhornCatalog: AdventureSearching {
 
     private let http: any HTTPClient
 
-    public init(http: any HTTPClient = URLSessionHTTPClient()) {
+    public init(http: any HTTPClient) {
         self.http = http
+    }
+
+    @available(*, deprecated, message: "Sends no app name: use init(http: URLSessionHTTPClient(appName:)) (tabletop-kit#175)")
+    public init() {
+        self.init(http: URLSessionHTTPClient(session: URLSessionHTTPClient.ephemeralSession()))
     }
 
     public func adventures(
