@@ -77,14 +77,58 @@ struct DocumentCaptureDeliveryTests {
         let received = Received()
         let page = try TestPictures.picture(width: 850, height: 1100)
         let make: @Sendable () -> CapturedDocument? = { DocumentPDF.document(ofPictures: [page]) }
-        await DocumentCaptureDelivery.deliver(to: { received.documents.append($0) }, make)
+        await DocumentCaptureDelivery.deliver(to: { received.documents.append($0) }, after: NothingPresented(), make)
         #expect(received.documents.map(\.pageCount) == [1])
     }
 
     @Test func nothingReadableHandsTheAppNothing() async {
         let received = Received()
-        await DocumentCaptureDelivery.deliver(to: { received.documents.append($0) }, { nil })
+        await DocumentCaptureDelivery.deliver(to: { received.documents.append($0) }, after: NothingPresented(), nothing)
         #expect(received.documents.isEmpty)
+    }
+
+    /// A picker that closes after `closesAfter` looks, as UIKit keeps it presented until its dismissal has ended.
+    final class ClosingPicker: PresentationHost {
+        var closesAfter: Int
+        private(set) var looks = 0
+
+        init(closesAfter: Int) { self.closesAfter = closesAfter }
+
+        var isPresenting: Bool {
+            looks += 1
+            return looks <= closesAfter
+        }
+    }
+
+    /// Makes no document, as when nothing chosen is readable.
+    private let nothing: @Sendable () -> CapturedDocument? = { nil }
+    private let quickWait = PresentationWait(interval: .milliseconds(1), limit: .seconds(5))
+
+    @Test func theDocumentWaitsUntilThePickerHasGone() async throws {
+        let picker = ClosingPicker(closesAfter: 3)
+        var looksAtDelivery: [Int] = []
+        let page = try TestPictures.picture(width: 850, height: 1100)
+        let make: @Sendable () -> CapturedDocument? = { DocumentPDF.document(ofPictures: [page]) }
+        await DocumentCaptureDelivery.deliver(to: { _ in looksAtDelivery.append(picker.looks) }, after: picker,
+                                              waiting: quickWait, make)
+        #expect(looksAtDelivery == [4])
+    }
+
+    @Test func aPickerThatNeverGoesDelaysTheDocumentOnlyUntilTheLimit() async throws {
+        let received = Received()
+        let picker = ClosingPicker(closesAfter: .max)
+        let page = try TestPictures.picture(width: 850, height: 1100)
+        let wait = PresentationWait(interval: .milliseconds(1), limit: .milliseconds(30))
+        let make: @Sendable () -> CapturedDocument? = { DocumentPDF.document(ofPictures: [page]) }
+        await DocumentCaptureDelivery.deliver(to: { received.documents.append($0) }, after: picker, waiting: wait, make)
+        #expect(received.documents.count == 1)
+    }
+
+    @Test func nothingReadableDoesNotWaitForThePicker() async {
+        let picker = ClosingPicker(closesAfter: .max)
+        await DocumentCaptureDelivery.deliver(to: { _ in Issue.record("delivered nothing readable") }, after: picker,
+                                              nothing)
+        #expect(picker.looks == 0)
     }
 
     @Test func aDropMakesOneDocumentOfTheAcceptedFiles() async throws {
