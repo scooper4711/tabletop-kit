@@ -1,0 +1,22 @@
+# UI tests: requirements
+
+Shared by the Tableside apps' iPad and iPhone UI-test runs, on a developer's Mac and on the CI Macs (tabletop-kit#86).
+
+- R1 One kit script, `scripts/run-ipad-uitests.sh`, runs any app's UI tests; the app names its project, scheme and
+  UI-test target, and may add its own `xcodebuild` arguments.
+- R2 A run picks its simulator:
+  - R2.1 By default, a device of `SIMULATOR_FAMILY` (iPad, the default, or iPhone) on the newest installed iOS.
+    `DEVICE_KIND` is read as the same setting.
+  - R2.2 `IPAD_SIMULATOR` names the simulator, of either family.
+  - R2.3 With none installed, the run stops, naming the simulator or family it looked for.
+- R3 A run never shares a simulator with another run or keeps what an earlier one saved:
+  - R3.1 Where the CI slot hook is installed, the run borrows its slot's simulator, which the hook resets, and gives it
+    back when the run ends, however it ends.
+  - R3.2 Otherwise it runs on a fresh copy of the chosen simulator, erased first, then shut down and deleted.
+  - R3.3 `CI_SIMULATOR` names the hook; a caller's value overrides the default, so `CI_SIMULATOR=/nonexistent` runs on
+    a copy of one's own on a CI Mac too.
+- R4 `ONLY` names the tests to run, space-separated, within the app's UI-test target; by default all run.
+- R5 The run keeps a result bundle (screen recordings, screenshots) at `RESULT_BUNDLE`, by default
+  `ios/build/UITests.xcresult`, replacing the last one, and names it.
+- R6 The run prints each test's result and each error's whole message; when it fails, it also prints xcodebuild's
+  reasons, and exits with xcodebuild's status.

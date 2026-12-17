@@ -22,7 +22,8 @@ clean:
 
 # Checks the Mac App Store packaging script on a generated trial app, the iCloud entitlements script on a generated
 # app, the library backup scripts on a made-up home folder, the store listing and TestFlight scripts against
-# stand-ins for fastlane and xcodebuild, and the release train in a made-up repository.
+# stand-ins for fastlane and xcodebuild, the UI-test runner against stand-ins for xcrun and xcodebuild, and the
+# release train in a made-up repository.
 test-scripts:
 	scripts/test-package-appstore.sh
 	scripts/test-stamp-sdk.sh
@@ -31,6 +32,7 @@ test-scripts:
 	scripts/test-check-icloud-containers.sh
 	scripts/test-libraries-backup.sh
 	scripts/test-store-scripts.sh
+	scripts/test-run-ipad-uitests.sh
 	ruby scripts/test-testflight-internal.rb
 	ruby scripts/test-ios-store-profiles.rb
 	ruby scripts/test-changelog.rb
