@@ -9,8 +9,9 @@
 # Usage: scripts/backup-libraries.sh [label]
 #   Backups go to $TABLESIDE_BACKUP_ROOT (default ~/TablesideBackups), one folder per run.
 #
-# TABLESIDE_BACKUP_SKIP_PDFS=1  leaves out every PDF (Scrollkeeper's downloads, the art library's source PDFs),
-#                               which can be downloaded again; a restore then lacks them.
+# TABLESIDE_BACKUP_SKIP_PDFS=1  leaves out every PDF (Scrollkeeper's downloads, the art library's source PDFs,
+#                               Turnkeeper's kept forms). A restore keeps the PDFs that are on the Mac, so a PDF
+#                               that isn't there is lost: a download comes again, a scanned form doesn't.
 # TABLESIDE_BACKUP_REMOTE       an rsync destination, "host:/path" or a folder. The finished backup is sent there,
 #                               its files hard-linked to the previous backup's where unchanged, and the local copy is
 #                               removed. Restore by copying a backup back (rsync -a host:/path/<backup> ~/...).
@@ -44,7 +45,7 @@ leave_out_pdfs() {
   local count
   count="$(find "$1" -type f -iname '*.pdf' | wc -l | tr -d ' ')"
   find "$1" -type f -iname '*.pdf' -delete
-  : > "$1/pdfs-left-out"
+  : > "$1/$PDFS_LEFT_OUT_MARKER"
   echo "Left out $count PDFs."
 }
 

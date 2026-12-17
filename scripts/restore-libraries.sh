@@ -6,6 +6,10 @@
 # The folders being replaced are moved aside into the backup's `replaced-<time>` folder rather than deleted, and the
 # backup itself is cloned back, not moved, so it can be restored again after the next test run.
 #
+# A backup made without PDFs (TABLESIDE_BACKUP_SKIP_PDFS=1) keeps the PDFs that are in the folders it replaces: each
+# is cloned back into the restored folder, with its dates, where the backup has no file of that name. A PDF the
+# backup knew of that is no longer on the Mac stays missing.
+#
 # Usage: scripts/restore-libraries.sh [backup-folder] [--yes]
 #   With no folder, restores the latest backup in $TABLESIDE_BACKUP_ROOT (default ~/TablesideBackups).
 set -euo pipefail
@@ -55,6 +59,9 @@ describe_restore() {
   while IFS=$'\t' read -r relative live; do
     echo "  $live"
   done < "$backup/manifest.tsv"
+  if [[ -f "$backup/$PDFS_LEFT_OUT_MARKER" ]]; then
+    echo "This backup has no PDFs: the PDFs in these folders are kept."
+  fi
   if [[ ! -f "$backup/$COMPLETE_MARKER" ]]; then
     echo "This backup doesn't say it is complete, so folders created after it are left in place."
     return 0
@@ -79,11 +86,44 @@ restore_all() {
     restore_item "$backup/$relative" "$live" "$replaced/$relative"
   done < "$backup/manifest.tsv"
   set_aside_created_folders "$backup" "$replaced"
+  UNKEPT_PDFS=0
+  [[ -f "$backup/$PDFS_LEFT_OUT_MARKER" ]] && keep_live_pdfs "$backup" "$replaced"
   # The preferences daemon caches the old values; restarting it makes the apps read the restored plists.
   killall -u "$USER" cfprefsd 2>/dev/null || true
   echo
   echo "Restored. The folders that were replaced are in:"
   echo "  $replaced"
+  if (( UNKEPT_PDFS > 0 )); then
+    echo "restore-libraries: $UNKEPT_PDFS PDFs couldn't be put back; they are still in the folder above." >&2
+    exit 1
+  fi
+}
+
+# Clones the PDFs of every replaced folder back into the restored one, where the backup has no file of that name.
+# Runs after every folder is restored, and one failed copy doesn't stop the rest: UNKEPT_PDFS counts them.
+keep_live_pdfs() {
+  local backup="$1" replaced="$2" relative live pdf target kept=0
+  while IFS=$'\t' read -r relative live; do
+    [[ -d "$replaced/$relative" ]] || continue
+    while IFS= read -r -d '' pdf; do
+      target="$live/${pdf#"$replaced/$relative/"}"
+      [[ -e "$target" ]] && continue
+      if keep_pdf "$pdf" "$target"; then
+        kept=$((kept + 1))
+      else
+        UNKEPT_PDFS=$((UNKEPT_PDFS + 1))
+      fi
+    done < <(find "$replaced/$relative" -type f -iname '*.pdf' -print0)
+  done < "$backup/manifest.tsv"
+  echo "  kept $kept PDFs from this Mac"
+}
+
+# A clone keeps the file's creation date, by which Scrollkeeper tells an outdated download.
+keep_pdf() {
+  local pdf="$1" target="$2"
+  mkdir -p "$(dirname "$target")" && cp -cp "$pdf" "$target" && return 0
+  echo "  couldn't keep $pdf" >&2
+  return 1
 }
 
 # Moves the live folder aside and clones the backup into its place.
