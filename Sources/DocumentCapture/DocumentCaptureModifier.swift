@@ -20,9 +20,14 @@ struct DocumentCaptureModifier: ViewModifier {
     @State private var photos: [PhotosPickerItem] = []
     /// A scan, until the scanner has gone.
     @State private var scanned: CapturedDocument?
+    /// Where the photo and file pickers are presented from, to hand their document over once they have gone.
+    @State private var anchor = PresentationAnchor()
 
     func body(content: Content) -> some View {
         content
+        #if os(iOS)
+            .background { PresentationAnchorView(anchor: anchor).frame(width: 0, height: 0).accessibilityHidden(true) }
+        #endif
             .photosPicker(isPresented: isPresenting(.photos), selection: $photos, maxSelectionCount: nil,
                           selectionBehavior: .ordered, matching: .images)
             .onChange(of: photos) { _, chosen in take(chosen) }
@@ -52,21 +57,21 @@ struct DocumentCaptureModifier: ViewModifier {
     private func take(_ chosen: [PhotosPickerItem]) {
         guard !chosen.isEmpty else { return }
         photos = []
-        let onCapture = onCapture
+        let onCapture = onCapture, anchor = anchor
         Task {
             var pictures: [Data] = []
             for item in chosen {
                 if let data = try? await item.loadTransferable(type: Data.self) { pictures.append(data) }
             }
-            await DocumentCaptureDelivery.deliver(to: onCapture) { [pictures] in
+            await DocumentCaptureDelivery.deliver(to: onCapture, after: anchor) { [pictures] in
                 DocumentPDF.document(ofPictures: pictures)
             }
         }
     }
 
     private func capture(_ make: @escaping @Sendable () -> CapturedDocument?) {
-        let onCapture = onCapture
-        Task { await DocumentCaptureDelivery.deliver(to: onCapture, make) }
+        let onCapture = onCapture, anchor = anchor
+        Task { await DocumentCaptureDelivery.deliver(to: onCapture, after: anchor, make) }
     }
 }
 
@@ -80,12 +85,15 @@ enum DocumentCaptureDelivery {
         !isPresented && request == kind ? nil : request
     }
 
-    /// Makes the document off the main thread, and hands it to the app when there is one.
+    /// Makes the document off the main thread and, when there is one, hands it to the app once `host` presents
+    /// nothing more: the picker has gone, so the app can present its own alert or sheet.
+    @MainActor
     static func deliver(
-        to onCapture: @escaping @MainActor (CapturedDocument) -> Void,
-        _ make: @escaping @Sendable () -> CapturedDocument?
+        to onCapture: @escaping @MainActor (CapturedDocument) -> Void, after host: PresentationHost,
+        waiting wait: PresentationWait = PresentationWait(), _ make: @escaping @Sendable () -> CapturedDocument?
     ) async {
         guard let document = await Task.detached(priority: .userInitiated, operation: make).value else { return }
-        await onCapture(document)
+        await wait.untilClosed(host)
+        onCapture(document)
     }
 }

@@ -24,7 +24,11 @@ extension DocumentCaptureSources {
     ) -> Task<Void, Never>? {
         let accepted = acceptedFiles(urls)
         guard !accepted.isEmpty else { return nil }
-        return Task { await DocumentCaptureDelivery.deliver(to: onDrop) { DocumentPDF.document(from: accepted) } }
+        return Task {
+            await DocumentCaptureDelivery.deliver(to: onDrop, after: NothingPresented()) {
+                DocumentPDF.document(from: accepted)
+            }
+        }
     }
 
     /// The files whose kind, from their name, the sources accept, in order.

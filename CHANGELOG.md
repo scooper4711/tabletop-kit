@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A document chosen from Photos or Files on iPad and iPhone reaches the app only once the picker has gone, so an alert or sheet the app presents then is no longer lost
 - `scripts/run-ipad-uitests.sh` no longer picks an iPad mini because it is listed last: it takes the iPad (A16) on the newest iOS, or another iPad there, and a mini only where there is no other. It prints the simulator's name and iOS version
 
 ## [1.42.0] - 2026-12-17
