@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `scripts/run-ipad-uitests.sh` no longer picks an iPad mini because it is listed last: it takes the iPad (A16) on the newest iOS, or another iPad there, and a mini only where there is no other. It prints the simulator's name and iOS version
+
 ## [1.42.0] - 2026-12-17
 
 ### Added

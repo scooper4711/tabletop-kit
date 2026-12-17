@@ -28,6 +28,7 @@ EOF
 cat > "$DIR/ci-hook" <<'EOF'
 #!/bin/sh
 echo "hook $*" >> "$CALLS"
+[ -z "${HOOK_FAILS:-}" ] || exit 1
 [ "$1" = checkout ] && echo "${SLOT_DEVICE-SLOT-1}"
 exit 0
 EOF
@@ -48,7 +49,7 @@ printf '%s\n' "Test Case '-[A testOne]' started." "Test Case '-[A testOne]' pass
 export PATH="$DIR/bin:$PATH" CALLS DEVICES="$DIR/devices.json" XCODEBUILD_OUTPUT="$DIR/passed.log"
 export CI_SIMULATOR=/nonexistent
 unset IPAD_SIMULATOR SIMULATOR_FAMILY DEVICE_KIND ONLY DERIVED_DATA RESULT_BUNDLE SLOT_DEVICE CLONE_FAILS \
-    XCODEBUILD_STATUS
+    HOOK_FAILS XCODEBUILD_STATUS
 
 # Usage: run [args...]; runs the script in the stand-in app folder with the app's usual arguments, or the ones given,
 # keeping its output in OUTPUT and its status in STATUS.
@@ -70,6 +71,8 @@ run
 check "a run passes" '[[ $STATUS -eq 0 && "$OUTPUT" == *"testOne]'"'"' passed"* ]]'
 check "a test's start isn't printed" '[[ "$OUTPUT" != *started* ]]'
 check "the newest iOS's iPad is copied" 'called "xcrun simctl clone IPAD-26 UI tests"'
+check "its name and iOS version are printed" \
+    '[[ "$OUTPUT" == *"The simulator chosen is iPad Pro 13-inch (M4) on iOS 26.2."* ]]'
 check "the copy is erased first" 'called "xcrun simctl erase COPY-1"'
 check "and shut down and deleted afterward" \
     'called "xcrun simctl shutdown COPY-1" && called "xcrun simctl delete COPY-1"'
@@ -91,6 +94,31 @@ check "even an iPhone" 'called "xcrun simctl clone IPHONE-18 "'
 IPAD_SIMULATOR="iPad Mini" run
 check "a simulator that isn't installed is refused by name" \
     '[[ $STATUS -eq 1 && "$OUTPUT" == *"no simulator named \"iPad Mini\""* ]] && ! called xcodebuild'
+
+cat > "$DIR/minis.json" <<'EOF'
+{"devices": {
+  "com.apple.CoreSimulator.SimRuntime.iOS-18-5": [{"name": "iPad (A16)", "udid": "A16-18"}],
+  "com.apple.CoreSimulator.SimRuntime.iOS-27-2": [
+    {"name": "iPad (A16)", "udid": "A16-27"},
+    {"name": "iPad Pro 13-inch (M5)", "udid": "PRO-27"},
+    {"name": "iPad mini (A20 Pro)", "udid": "MINI-27"}]
+}}
+EOF
+DEVICES="$DIR/minis.json" run
+check "the iPad (A16) is taken before a Pro, and before a mini listed last" 'called "xcrun simctl clone A16-27 "'
+IPAD_SIMULATOR="iPad mini (A20 Pro)" DEVICES="$DIR/minis.json" run
+check "IPAD_SIMULATOR can still name the mini" 'called "xcrun simctl clone MINI-27 "'
+grep -v '"A16-27"' "$DIR/minis.json" > "$DIR/no-new-a16.json"
+DEVICES="$DIR/no-new-a16.json" run
+check "another iPad on the newest iOS is taken before an iPad (A16) on an older one" \
+    'called "xcrun simctl clone PRO-27 "'
+grep -v -e '"A16-27"' -e '"PRO-27"' "$DIR/minis.json" > "$DIR/new-mini.json"
+DEVICES="$DIR/new-mini.json" run
+check "a mini comes last, even on a newer iOS" 'called "xcrun simctl clone A16-18 "'
+grep -v -e '"A16-' -e '"PRO-27"' "$DIR/minis.json" > "$DIR/only-mini.json"
+DEVICES="$DIR/only-mini.json" run
+check "a mini is taken where it is the only iPad" 'called "xcrun simctl clone MINI-27 "'
+
 echo '{"devices": {}}' > "$DIR/none.json"
 DEVICES="$DIR/none.json" run
 check "no simulator of the family is refused" '[[ $STATUS -eq 1 && "$OUTPUT" == *"no iPad simulator is installed."* ]]'
@@ -113,6 +141,9 @@ check "it runs on it, uncopied" 'called "id=SLOT-1 " && ! called "simctl clone" 
 check "and gives it back" 'called "hook checkin SLOT-1"'
 CI_SIMULATOR="$DIR/ci-hook" SLOT_DEVICE="" run
 check "a hook that lends none leaves a copy of one's own" 'called "hook checkout" && called "xcrun simctl clone IPAD-26 "'
+CI_SIMULATOR="$DIR/ci-hook" HOOK_FAILS=1 run
+check "a hook that fails stops the run" \
+    '[[ $STATUS -eq 1 && "$OUTPUT" == *"ci-hook failed."* ]] && ! called xcodebuild && ! called "simctl clone"'
 # Not run without CI_SIMULATOR: on a CI Mac that would borrow a real simulator.
 check "CI_SIMULATOR defaults to toolkit-ci-runner's hook, and a caller's value overrides it" \
     'grep -qF "CI_SIMULATOR:-/usr/local/libexec/ci-slots/simulator.sh" "$SCRIPT"'

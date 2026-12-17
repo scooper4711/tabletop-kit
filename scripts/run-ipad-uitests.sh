@@ -17,7 +17,7 @@
 # reasons are printed: a test that never reports, because the app or the runner died, is named only there.
 #
 # IPAD_SIMULATOR    name of the simulator to copy, of either family (default: a SIMULATOR_FAMILY device on the newest
-#                   iOS installed)
+#                   iOS installed: the iPad (A16) if there is one, and an iPad mini only where there is no other iPad)
 # SIMULATOR_FAMILY  iPad (the default) or iPhone; DEVICE_KIND, Turnkeeper's older name for it, is read too
 # ONLY              tests to run, space-separated, such as "LayoutUITests/testEmptyWindowInPortrait" (default: all)
 # CI_SIMULATOR      the CI slot hook (default: toolkit-ci-runner's); set it to /nonexistent on a CI Mac to run on a
@@ -41,11 +41,15 @@ main() {
     DERIVED_DATA="${DERIVED_DATA:-ios/build}"
     RESULT="${RESULT_BUNDLE:-$DERIVED_DATA/UITests.xcresult}"
 
-    SOURCE="$(simulator_id)"
-    [ -n "$SOURCE" ] || fail "$(missing_simulator)"
+    CHOSEN="$(chosen_simulator)"
+    [ -n "$CHOSEN" ] || fail "$(missing_simulator)"
+    SOURCE="${CHOSEN%% *}"
+    echo "The simulator chosen is ${CHOSEN#* }."
+    DEVICE="" IS_BORROWED=""
     LOG="$(mktemp)"
-    take_simulator
+    trap clean_up EXIT
     trap 'exit 1' INT TERM
+    take_simulator
     run_tests "$@"
 }
 
@@ -62,9 +66,10 @@ missing_simulator() {
     fi
 }
 
-# Prints the identifier of the simulator named by IPAD_SIMULATOR, or otherwise of a FAMILY device on the newest
-# installed iOS version; nothing when there is none.
-simulator_id() {
+# Prints the identifier, name and iOS version of the simulator named by IPAD_SIMULATOR, or otherwise of a FAMILY
+# device on the newest installed iOS; nothing when there is none. An iPad mini is so narrow that an app may lay itself
+# out differently, so it comes last, even behind an older iOS.
+chosen_simulator() {
     xcrun simctl list devices available --json | WANTED="${IPAD_SIMULATOR:-}" FAMILY="$FAMILY" /usr/bin/python3 -c '
 import json
 import os
@@ -80,48 +85,55 @@ def version(runtime):
     return [int(part) for part in digits if part.isdigit()]
 
 
+def rank(candidate):
+    installed, device = candidate
+    if family != "iPad":
+        return (installed,)
+    return ("mini" not in device["name"], installed, device["name"] == "iPad (A16)")
+
+
 candidates = [
     (version(runtime), device)
     for runtime, devices in runtimes.items() if "iOS" in runtime
     for device in devices
     if (device["name"] == wanted if wanted else device["name"].startswith(family))
 ]
-candidates.sort(key=lambda pair: pair[0])
-print(candidates[-1][1]["udid"] if candidates else "")
+candidates.sort(key=rank)
+if candidates:
+    installed, device = candidates[-1]
+    print(device["udid"], device["name"], "on iOS", ".".join(map(str, installed)))
 '
 }
 
 # Sets DEVICE: the CI slot's simulator where the hook is installed and lends one, otherwise a fresh copy of SOURCE.
 take_simulator() {
-    DEVICE=""
     if [ -x "$CI_SIMULATOR" ]; then
-        DEVICE="$("$CI_SIMULATOR" checkout "$SOURCE")" || fail "the CI slot hook $CI_SIMULATOR lent no simulator."
+        IS_BORROWED=yes
+        DEVICE="$("$CI_SIMULATOR" checkout "$SOURCE")" || fail "the CI slot hook $CI_SIMULATOR failed."
     fi
     if [ -n "$DEVICE" ]; then
-        trap give_back EXIT
         echo "Running the UI tests on simulator $DEVICE, this CI slot's (kept booted, reset)..."
     else
+        IS_BORROWED=""
         DEVICE="$(xcrun simctl clone "$SOURCE" "UI tests $$")" \
             || fail "simulator $SOURCE couldn't be copied (is it booted?)."
-        trap remove_copy EXIT
         xcrun simctl erase "$DEVICE"
         echo "Running the UI tests on simulator $DEVICE, a fresh copy of $SOURCE..."
     fi
 }
 
-# Called from the EXIT trap that take_simulator sets.
+# Gives a borrowed simulator back, or deletes the copy. main sets it as the EXIT trap before there is a simulator, so
+# a run that is stopped while taking one doesn't leave it behind.
 # shellcheck disable=SC2329
-give_back() {
-    "$CI_SIMULATOR" checkin "$DEVICE" >/dev/null 2>&1 || true
+clean_up() {
     rm -f "$LOG"
-}
-
-# Called from the EXIT trap that take_simulator sets.
-# shellcheck disable=SC2329
-remove_copy() {
-    xcrun simctl shutdown "$DEVICE" >/dev/null 2>&1 || true
-    xcrun simctl delete "$DEVICE" >/dev/null 2>&1 || true
-    rm -f "$LOG"
+    [ -n "$DEVICE" ] || return 0
+    if [ -n "$IS_BORROWED" ]; then
+        "$CI_SIMULATOR" checkin "$DEVICE" >/dev/null 2>&1 || true
+    else
+        xcrun simctl shutdown "$DEVICE" >/dev/null 2>&1 || true
+        xcrun simctl delete "$DEVICE" >/dev/null 2>&1 || true
+    fi
 }
 
 run_tests() {
