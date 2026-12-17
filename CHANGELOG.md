@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `scripts/run-ipad-uitests.sh`, one UI-test runner for every app's iPad or iPhone simulator, in place of each app's own copy. A caller's `CI_SIMULATOR=/nonexistent` now takes effect, so a run on a CI Mac can use a simulator of its own
+- `SkinPalette` and `Skin.palette`: the colors a painted page adds to a skin's faces, for destructive controls, a chosen chip and Starship's line under a bar, each readable at 4.5 to 1
+- `paintedPage(_:)` and `paintedSheet(_:)`: paint a `Form` or `List` page or sheet in the skin, with its bar on iPad and iPhone (a `List` stays the system's on the Mac), and `@PageSkin` and `PageSkinReader` for the views on it
+- Painted page controls: `paintedLabel()`, `paintedValue()`, `paintedAccent(font:)`, `paintedField()`, `paintedMenu()`, `paintedPrompt(on:)`, `paintedButton(_:)`, `paintedDanger()`, `PaintedLabeledValue`, `PaintedLevelBox`, `PaintedToggle`, `PaintedMenuTitle`, `MenuChevron` and `PaintedBarItem`, whose Cancel and Save are no longer cut short in a painted sheet's bar on iOS 26
 
 ### Fixed
 

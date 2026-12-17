@@ -173,6 +173,19 @@ share. It contains no Paizo art or text.
   menu, beside the Accounts item (#190) when the app has one. It is offered only when a painted skin's art is all
   there. It is one setting for the whole app, kept under the app's key (Painted when never set), and takes effect
   without a restart.
+- R5a.27 A painted page built of the system's `Form` or `List` (tabletop-kit#202, from Turnkeeper's #336) shares its
+  helpers through the kit. A skin has a palette for what such a page draws beyond its faces: danger ink on a section,
+  a destructive button's plate and its ink, the chosen chip, and the line under a bar and a section's header, which
+  only Starship draws. Each reads at 4.5 to 1 where it is used. Flat has no palette: the system's own colors are used.
+- R5a.28 An app marks a `Form` or `List` as a painted page or sheet. It gets the skin's ground, its sections as faces,
+  and on iOS the skin's bar, with the title inline; a sheet's own background takes the ground's color. A `List` is
+  painted on iOS only: on the Mac it keeps the system's look. The page's helpers paint by the page's skin, so a view
+  that only inherits a skin, such as a sheet opened from painted content, stays as it was, and Flat changes nothing.
+- R5a.29 A painted page's controls: a row's label in the face's accent and its value in full ink, a label and value
+  read by VoiceOver as one element, a control the system tints in the accent, a text field in the skin's well with
+  its prompt in the well's quiet ink in italics, a menu as accent text with a chevron, a switch, a level in the
+  number box, a button on the skin's plate (a destructive one on the palette's darker plate in its red ink), a
+  remove control in the palette's red, and a sheet's bar button as wide as its words. Flat, each is the system's own.
 
 ## R6a Empty window (`AppNotices`)
 - R6a.1 A newly opened window of Pluck and Mapsmith, before a file is open, shows the same view: a title, the
