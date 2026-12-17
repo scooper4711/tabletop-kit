@@ -6,9 +6,11 @@ Shared by the Tableside apps' iPad and iPhone UI-test runs, on a developer's Mac
   UI-test target, and may add its own `xcodebuild` arguments.
 - R2 A run picks its simulator:
   - R2.1 By default, a device of `SIMULATOR_FAMILY` (iPad, the default, or iPhone) on the newest installed iOS.
-    `DEVICE_KIND` is read as the same setting.
+    `DEVICE_KIND` is read as the same setting. Of the iPads on that iOS, the iPad (A16) if it is there; an iPad mini
+    only where no other iPad is installed on any iOS.
   - R2.2 `IPAD_SIMULATOR` names the simulator, of either family.
   - R2.3 With none installed, the run stops, naming the simulator or family it looked for.
+  - R2.4 The run prints the chosen simulator's name and iOS version.
 - R3 A run never shares a simulator with another run or keeps what an earlier one saved:
   - R3.1 Where the CI slot hook is installed, the run borrows its slot's simulator, which the hook resets, and gives it
     back when the run ends, however it ends.
