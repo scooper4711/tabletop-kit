@@ -99,7 +99,8 @@ check "the replaced copy keeps its PDFs" \
   '[[ -n "$(find "$NO_PDFS" -path "*replaced-*" -name "It'"'"'s a book.pdf")" ]]'
 sleep 1
 OUTPUT="$(scripts/restore-libraries.sh "$NO_PDFS" --yes)"
-check "a second restore keeps them too"  '[[ "$OUTPUT" == *"kept 2 PDFs"* && "$(cat "$BOOK")" == "a downloaded book" ]]'
+check "a second restore keeps them too" \
+  '[[ "$OUTPUT" == *"kept 2 PDFs"* && "$(cat "$BOOK")" == "a downloaded book" ]]'
 scripts/backup-libraries.sh with-pdfs > /dev/null
 WITH_PDFS="$(find "$TABLESIDE_BACKUP_ROOT" -mindepth 1 -maxdepth 1 -name '*-with-pdfs')"
 write "$BOOK" "downloaded again"
