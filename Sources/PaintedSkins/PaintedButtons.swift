@@ -61,7 +61,8 @@ private struct PaintedButton: ViewModifier {
 }
 
 /// The kit's plate with the label in an ink of its own: a plate's own ink is white. The button underneath stays the
-/// kit's painted one, so its size, its pressed and disabled looks and its outline are the same. It is a second
+/// kit's painted one, so its size, its pressed look and its outline are the same. Disabled, it has no plate, so the
+/// label takes the kit's disabled ink instead of the one made for the plate (tabletop-kit#197). It is a second
 /// `Button` made inside the style: if a UI test stops finding such a button by its identifier, look here first.
 private struct InkedPlateStyle: PrimitiveButtonStyle {
     let role: SkinButtonRole
@@ -69,9 +70,24 @@ private struct InkedPlateStyle: PrimitiveButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         Button(role: configuration.role, action: configuration.trigger) {
-            configuration.label.foregroundStyle(ink)
+            PlateInkedLabel(label: configuration.label, ink: ink)
         }
         .skinButton(role) { $0 }
+    }
+}
+
+/// A label in the plate's ink while its button can be used; otherwise as it is, for the disabled look to ink.
+private struct PlateInkedLabel: View {
+    let label: PrimitiveButtonStyleConfiguration.Label
+    let ink: Color
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        if isEnabled {
+            label.foregroundStyle(ink)
+        } else {
+            label
+        }
     }
 }
 

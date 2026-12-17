@@ -200,8 +200,23 @@ private struct PaintedMenuLabel: View {
             #endif
         }
         .font(PaintedType.label)
-        .foregroundStyle(ink?.accent.color ?? .accentColor)
-        .opacity(isEnabled ? (configuration.isPressed ? 0.6 : 1) : 0.5)
+        .modifier(PaintedMenuInk(accent: ink?.accent.color ?? .accentColor, isEnabled: isEnabled))
+        .opacity(configuration.isPressed ? 0.6 : 1)
         .contentShape(Rectangle())
+    }
+}
+
+/// A menu's ink: the accent, or while it can't be used the kit's disabled ink, which reads on the face where a
+/// faded accent wouldn't (tabletop-kit#197).
+private struct PaintedMenuInk: ViewModifier {
+    let accent: Color
+    let isEnabled: Bool
+
+    func body(content: Content) -> some View {
+        if isEnabled {
+            content.foregroundStyle(accent)
+        } else {
+            content.foregroundStyle(SkinUnavailableInk())
+        }
     }
 }

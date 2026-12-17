@@ -63,6 +63,18 @@ struct PaintedControlsTests {
         }
     }
 
+    @Test("A disabled destructive button and menu take the face's quiet ink, not the plate's or a faded accent")
+    func disabledInks() throws {
+        try withPageSkins { (skin: Skin) throws in
+            let face = try #require(skin.face(.panel))
+            let destructive = Button {} label: { Rectangle() }.paintedButton(.destructive).disabled(true)
+            #expect(try difference(destructive, on: skin, from: face.ink.secondary) < 0.03, "\(skin.id)")
+            let menu = Button {} label: { Rectangle() }.paintedMenu().disabled(true)
+            #expect(try difference(menu, on: skin, from: face.ink.secondary) < 0.03, "\(skin.id)")
+            #expect(Contrast.ratio(face.ink.secondary, face.ground) >= Contrast.readable, "\(skin.id)")
+        }
+    }
+
     @Test("Off a painted page the inks are the app's own")
     func unpainted() throws {
         try withPageSkins { (skin: Skin) throws in
