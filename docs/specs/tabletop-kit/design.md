@@ -487,6 +487,16 @@ everything about campaigns and fights stay in Turnkeeper.
   `recordingDeviceColorScheme()` and `\.isOnPaintedPage`. The app sets `\.skin` above them; Turnkeeper's own
   `paintedPage()` adds its game's skin around the kit's. `@PageSkin` is `PageSkin.resolve(_:isOnPaintedPage:)`: the
   environment's skin on a marked page, unless Flat. `PageSkinReader` hands it to a closure.
+- `PaintedControls.swift`, `PaintedRows.swift` and `PaintedButtons.swift` hold the controls (R5a.29), each painting
+  by `@PageSkin` and returning its content off a painted page. Inks come from `\.skinInk`, which the section's face
+  sets. `PaintedType` is Roboto Condensed Bold (BattleCards' font, named by its PostScript name since PaintedSkins
+  doesn't import BattleCards), 17 points on iOS and 13 on the Mac; an app that doesn't bundle it gets the system's.
+  The choices are functions the tests call: `PaintedAccentFont.font`, `PaintedInk.prompt(on:)`, and
+  `PaintedButtonKind.role(in:)` and `ink(in:)`. A destructive or danger button is a second `Button` made inside a
+  `PrimitiveButtonStyle`, since a destructive button's red comes from its style. `paintedMenu()` gives a `Menu` the
+  button menu style and a `ButtonStyle` that draws the Mac's chevron; on iOS the label brings `MenuChevron`.
+  `PaintedBarItem` hides iOS 26's shared glass background behind a painted item and fixes its size. Every public
+  `View` and `Text` extension is `@_disfavoredOverload`: Turnkeeper's own copies keep compiling until it drops them.
 
 ## About screen (`AppNotices`)
 - `AboutInfo` holds what differs per app: its name, a one-line description, credits and a contact link. It builds

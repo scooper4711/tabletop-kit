@@ -181,6 +181,11 @@ share. It contains no Paizo art or text.
   and on iOS the skin's bar, with the title inline; a sheet's own background takes the ground's color. A `List` is
   painted on iOS only: on the Mac it keeps the system's look. The page's helpers paint by the page's skin, so a view
   that only inherits a skin, such as a sheet opened from painted content, stays as it was, and Flat changes nothing.
+- R5a.29 A painted page's controls: a row's label in the face's accent and its value in full ink, a label and value
+  read by VoiceOver as one element, a control the system tints in the accent, a text field in the skin's well with
+  its prompt in the well's quiet ink in italics, a menu as accent text with a chevron, a switch, a level in the
+  number box, a button on the skin's plate (a destructive one on the palette's darker plate in its red ink), a
+  remove control in the palette's red, and a sheet's bar button as wide as its words. Flat, each is the system's own.
 
 ## R6a Empty window (`AppNotices`)
 - R6a.1 A newly opened window of Pluck and Mapsmith, before a file is open, shows the same view: a title, the
