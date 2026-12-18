@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.43.0] - 2026-12-18
+
 ### Added
 
 - `TablesideUserAgent`: the suite's User-Agent, `<App>/<version> (Tableside Toolkit; +https://www.tablesidetoolkit.com)`, for a request's header or a web view's `applicationNameForUserAgent`
@@ -15,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Deprecated
 
 - `URLSessionHTTPClient()` and `WarhornCatalog()` without arguments: they send no app name. Use `URLSessionHTTPClient(appName:)`
+
+[1.43.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.43.0
 
 ## [1.42.1] - 2026-12-17
 
