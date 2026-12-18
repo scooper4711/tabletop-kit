@@ -28,7 +28,7 @@ struct PresentationWait {
     func untilClosed(_ host: PresentationHost) async {
         let clock = ContinuousClock()
         let deadline = clock.now.advanced(by: limit)
-        while host.isPresenting, clock.now < deadline {
+        while !Task.isCancelled, host.isPresenting, clock.now < deadline {
             try? await clock.sleep(for: interval)
         }
     }
