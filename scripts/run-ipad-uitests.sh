@@ -80,27 +80,38 @@ family = os.environ["FAMILY"]
 runtimes = json.load(sys.stdin)["devices"]
 
 
+# A runtime is iOS-27-2, or one made for a device, such as iOS-27-2-iPhone19-4: its version stops at the first part
+# that is not a number (#215).
 def version(runtime):
-    digits = runtime.rsplit("iOS-", 1)[-1].split("-")
-    return [int(part) for part in digits if part.isdigit()]
+    installed = []
+    for part in runtime.rsplit("iOS-", 1)[-1].split("-"):
+        if not part.isdigit():
+            break
+        installed.append(int(part))
+    return installed
 
 
+def is_plain(runtime):
+    return all(part.isdigit() for part in runtime.rsplit("iOS-", 1)[-1].split("-"))
+
+
+# Among equal versions, the plain runtime comes before one made for a device.
 def rank(candidate):
-    installed, device = candidate
+    installed, plain, device = candidate
     if family != "iPad":
-        return (installed,)
-    return ("mini" not in device["name"], installed, device["name"] == "iPad (A16)")
+        return (installed, plain)
+    return ("mini" not in device["name"], installed, plain, device["name"] == "iPad (A16)")
 
 
 candidates = [
-    (version(runtime), device)
+    (version(runtime), is_plain(runtime), device)
     for runtime, devices in runtimes.items() if "iOS" in runtime
     for device in devices
     if (device["name"] == wanted if wanted else device["name"].startswith(family))
 ]
 candidates.sort(key=rank)
 if candidates:
-    installed, device = candidates[-1]
+    installed, _, device = candidates[-1]
     print(device["udid"], device["name"], "on iOS", ".".join(map(str, installed)))
 '
 }

@@ -119,6 +119,18 @@ grep -v -e '"A16-' -e '"PRO-27"' "$DIR/minis.json" > "$DIR/only-mini.json"
 DEVICES="$DIR/only-mini.json" run
 check "a mini is taken where it is the only iPad" 'called "xcrun simctl clone MINI-27 "'
 
+cat > "$DIR/duo.json" <<'EOF'
+{"devices": {
+  "com.apple.CoreSimulator.SimRuntime.iOS-27-2": [{"name": "iPhone 17", "udid": "PHONE-27"}],
+  "com.apple.CoreSimulator.SimRuntime.iOS-27-2-iPhone19-4": [{"name": "iPhone Duo", "udid": "DUO-27"}]
+}}
+EOF
+SIMULATOR_FAMILY=iPhone DEVICES="$DIR/duo.json" run
+check "a device's own runtime isn't read as a newer iOS (#215)" 'called "xcrun simctl clone PHONE-27 "'
+check "and the version printed is the iOS one" '[[ "$OUTPUT" == *"iPhone 17 on iOS 27.2"* ]]'
+IPAD_SIMULATOR="iPhone Duo" DEVICES="$DIR/duo.json" run
+check "IPAD_SIMULATOR can still name the device on its own runtime" 'called "xcrun simctl clone DUO-27 "'
+
 echo '{"devices": {}}' > "$DIR/none.json"
 DEVICES="$DIR/none.json" run
 check "no simulator of the family is refused" '[[ $STATUS -eq 1 && "$OUTPUT" == *"no iPad simulator is installed."* ]]'
