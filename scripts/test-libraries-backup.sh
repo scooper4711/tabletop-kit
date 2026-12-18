@@ -79,6 +79,35 @@ sleep 1 # So this restore's `replaced-<time>` folder isn't the last one's.
 scripts/restore-libraries.sh "$BACKUP" --yes > /dev/null
 check "an incomplete backup still restores"       '[[ "$(cat "$GROUP/Tableside/Library.sqlite")" == "shared library" ]]'
 check "an incomplete backup leaves later folders" '[[ -f "$GROUP/Later/file.txt" ]]'
+# A backup without PDFs keeps the PDFs on the Mac, with their dates; one with PDFs puts its own back.
+BOOK="$GROUP/Scrollkeeper/Files/It's a book.pdf"
+MAP="$GROUP/Tableside/Sources/Map.PDF"
+write "$BOOK" "a downloaded book"
+write "$MAP" "a source map"
+BORN="$(stat -f %B "$BOOK")"
+TABLESIDE_BACKUP_SKIP_PDFS=1 scripts/backup-libraries.sh no-pdfs > /dev/null
+NO_PDFS="$(find "$TABLESIDE_BACKUP_ROOT" -mindepth 1 -maxdepth 1 -name '*-no-pdfs')"
+sleep 1 # So a copy that lost the creation date would show it.
+run_pretend_test
+OUTPUT="$(scripts/restore-libraries.sh "$NO_PDFS" --yes)"
+check "the restore says PDFs are kept"   '[[ "$OUTPUT" == *"the PDFs in these folders are kept"* ]]'
+check "the restore counts them"          '[[ "$OUTPUT" == *"kept 2 PDFs from this Mac"* ]]'
+check "the PDFs on the Mac are kept"     '[[ "$(cat "$BOOK")" == "a downloaded book" && -f "$MAP" ]]'
+check "a kept PDF keeps its creation date" '[[ "$(stat -f %B "$BOOK")" == "$BORN" ]]'
+check "the rest is the backup's"         '[[ "$(cat "$GROUP/Tableside/Library.sqlite")" == "shared library" ]]'
+check "the replaced copy keeps its PDFs" \
+  '[[ -n "$(find "$NO_PDFS" -path "*replaced-*" -name "It'"'"'s a book.pdf")" ]]'
+sleep 1
+OUTPUT="$(scripts/restore-libraries.sh "$NO_PDFS" --yes)"
+check "a second restore keeps them too" \
+  '[[ "$OUTPUT" == *"kept 2 PDFs"* && "$(cat "$BOOK")" == "a downloaded book" ]]'
+scripts/backup-libraries.sh with-pdfs > /dev/null
+WITH_PDFS="$(find "$TABLESIDE_BACKUP_ROOT" -mindepth 1 -maxdepth 1 -name '*-with-pdfs')"
+write "$BOOK" "downloaded again"
+OUTPUT="$(scripts/restore-libraries.sh "$WITH_PDFS" --yes)"
+check "a backup with PDFs puts its own back" '[[ "$(cat "$BOOK")" == "a downloaded book" ]]'
+check "and keeps none from the Mac"      '[[ "$OUTPUT" != *"kept"* ]]'
+
 # Nightly backups to another place: PDFs left out, unchanged files hard-linked to the last backup, old ones pruned.
 REMOTE="$DIR/remote"
 write "$GROUP/Scrollkeeper/Files/book.pdf" "a downloaded PDF"

@@ -16,10 +16,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `URLSessionHTTPClient()` and `WarhornCatalog()` without arguments: they send no app name. Use `URLSessionHTTPClient(appName:)`
 
+## [1.42.1] - 2026-12-17
+
 ### Fixed
 
 - A document chosen from Photos or Files on iPad and iPhone reaches the app only once the picker has gone, so an alert or sheet the app presents then is no longer lost
+- `scripts/restore-libraries.sh` keeps the PDFs on the Mac when it restores a backup made without them (`TABLESIDE_BACKUP_SKIP_PDFS=1`, as the nightly backups are), with their dates. It used to set them aside, so Scrollkeeper's downloads and Turnkeeper's kept forms went missing
 - `scripts/run-ipad-uitests.sh` no longer picks an iPad mini because it is listed last: it takes the iPad (A16) on the newest iOS, or another iPad there, and a mini only where there is no other. It prints the simulator's name and iOS version
+
+[1.42.1]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.42.1
 
 ## [1.42.0] - 2026-12-17
 

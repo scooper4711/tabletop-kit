@@ -9,6 +9,9 @@ readonly GROUP_SUFFIX="io.github.scooper4711.tableside"
 # Written last into a backup that holds every library folder there was. Only such a backup tells restore what
 # was created after it; one without the file is older or was interrupted.
 readonly COMPLETE_MARKER="complete"
+# Written into a backup made with TABLESIDE_BACKUP_SKIP_PDFS=1, which holds no PDFs. Restoring one keeps the PDFs
+# that are on the Mac.
+readonly PDFS_LEFT_OUT_MARKER="pdfs-left-out"
 # The Tableside Toolkit apps' bundle IDs (macOS matches them without regard to case).
 readonly TOOLKIT_APPS=(
   io.github.scooper4711.ChronicleKeeper
