@@ -17,8 +17,9 @@ public struct Figure {
     let placement: ImagePlacement
     /// The image, made transparent by its soft mask.
     let image: CGImage
-    /// The figure's bounds in page space.
-    let bounds: CGRect
+    /// The figure's bounds in page space, trimmed to its opaque part: where to draw it to put it back where the
+    /// page has it, as Pawn Shop does to print a pawn's art without its printed name.
+    public let bounds: CGRect
 
     /// The figure drawn by `placement`, trimmed to its opaque part; nil when its image can't be decoded or is
     /// transparent throughout.
