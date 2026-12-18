@@ -30,7 +30,7 @@ let package = Package(
         .executable(name: "DemoLibraryTool", targets: ["DemoLibraryTool"])
     ],
     targets: [
-        .target(name: "ArtExtraction"),
+        .target(name: "ArtExtraction", dependencies: ["TablesideShared"]),
         .target(name: "ArtExtractionTestSupport", dependencies: ["ArtExtraction"]),
         .testTarget(name: "ArtExtractionTests", dependencies: ["ArtExtraction", "ArtExtractionTestSupport"]),
         .target(name: "Bestiary"),
