@@ -7,9 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.43.1] - 2026-12-18
+
 ### Fixed
 
 - `scripts/run-ipad-uitests.sh` no longer takes an iOS runtime made for one device, such as `iOS-27-2-iPhone19-4`, for a newer iOS: an iPhone run picks an iPhone on plain iOS 27.2 again, not the iPhone Duo
+
+[1.43.1]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.43.1
 
 ## [1.43.0] - 2026-12-18
 
