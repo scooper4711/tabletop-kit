@@ -20,8 +20,9 @@
 #                   iOS installed: the iPad (A16) if there is one, and an iPad mini only where there is no other iPad)
 # SIMULATOR_FAMILY  iPad (the default) or iPhone; DEVICE_KIND, Turnkeeper's older name for it, is read too
 # ONLY              tests to run, space-separated, such as "LayoutUITests/testEmptyWindowInPortrait" (default: all)
-# CI_SIMULATOR      the CI slot hook (default: toolkit-ci-runner's); set it to /nonexistent on a CI Mac to run on a
-#                   copy of your own, as on any other Mac
+# SIMULATOR_COPY    1 runs on a copy of your own, as on any other Mac, even where the CI slot hook is installed: for a
+#                   run outside the CI slots, such as a nightly job
+# CI_SIMULATOR      the CI slot hook (default: toolkit-ci-runner's)
 # DERIVED_DATA      xcodebuild's derived data folder (default: ios/build)
 # RESULT_BUNDLE     where the result bundle is kept (default: $DERIVED_DATA/UITests.xcresult)
 set -eu
@@ -118,7 +119,7 @@ if candidates:
 
 # Sets DEVICE: the CI slot's simulator where the hook is installed and lends one, otherwise a fresh copy of SOURCE.
 take_simulator() {
-    if [ -x "$CI_SIMULATOR" ]; then
+    if [ "${SIMULATOR_COPY:-}" != 1 ] && [ -x "$CI_SIMULATOR" ]; then
         IS_BORROWED=yes
         DEVICE="$("$CI_SIMULATOR" checkout "$SOURCE")" || fail "the CI slot hook $CI_SIMULATOR failed."
     fi

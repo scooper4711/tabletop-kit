@@ -151,6 +151,9 @@ CI_SIMULATOR="$DIR/ci-hook" run
 check "the CI slot hook lends its simulator" 'called "hook checkout IPAD-26" && [[ "$OUTPUT" == *"SLOT-1, this CI slot"* ]]'
 check "it runs on it, uncopied" 'called "id=SLOT-1 " && ! called "simctl clone" && ! called "simctl erase"'
 check "and gives it back" 'called "hook checkin SLOT-1"'
+CI_SIMULATOR="$DIR/ci-hook" SIMULATOR_COPY=1 run
+check "SIMULATOR_COPY=1 runs on a copy of its own, even where the CI slot hook is installed" \
+    '! called "hook checkout" && called "xcrun simctl clone IPAD-26 " && [[ "$OUTPUT" == *"a fresh copy of"* ]]'
 CI_SIMULATOR="$DIR/ci-hook" SLOT_DEVICE="" run
 check "a hook that lends none leaves a copy of one's own" 'called "hook checkout" && called "xcrun simctl clone IPAD-26 "'
 CI_SIMULATOR="$DIR/ci-hook" HOOK_FAILS=1 run
