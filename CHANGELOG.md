@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.47.0] - 2026-12-19
+
 ### Added
 
 - `ScrollkeeperDownloadLocation` in TablesideShared: where an app finds Scrollkeeper's downloads without asking. It finds the folder Scrollkeeper's library list names, so a download folder the user moved is found, and it looks for Scrollkeeper's folder from before the sandbox in the user's own home folder, not the app's container. It also gives a folder picker's starting place
@@ -15,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `TablesideUserAgent` sends an app name with spaces as one product token: "Chronicle Keeper" goes out as "ChronicleKeeper"
+
+[1.47.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.47.0
 
 ## [1.46.0] - 2026-12-19
 
