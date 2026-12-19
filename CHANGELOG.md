@@ -7,9 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.46.0] - 2026-12-19
+
 ### Added
 
 - `scripts/run-ipad-uitests.sh`: `SIMULATOR_COPY=1` runs the UI tests on a simulator copy of their own even on a CI Mac with the slot hook installed, for a run outside the CI slots such as a nightly job. It replaces setting `CI_SIMULATOR=/nonexistent`, which still works
+
+[1.46.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.46.0
 
 ## [1.45.0] - 2026-12-19
 
