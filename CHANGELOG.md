@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `ScrollkeeperDownloadLocation` in TablesideShared: where an app finds Scrollkeeper's downloads without asking. It finds the folder Scrollkeeper's library list names, so a download folder the user moved is found, and it looks for Scrollkeeper's folder from before the sandbox in the user's own home folder, not the app's container. It also gives a folder picker's starting place
+- `PaizoRetries` in OrganizedPlay: the suite's paizo.com retry rule (at most 5 retries, after 1 to 5 seconds) with its status messages. A caller always says which failures pass, and a step that may have saved runs with `.none`
+
+### Fixed
+
+- `TablesideUserAgent` sends an app name with spaces as one product token: "Chronicle Keeper" goes out as "ChronicleKeeper"
+
 ## [1.46.0] - 2026-12-19
 
 ### Added
