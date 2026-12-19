@@ -58,7 +58,7 @@ import ArtExtractionTestSupport
         #expect(try library.add(deckFolder, keeping: false).wasImported)
         library.sources[0].readerVersion = PawnExtractor.version
         #expect(try !library.add(deckFolder, keeping: false).wasImported)
-        #expect(library.entries.count == 5 && library.sources.map(\.readerVersion) == [7])
+        #expect(library.entries.count == 5 && library.sources.map(\.readerVersion) == [8])
     }
 
     @Test func keepsTheItemsInTheLibraryAndKnowsTheFolderAgain() throws {
@@ -88,8 +88,9 @@ import ArtExtractionTestSupport
     }
 
     @Test func titlesReadInCyrillicLookalikesComeBackLatin() {
+        let backpack = "B\u{0410}\u{0421}\u{041A}P\u{0410}\u{0421}\u{041A}"
         let lines = [("\u{0410}\u{0425}\u{0415}", CGRect(x: 0, y: 0.85, width: 1, height: 0.1)),
-                     ("B\u{0410}\u{0421}\u{041A}P\u{0410}\u{0421}\u{041A}", CGRect(x: 0, y: 0.8, width: 1, height: 0.1))]
+                     (backpack, CGRect(x: 0, y: 0.8, width: 1, height: 0.1))]
         #expect(CardNameReader.name(in: lines) == "Axe Backpack")
     }
 

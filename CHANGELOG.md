@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `LatinLookalikes` in TablesideShared puts back the Latin letters text recognition swapped for Cyrillic or Greek lookalikes, as macOS 27.3 does ("ХР" for "XP"). For English printed text only: where recognized text is shown or kept, compare through it and keep the text as read
+
+### Fixed
+
+- Item decks printed as pictures name their items in Latin letters again where macOS 27.3 read them in Cyrillic lookalikes ("Аxе" for "Axe"), so a search for "axe" finds them. Decks read before are read again at the next launch, keeping notes and creature links
+
 ## [1.44.0] - 2026-12-18
 
 ### Added

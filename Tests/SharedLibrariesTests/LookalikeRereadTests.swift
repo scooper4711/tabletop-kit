@@ -33,36 +33,56 @@ import Testing
         let entries = try library.artEntries()
         #expect(entries.count == items.count)
         #expect(Set(entries.map(\.name)) == ["Axe", "Mace", "Cape", "Whip", "Spear"])
+        #expect(Set(entries.map(\.id)) == Set(read.map(\.id)), "reading again keeps each item's ID")
         let tagged = try #require(try library.artEntry(id: read[0].id))
         #expect(try library.notes()[tagged.id]?.tags == ["blade"])
         let linked = try #require(try library.artEntry(id: read[1].id))
         #expect(try library.creatureArt() == ["bandit": .library(linked.id)])
     }
 
-    /// The corrected name is one the library already has from another deck, so the item's print joins that art,
-    /// and the misnamed art it leaves hands over its note and links before it goes.
-    @Test func aCorrectedNameThatJoinsArtFromAnotherDeckKeepsItsNote() throws {
+    /// A build with an older reader leaves a deck a newer one has read as it is, so two kits sharing a library don't
+    /// read it back and forth: here this build plays the older one.
+    @Test func aDeckReadByANewerReaderIsNotReadAgain() throws {
+        try writeImageDeck(items, in: deckFolder)
+        let library = try library()
+        try library.add(deckFolder, keeping: false)
+        let database = try library.connection()
+        let read = try library.artEntries()
+        try misname(read[0].id, in: database)
+        try database.run("UPDATE sources SET readerVersion = ?", [.integer(Int64(PawnExtractor.imageDeckVersion + 1))])
+
+        let report = try library.add(deckFolder, keeping: false)
+
+        #expect(report.wasImported, "known already: only this app's access is recorded")
+        #expect(try library.artEntry(id: read[0].id)?.name != read[0].name)
+        #expect(try library.sources().first?.readerVersion == PawnExtractor.imageDeckVersion + 1)
+    }
+
+    /// An image deck's item has no thumbnail, so it joins other art by name only with the same back file, and so
+    /// the same key. The same picture in other bytes stays apart: a corrected name never moves an item onto another
+    /// deck's art, and its note stays where it was.
+    @Test func aCorrectedNameDoesNotJoinAnotherDecksArt() throws {
         try writeImageDeck(items, in: deckFolder)
         try writeImageDeck(["AXE", "LANCE", "GLAIVE", "FLAIL", "SICKLE"], in: otherDeckFolder)
         try sameAxeInOtherBytes()
         let library = try library()
         try library.add(otherDeckFolder, keeping: false)
         try library.add(deckFolder, keeping: false)
-        let shared = try #require(try library.artEntries().first { $0.name == "Axe" })
-        try #require(shared.prints.count == 2, "the two decks' axes should be one piece of art")
+        let axes = try library.artEntries().filter { $0.name == "Axe" }
+        try #require(axes.count == 2 && axes.allSatisfy { $0.prints.count == 1 })
         let database = try library.connection()
-        let misnamed = try splitOff(shared, readFrom: deckFolder, in: database)
-        try library.setNote(ArtNote(tags: ["blade"]), forArt: misnamed)
-        try library.setCreatureArt(.library(misnamed), for: "bandit")
+        let ours = try #require(try axes.first { try isFrom(deckFolder, $0, in: database) })
+        try misname(ours.id, in: database)
+        try library.setNote(ArtNote(tags: ["blade"]), forArt: ours.id)
         try markReadBeforeTheFix(database)
+        let count = try library.artEntries().count
 
         try library.add(deckFolder, keeping: false)
 
-        let axe = try #require(try library.artEntry(id: misnamed))
-        #expect(axe.id == shared.id && axe.prints.count == 2)
-        #expect(try library.notes()[shared.id]?.tags == ["blade"])
-        #expect(try library.creatureArt() == ["bandit": .library(shared.id)])
-        #expect(try library.artEntries().count == items.count + 4)
+        let axe = try #require(try library.artEntry(id: ours.id))
+        #expect(axe.id == ours.id && axe.name == "Axe" && axe.prints.count == 1)
+        #expect(try library.notes()[ours.id]?.tags == ["blade"])
+        #expect(try library.artEntries().count == count)
     }
 
     // MARK: Helpers
@@ -75,20 +95,10 @@ import Testing
                          [.text(name), .text(ArtKey.foldedName(name)), .text(id.uuidString)])
     }
 
-    /// Gives the print of `entry` from the deck in `deckFolder` misnamed art of its own, with the print's key as its
-    /// ID, as a library holds an item read only there. Returns that art's ID.
-    private func splitOff(_ entry: SharedArtEntry, readFrom deckFolder: URL,
-                          in database: SQLiteDatabase) throws -> UUID {
+    private func isFrom(_ deckFolder: URL, _ entry: SharedArtEntry, in database: SQLiteDatabase) throws -> Bool {
         let sourceID = try ArtLibrary.digest(of: ArtLibrary.libraryFile(for: deckFolder))
-        let key = try #require(try database.rows("SELECT key FROM prints WHERE entry = ? AND source = ?",
-                                                 [.text(entry.id.uuidString), .text(sourceID)]).first?.uuid("key"))
-        let columns = try database.rows("PRAGMA table_info(art)").compactMap { $0.text("name") }
-        let others = columns.filter { $0 != "id" }.joined(separator: ", ")
-        try database.run("INSERT INTO art (id, \(others)) SELECT ?, \(others) FROM art WHERE id = ?",
-                         [.text(key.uuidString), .text(entry.id.uuidString)])
-        try database.run("UPDATE prints SET entry = ? WHERE key = ?", [.text(key.uuidString), .text(key.uuidString)])
-        try misname(key, in: database)
-        return key
+        return !(try database.rows("SELECT 1 FROM prints WHERE entry = ? AND source = ?",
+                                   [.text(entry.id.uuidString), .text(sourceID)]).isEmpty)
     }
 
     /// Makes the other deck's axe the same picture as this deck's in other bytes, as two decks printing one item
