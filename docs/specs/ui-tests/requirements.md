@@ -15,8 +15,9 @@ Shared by the Tableside apps' iPad and iPhone UI-test runs, on a developer's Mac
   - R3.1 Where the CI slot hook is installed, the run borrows its slot's simulator, which the hook resets, and gives it
     back when the run ends, however it ends.
   - R3.2 Otherwise it runs on a fresh copy of the chosen simulator, erased first, then shut down and deleted.
-  - R3.3 `CI_SIMULATOR` names the hook; a caller's value overrides the default, so `CI_SIMULATOR=/nonexistent` runs on
-    a copy of one's own on a CI Mac too.
+  - R3.3 `CI_SIMULATOR` names the hook; a caller's value overrides the default.
+  - R3.4 `SIMULATOR_COPY=1` runs on a copy of one's own (R3.2) even where the hook is installed, as a nightly job on a
+    CI Mac does outside the CI slots.
 - R4 `ONLY` names the tests to run, space-separated, within the app's UI-test target; by default all run.
 - R5 The run keeps a result bundle (screen recordings, screenshots) at `RESULT_BUNDLE`, by default
   `ios/build/UITests.xcresult`, replacing the last one, and names it.
