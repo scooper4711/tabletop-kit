@@ -49,7 +49,7 @@ import ArtExtractionTestSupport
     @Test func readsImageDecksWithTheirOwnVersion() throws {
         try writeImageDeck(fiveItems, in: deckFolder)
         #expect(PawnExtractor.version(of: deckFolder) == PawnExtractor.imageDeckVersion)
-        #expect(PawnExtractor.version(of: deckFolder.appendingPathComponent("Deck Backs1.jpg")) == 7)
+        #expect(PawnExtractor.version(of: deckFolder.appendingPathComponent("Deck Backs1.jpg")) == 8)
         #expect(PawnExtractor.version(of: folder.appendingPathComponent("Pawn Box.pdf")) == PawnExtractor.version)
         #expect(PawnExtractor.imageDeckVersion >= PawnExtractor.version)
         let library = try ArtLibrary(folder: folder.appendingPathComponent("Library"))
@@ -58,7 +58,7 @@ import ArtExtractionTestSupport
         #expect(try library.add(deckFolder, keeping: false).wasImported)
         library.sources[0].readerVersion = PawnExtractor.version
         #expect(try !library.add(deckFolder, keeping: false).wasImported)
-        #expect(library.entries.count == 5 && library.sources.map(\.readerVersion) == [7])
+        #expect(library.entries.count == 5 && library.sources.map(\.readerVersion) == [8])
     }
 
     @Test func keepsTheItemsInTheLibraryAndKnowsTheFolderAgain() throws {
@@ -85,6 +85,26 @@ import ArtExtractionTestSupport
         #expect(CardNameReader.name(in: [("BLowgUn", CGRect(x: 0, y: 0, width: 1, height: 0.2))]) == "Blowgun")
         #expect(CardNameReader.name(in: []).isEmpty)
         #expect(CardNameReader.name(onFront: folder.appendingPathComponent("none.jpg")).isEmpty)
+    }
+
+    @Test func titlesReadInCyrillicLookalikesComeBackLatin() {
+        let backpack = "B\u{0410}\u{0421}\u{041A}P\u{0410}\u{0421}\u{041A}"
+        let lines = [("\u{0410}\u{0425}\u{0415}", CGRect(x: 0, y: 0.85, width: 1, height: 0.1)),
+                     (backpack, CGRect(x: 0, y: 0.8, width: 1, height: 0.1))]
+        #expect(CardNameReader.name(in: lines) == "Axe Backpack")
+    }
+
+    /// The titles Maud saw read partly or wholly in Cyrillic on macOS 27.3 (#211), drawn and read again.
+    @Test(.enabled(if: textRecognitionWorks, "text recognition doesn't work on this machine"))
+    func drawnTitlesAreReadInLatinLetters() throws {
+        let titles = ["AXE", "CAPE", "MACE", "BACKPACK", "SCYTHE", "HOOKED KNIFE"]
+        try writeImageDeck(titles, in: deckFolder)
+        for (index, title) in titles.enumerated() {
+            let front = deckFolder.appendingPathComponent("Deck Fronts\(index + 1).jpg")
+            let name = CardNameReader.name(onFront: front)
+            let isLatin = name.unicodeScalars.allSatisfy { $0.isASCII }
+            #expect(isLatin, "\(title) was read as \(name)")
+        }
     }
 
     @Test func textRecognitionWorksOnOurMacs() {

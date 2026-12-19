@@ -75,9 +75,10 @@ public enum PawnExtractor {
     /// names are found wherever PDFKit puts them in the page's text.
     public static let version = 6
     /// The version for image decks (`ImageDeck`), raised on its own so that PDFs aren't read again. 7: an image
-    /// deck's items are keyed by their back files' bytes alone, the same on every device. Keep it at or above
-    /// `version`.
-    public static let imageDeckVersion = 7
+    /// deck's items are keyed by their back files' bytes alone, the same on every device. 8: names that text
+    /// recognition read in Cyrillic or Greek lookalike letters, as on macOS 27.3, are read in Latin ones (#211).
+    /// Keep it at or above `version`.
+    public static let imageDeckVersion = 8
 
     /// The version that reads `url`: `imageDeckVersion` for a folder of card images, else `version`.
     public static func version(of url: URL) -> Int {

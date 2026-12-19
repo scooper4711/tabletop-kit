@@ -1,4 +1,5 @@
 import Foundation
+import TablesideShared
 import Vision
 
 /// Reads an item's name off the front of a card printed as a picture: the title lines across the top, read with
@@ -29,9 +30,11 @@ enum CardNameReader {
         })
     }
 
-    /// The title from the lines found: the tallest ones in capitals, top to bottom, joined and title-cased.
+    /// The title from the lines found: the tallest ones in capitals, top to bottom, joined and title-cased. Titles
+    /// are printed in English, so letters read in another alphabet's lookalikes are put back (#211).
     static func name(in lines: [(text: String, box: CGRect)]) -> String {
-        let titled = lines.filter { isMostlyCapitals($0.text) }
+        let titled = lines.map { (text: LatinLookalikes.latinized($0.text), box: $0.box) }
+            .filter { isMostlyCapitals($0.text) }
         guard let tallest = titled.map(\.box.height).max() else { return "" }
         let words = titled.filter { $0.box.height >= tallest * titleLineShare }
             .sorted { $0.box.maxY > $1.box.maxY }
