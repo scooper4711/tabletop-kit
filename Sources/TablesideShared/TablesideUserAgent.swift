@@ -7,10 +7,11 @@ import Foundation
 public enum TablesideUserAgent {
     public static let website = "https://www.tablesidetoolkit.com"
 
-    /// "Turnkeeper/1.4 (Tableside Toolkit; +https://www.tablesidetoolkit.com)". `app` is a product token, without
-    /// spaces: "PawnShop".
+    /// "Turnkeeper/1.4 (Tableside Toolkit; +https://www.tablesidetoolkit.com)". `app` becomes a product token,
+    /// which can't hold a space: "Pawn Shop" is sent as "PawnShop", since a server reads "Pawn Shop/1.4" as two
+    /// products (chronicle-keeper#199). So an app may pass its display name.
     public static func value(app: String, version: String) -> String {
-        "\(app)/\(version) (Tableside Toolkit; +\(website))"
+        "\(app.filter { !$0.isWhitespace })/\(version) (Tableside Toolkit; +\(website))"
     }
 
     /// The value for the running app, with the marketing version from its bundle, or "0" where there is none, as in

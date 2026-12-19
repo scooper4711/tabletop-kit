@@ -42,6 +42,15 @@ private final class FixedAnswer: URLProtocol {
         #expect(userAgent == "Turnkeeper/1.4 (Tableside Toolkit; +https://www.tablesidetoolkit.com)")
     }
 
+    @Test func anAppNameWithASpaceIsSentWithout() async throws {
+        FixedAnswer.userAgents = []
+        let client = URLSessionHTTPClient(session: stubbedSession(),
+                                          userAgent: TablesideUserAgent.value(app: "Chronicle Keeper", version: "1"))
+        let url = try #require(URL(string: "https://warhorn.net/graphql"))
+        _ = try await client.send(URLRequest(url: url))
+        #expect(FixedAnswer.userAgents.first?.hasPrefix("ChronicleKeeper/1 (") == true)
+    }
+
     @Test func aRequestsOwnUserAgentWins() async throws {
         FixedAnswer.userAgents = []
         let client = URLSessionHTTPClient(session: stubbedSession(), userAgent: "Turnkeeper/1.4")
