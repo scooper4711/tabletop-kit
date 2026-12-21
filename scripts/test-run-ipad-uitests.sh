@@ -174,4 +174,27 @@ check "the copy is removed after a failure too" 'called "xcrun simctl delete COP
 echo "Ending the build early." > "$DIR/other.log"
 XCODEBUILD_OUTPUT="$DIR/other.log" XCODEBUILD_STATUS=1 run
 check "without test results the log's end is printed" '[[ $STATUS -eq 1 && "$OUTPUT" == *"Ending the build early."* ]]'
+# A build that fails ends with only "** TEST INTERRUPTED **", which neither "Failing tests:" nor "Testing failed:"
+# introduces (#221, Pluck's first nightly run).
+printf '%s\n' "PhaseScriptExecution Stamp\\ version" "cd /x" "fatal: No names found, cannot describe anything." \
+    "Command PhaseScriptExecution failed with a nonzero exit code" "** TEST INTERRUPTED **" > "$DIR/build.log"
+XCODEBUILD_OUTPUT="$DIR/build.log" XCODEBUILD_STATUS=75 run
+check "a failed build says why: the failed command, with the lines before it" \
+    '[[ $STATUS -eq 75 && "$OUTPUT" == *"Why the run failed"*"fatal: No names found"*"PhaseScriptExecution failed"* ]]'
+printf '%s\n' "Resolve packages" "Testing cancelled because the build failed." "** TEST INTERRUPTED **" \
+    > "$DIR/cancelled.log"
+XCODEBUILD_OUTPUT="$DIR/cancelled.log" XCODEBUILD_STATUS=75 run
+check "a cancelled run says why" '[[ "$OUTPUT" == *"Why the run failed"*"Testing cancelled because the build failed."* ]]'
+printf '%s\n' "Step one." "Step two, the last." "** TEST INTERRUPTED **" > "$DIR/unknown.log"
+XCODEBUILD_OUTPUT="$DIR/unknown.log" XCODEBUILD_STATUS=75 run
+check "with no reason it knows, it prints the log's end under the heading" \
+    '[[ "$OUTPUT" == *"Why the run failed"*"Step two, the last."* ]]'
+QUOTED='    print("a\nb\c", foo)'
+{ echo "/x/A.swift:3:5: error: cannot find 'foo' in scope"; printf '%s\n' "$QUOTED"; seq 40
+  echo "** TEST INTERRUPTED **"; } > "$DIR/compile.log"
+XCODEBUILD_OUTPUT="$DIR/compile.log" XCODEBUILD_STATUS=65 run
+check "a compile error out of the log end's reach is found after the heading" \
+    '[[ "$OUTPUT" == *"Why the run failed"*"cannot find '"'"'foo'"'"' in scope"* ]]'
+check "a quoted source line keeps its backslashes, and what follows them" \
+    '[[ "${OUTPUT#*Why the run failed}" == *"$QUOTED"* && "$OUTPUT" == *"The result bundle is"* ]]'
 echo "run-ipad-uitests: all checks passed"
