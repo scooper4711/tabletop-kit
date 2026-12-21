@@ -23,3 +23,5 @@ Shared by the Tableside apps' iPad and iPhone UI-test runs, on a developer's Mac
   `ios/build/UITests.xcresult`, replacing the last one, and names it.
 - R6 The run prints each test's result and each error's whole message; when it fails, it also prints xcodebuild's
   reasons, and exits with xcodebuild's status.
+  - R6.1 When xcodebuild lists no failing tests, as after a failed build, the reasons are its errors, failed commands
+    and canceled testing, each with the five lines before it, or else the log's last 30 lines: never nothing.

@@ -114,10 +114,19 @@ run_tests() {
     print_summary
     if [ "$STATUS" -ne 0 ]; then
         echo "Why the run failed, as xcodebuild tells it:"
-        sed -n '/^Failing tests:/,/^\*\* TEST/p; /^Testing failed:/,/^\*\* TEST/p' "$LOG" | head -n 60
+        reasons | head -n 60
     fi
     echo "The result bundle is $RESULT."
     exit "$STATUS"
+}
+
+# xcodebuild's own account of a failed run. A failed build, the likeliest first failure, has no "Failing tests:" or
+# "Testing failed:": then its errors and failed commands, each with the lines before it, or else the log's end (#221).
+reasons() {
+    REASONS="$(sed -n '/^Failing tests:/,/^\*\* TEST/p; /^Testing failed:/,/^\*\* TEST/p' "$LOG")"
+    [ -n "$REASONS" ] || REASONS="$(grep -B 5 -E ' error: |^error: |PhaseScriptExecution failed|Testing cancelled' "$LOG")" \
+        || REASONS="$(tail -n 30 "$LOG")"
+    echo "$REASONS"
 }
 
 # Each test's result, and each failure's whole message: an assertion's message can run over many lines, such as an
