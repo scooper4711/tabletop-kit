@@ -7,9 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.48.0] - 2026-12-21
+
 ### Added
 
 - `scripts/run-ipad-simulator.sh` and `scripts/install-ipad.sh`: build an app and start it in a simulator, or install it on a connected iPad or iPhone, run from the app's folder with its project and scheme, so each app can drop its own copy. The simulator one chooses the same simulator as `run-ipad-uitests.sh`, whose choice now lives in `scripts/simulator-choice.sh` for both
+
+[1.48.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.48.0
 
 ## [1.47.0] - 2026-12-19
 
