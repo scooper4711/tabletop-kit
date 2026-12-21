@@ -7,9 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.49.0] - 2026-12-21
+
 ### Added
 
 - `scripts/coverage.sh` serves the apps: run from an app's folder, it measures the modules in `COVERAGE_TARGETS` against `COVERAGE_THRESHOLD` and runs the tests with `COVERAGE_TEST_COMMAND`, so each app can replace its own copy with a few lines that call it. It reads every test bundle, and a named module with no tested file fails the run instead of passing at 100%. Only the package's own `Sources/` count, never a dependency's
+
+[1.49.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.49.0
 
 ## [1.48.0] - 2026-12-21
 
