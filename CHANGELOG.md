@@ -7,9 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.49.1] - 2026-12-21
+
 ### Fixed
 
 - `scripts/run-ipad-uitests.sh` says why a run failed when the build failed, too: the build's errors and failed commands with the lines before them, or the log's end. Before, the heading "Why the run failed" stood over nothing
+
+[1.49.1]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.49.1
 
 ## [1.49.0] - 2026-12-21
 
