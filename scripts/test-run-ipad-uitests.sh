@@ -189,4 +189,12 @@ printf '%s\n' "Step one." "Step two, the last." "** TEST INTERRUPTED **" > "$DIR
 XCODEBUILD_OUTPUT="$DIR/unknown.log" XCODEBUILD_STATUS=75 run
 check "with no reason it knows, it prints the log's end under the heading" \
     '[[ "$OUTPUT" == *"Why the run failed"*"Step two, the last."* ]]'
+QUOTED='    print("a\nb\c", foo)'
+{ echo "/x/A.swift:3:5: error: cannot find 'foo' in scope"; printf '%s\n' "$QUOTED"; seq 40
+  echo "** TEST INTERRUPTED **"; } > "$DIR/compile.log"
+XCODEBUILD_OUTPUT="$DIR/compile.log" XCODEBUILD_STATUS=65 run
+check "a compile error out of the log end's reach is found after the heading" \
+    '[[ "$OUTPUT" == *"Why the run failed"*"cannot find '"'"'foo'"'"' in scope"* ]]'
+check "a quoted source line keeps its backslashes, and what follows them" \
+    '[[ "${OUTPUT#*Why the run failed}" == *"$QUOTED"* && "$OUTPUT" == *"The result bundle is"* ]]'
 echo "run-ipad-uitests: all checks passed"

@@ -24,4 +24,5 @@ Shared by the Tableside apps' iPad and iPhone UI-test runs, on a developer's Mac
 - R6 The run prints each test's result and each error's whole message; when it fails, it also prints xcodebuild's
   reasons, and exits with xcodebuild's status.
   - R6.1 When xcodebuild lists no failing tests, as after a failed build, the reasons are its errors, failed commands
-    and canceled testing, each with the five lines before it, or else the log's last 30 lines: never nothing.
+    and canceled testing, each with the five lines before it and the two after, or else the log's last 30 lines:
+    never nothing. The log's text is printed as it is, backslashes included.
