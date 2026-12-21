@@ -31,7 +31,7 @@ main() {
     set -- -project "$PROJECT" -scheme "$SCHEME" -destination 'generic/platform=iOS' \
         -derivedDataPath "${DERIVED_DATA:-ios/build}" "$@"
     build "$@"
-    SETTINGS="$(xcodebuild "$@" -showBuildSettings 2>/dev/null)"
+    SETTINGS="$(xcodebuild "$@" -showBuildSettings 2>/dev/null)" || fail "the build settings can't be read."
     APP="$(setting TARGET_BUILD_DIR)/$(setting WRAPPER_NAME)"
     [ -d "$APP" ] || fail "the build did not produce $APP."
     xcrun devicectl device install app --device "$IPAD" "$APP" >/dev/null

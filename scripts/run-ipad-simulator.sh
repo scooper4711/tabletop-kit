@@ -33,8 +33,8 @@ main() {
     echo "Starting the app on ${CHOSEN#* }..."
     set -- -project "$PROJECT" -scheme "$SCHEME" -destination "platform=iOS Simulator,id=$DEVICE" \
         -derivedDataPath "$DERIVED_DATA" "$@"
-    xcodebuild "$@" build | tail -n 3
-    SETTINGS="$(xcodebuild "$@" -showBuildSettings 2>/dev/null)"
+    build "$@"
+    SETTINGS="$(xcodebuild "$@" -showBuildSettings 2>/dev/null)" || fail "the build settings can't be read."
     APP="$(setting TARGET_BUILD_DIR)/$(setting WRAPPER_NAME)"
     BUNDLE_ID="$(setting PRODUCT_BUNDLE_IDENTIFIER)"
     [ -d "$APP" ] || fail "the build did not produce $APP."
@@ -48,6 +48,17 @@ main() {
 fail() {
     echo "Starting the simulator failed: $1" >&2
     exit 1
+}
+
+# A failed build must stop here: the app left by an earlier build would be installed and started instead.
+build() {
+    BUILD_LOG="$(mktemp)"
+    trap 'rm -f "$BUILD_LOG"' EXIT
+    if ! xcodebuild "$@" build >"$BUILD_LOG" 2>&1; then
+        grep -E 'error:' "$BUILD_LOG" >&2 || tail -n 20 "$BUILD_LOG" >&2
+        fail "the build failed."
+    fi
+    tail -n 3 "$BUILD_LOG"
 }
 
 # The value of build setting $1 in SETTINGS: the app target's, which xcodebuild lists first.

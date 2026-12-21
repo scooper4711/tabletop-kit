@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # check() evals its quoted expression, so the variables in it are used, and expand, there.
-# shellcheck disable=SC2016
+# shellcheck disable=SC2016,SC2034
 # Checks run-ipad-simulator.sh and install-ipad.sh against stand-ins for xcrun, xcodebuild and open, so no simulator
 # is booted and no device is touched (#86). Both run from a stand-in app folder outside the kit, as an app runs them.
 set -euo pipefail
@@ -79,6 +79,9 @@ check "IPAD_SIMULATOR picks the simulator" 'called "simctl launch MINI-27 "'
 IPAD_SIMULATOR="iPad 1" run "$SIMULATOR"
 check "a simulator that isn't installed stops it" \
     '[[ $STATUS == 1 && "$OUTPUT" == *"no iPad 1 simulator is installed."* ]] && ! called xcodebuild'
+BUILD_FAILS=1 run "$SIMULATOR"
+check "a failed build stops before installing the app an earlier build left, and says why" \
+    '[[ $STATUS == 1 && "$OUTPUT" == *"error: it broke"* && "$OUTPUT" == *"the build failed."* ]] && ! called "simctl install"'
 run "$SIMULATOR" ios/Demo.xcodeproj
 check "it needs a project and a scheme" '[[ $STATUS == 2 && "$OUTPUT" == *"Usage:"* ]]'
 
