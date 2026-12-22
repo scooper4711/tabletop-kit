@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Importing a PDF no longer crashes when a label's text can't be read; that pawn comes in without a name, for you to name. Names and IDs already in a library are unchanged, and nothing is read again
+
 ## [1.49.1] - 2026-12-21
 
 ### Fixed

@@ -1,4 +1,6 @@
 import CoreGraphics
+import PDFKit
+import PDFKitSafetyTestSupport
 import Testing
 @testable import ArtExtraction
 import ArtExtractionTestSupport
@@ -66,5 +68,11 @@ import ArtExtractionTestSupport
     @Test func givesNoNameForEmptyLabels() {
         #expect(PawnLabel.name(from: []).isEmpty)
         #expect(PawnLabel.name(from: [LabelRun(text: "© 2019 PAIZO INC.", fontSize: 4)]).isEmpty)
+    }
+}
+
+@Suite struct PDFKitLabelReaderTests {
+    @Test func readsALabelWhoseTextPDFKitCannotReadAsNoText() {
+        #expect(PDFKitLabelReader.runs(of: RaisingSelection(document: PDFDocument())).isEmpty)
     }
 }

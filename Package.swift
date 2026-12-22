@@ -30,9 +30,14 @@ let package = Package(
         .executable(name: "DemoLibraryTool", targets: ["DemoLibraryTool"])
     ],
     targets: [
-        .target(name: "ArtExtraction", dependencies: ["TablesideShared"]),
+        .target(name: "ArtExtraction", dependencies: ["PDFKitSafety", "TablesideShared"]),
         .target(name: "ArtExtractionTestSupport", dependencies: ["ArtExtraction"]),
-        .testTarget(name: "ArtExtractionTests", dependencies: ["ArtExtraction", "ArtExtractionTestSupport"]),
+        .testTarget(name: "ArtExtractionTests",
+                    dependencies: ["ArtExtraction", "ArtExtractionTestSupport", "PDFKitSafetyTestSupport"]),
+        // Objective-C, to catch the exceptions PDFKit raises, which Swift cannot (#232).
+        .target(name: "PDFKitSafety"),
+        .target(name: "PDFKitSafetyTestSupport"),
+        .testTarget(name: "PDFKitSafetyTests", dependencies: ["PDFKitSafety", "PDFKitSafetyTestSupport"]),
         .target(name: "Bestiary"),
         .testTarget(name: "BestiaryTests", dependencies: ["Bestiary"]),
         .target(name: "CreatureImport", dependencies: ["Bestiary"]),
