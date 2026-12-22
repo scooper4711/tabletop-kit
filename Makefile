@@ -1,4 +1,4 @@
-.PHONY: build build-ios test test-scripts lint coverage clean attribution-gaps
+.PHONY: build build-ios test test-scripts lint lint-staged hooks coverage clean attribution-gaps
 
 build:
 	swift build
@@ -13,6 +13,14 @@ test:
 lint:
 	swiftlint --strict --quiet
 
+# Lints as CI does, and fails only for the staged files. The pre-commit hook runs it.
+lint-staged:
+	@scripts/lint-staged.sh
+
+# Turns on the pre-commit hook in .githooks for this clone and all its worktrees.
+hooks:
+	git config core.hooksPath .githooks
+
 # Runs the tests and fails when the libraries' line or region coverage is below 80%.
 coverage:
 	scripts/coverage.sh
@@ -26,6 +34,7 @@ clean:
 # for xcrun and xcodebuild, the coverage gate against stand-ins for swift and xcrun, and the release train in a made-up repository.
 test-scripts:
 	scripts/test-package-appstore.sh
+	scripts/test-lint-staged.sh
 	scripts/test-stamp-sdk.sh
 	scripts/test-select-xcode.sh
 	scripts/test-add-icloud-entitlements.sh
