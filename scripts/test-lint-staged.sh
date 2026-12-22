@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # check() evals its quoted expression, so the variables in it are used, and expand, there.
-# shellcheck disable=SC2016
+# shellcheck disable=SC2016,SC2034
 # Checks lint-staged.sh, the pre-commit lint, with the real SwiftLint in a throwaway repository: it fails only for a
 # staged file, follows the configuration's included folders as CI does, and fails closed when SwiftLint can't run.
 set -euo pipefail
@@ -83,6 +83,14 @@ check "a broken configuration fails" '[ "$STATUS" -ne 0 ]'
 cp "$DIR/config" .swiftlint.yml
 reset
 
+printf '#!/bin/sh\necho "%s/repo/Sources/Gone.swift:3:1: error: stand-in"\nexit 2\n' "$DIR" > "$STUBS/swiftlint"
+echo 'let changed = 2' > Sources/Core/Clean.swift
+git add Sources/Core/Clean.swift
+run "$STUBS:$PATH"
+check "a problem in a path that isn't a file fails" '[ "$STATUS" -ne 0 ]'
+check "and says it can't tell" '[[ "$OUTPUT" == *"a file here; can"* ]]'
+reset
+
 mkdir -p "$DIR/bare"
 for tool in git sed sort grep sh; do ln -s "$(command -v "$tool")" "$DIR/bare/$tool"; done
 echo 'let changed = 2' > Sources/Core/Clean.swift
@@ -91,5 +99,21 @@ run "$DIR/bare"
 check "without SwiftLint it fails" '[ "$STATUS" -ne 0 ]'
 check "and says how to install it" '[[ "$OUTPUT" == *"brew install swiftlint"* ]]'
 reset
+
+# Through git itself, as the suite commits: the hook reads the index that `git commit -a` builds.
+mkdir -p .githooks scripts
+cp "$SCRIPT" scripts/lint-staged.sh
+printf 'lint-staged:\n\t@scripts/lint-staged.sh\n' > Makefile
+printf '#!/bin/sh\nexec make --no-print-directory lint-staged\n' > .githooks/pre-commit
+chmod +x .githooks/pre-commit
+commit() { STATUS=0; OUTPUT="$(git -c core.hooksPath=.githooks -c user.name=Test -c user.email=test@example.com \
+    -c commit.gpgsign=false commit -q -a -m "$1" 2>&1)" || STATUS=$?; }
+HEAD_BEFORE="$(git rev-parse HEAD)"
+echo "$LONG" > Sources/Core/Clean.swift
+commit blocked
+check "git commit -a with a problem is blocked" '[ "$STATUS" -ne 0 ] && [ "$(git rev-parse HEAD)" = "$HEAD_BEFORE" ]'
+echo 'let changed = 3' > Sources/Core/Clean.swift
+commit clean
+check "git commit -a with a clean change commits" '[ "$STATUS" -eq 0 ] && [ "$(git rev-parse HEAD)" != "$HEAD_BEFORE" ]'
 
 echo "lint-staged: all checks pass"

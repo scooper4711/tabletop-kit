@@ -32,6 +32,11 @@ fi
 
 failed=0
 while IFS= read -r file; do
+    if [ ! -f "$file" ]; then
+        printf '%s\n' "$output" >&2
+        echo "lint-staged: SwiftLint names $file, which isn't a file here; can't tell whether it is staged." >&2
+        exit 1
+    fi
     git diff --cached --quiet -- "$file"
     case $? in
         0) ;;
