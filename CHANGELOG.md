@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Importing a PDF no longer crashes when a label's text can't be read; that pawn comes in without a name, for you to name. Names and IDs already in a library are unchanged, and nothing is read again
+- Importing a PDF is guarded against a crash seen once while reading a pawn's label: if PDFKit can't read a label's text, that pawn comes in without a name, for you to name, instead of the app crashing. The crash couldn't be made to happen again, so the guard hasn't been seen catching it. Names and IDs already in a library are unchanged, and nothing is read again
 
 ## [1.49.1] - 2026-12-21
 
