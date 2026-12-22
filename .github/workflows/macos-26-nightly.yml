@@ -47,11 +47,12 @@ jobs:
     outputs:
       passed-in: ${{ steps.passed.outputs.run }}
     steps:
+      # It looks on every event, so a pull request's run shows the lookup working, but only a scheduled run skips.
       - name: Find a passing run on this commit
         id: passed
-        if: github.event_name == 'schedule'
         env:
           GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
           # In a called workflow this names the caller's file: owner/repo/.github/workflows/<file>@<ref>.
           WORKFLOW_REF: ${{ github.workflow_ref }}
         run: |
@@ -61,7 +62,8 @@ jobs:
           runs="repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs"
           run="$(gh api "$runs?head_sha=$GITHUB_SHA&status=success&per_page=1" --jq '.workflow_runs[0].id // ""')" \
             || run="" # When GitHub doesn't answer, test anyway.
-          if [ -n "$run" ]; then
+          echo "Passing run of $workflow on $GITHUB_SHA: ${run:-none}"
+          if [ -n "$run" ] && [ "$EVENT" = schedule ]; then
             echo "Already passed on $GITHUB_SHA in run $run." | tee -a "$GITHUB_STEP_SUMMARY"
             echo "run=$run" >> "$GITHUB_OUTPUT"
           fi
@@ -83,4 +85,5 @@ jobs:
         # Split on spaces, never evaluated, as coverage.sh treats its test command.
         run: |
           read -r -a command <<< "$TEST_COMMAND"
+          [ "${#command[@]}" -gt 0 ] || { echo "error: test-command is empty, so nothing would be tested." >&2; exit 1; }
           "${command[@]}"
