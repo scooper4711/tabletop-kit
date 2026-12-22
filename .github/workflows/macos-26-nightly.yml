@@ -1,0 +1,89 @@
+# The apps' unit tests on macOS 26 with Xcode 26.6, once a night on main. The store builds and CI's Macs use Xcode 27
+# on macOS 27, but the apps support older systems and many people run macOS 26 (tabletop-kit#140). GitHub's macOS 26
+# runners are often short, so this runs nightly rather than on every pull request, and a run that never got a runner
+# simply tries again the next night. Before an upload, the app's owner checks that the test job passed on the very
+# commit being uploaded, and if the nightly tested another commit, runs it by hand on that one.
+#
+# Each app calls it from a workflow of its own, pinned to a commit of this repository:
+#
+#   on:
+#     schedule:
+#       - cron: '41 3 * * *'
+#     workflow_dispatch:
+#     pull_request:
+#       paths: [.github/workflows/macos-26-nightly.yml]
+#   permissions:
+#     contents: read
+#     actions: read
+#   jobs:
+#     nightly:
+#       uses: scooper4711/tabletop-kit/.github/workflows/macos-26-nightly.yml@<full commit> # main, <date>
+name: Unit tests on macOS 26
+
+on:
+  workflow_call:
+    inputs:
+      test-command:
+        description: The command that runs the unit tests, from the repository's root.
+        type: string
+        default: swift test --parallel
+      timeout-minutes:
+        description: How long the tests may take.
+        type: number
+        default: 20
+
+permissions:
+  contents: read
+  actions: read # to find a passing run on this commit
+
+jobs:
+  # A commit that already passed is skipped on schedule, so a night with nothing new costs no Mac. The test job then
+  # shows as skipped, never as a green job that tested nothing, so "the test job passed" always means a real pass.
+  # A failure is tested again every night, and a run by hand always tests.
+  check:
+    name: Has this commit passed already?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      passed-in: ${{ steps.passed.outputs.run }}
+    steps:
+      # It looks on every event, so a pull request's run shows the lookup working, but only a scheduled run skips.
+      - name: Find a passing run on this commit
+        id: passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          # In a called workflow this names the caller's file: owner/repo/.github/workflows/<file>@<ref>.
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+        run: |
+          echo "Caller: $WORKFLOW_REF"
+          workflow="${WORKFLOW_REF%@*}"
+          workflow="${workflow##*/}"
+          runs="repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs"
+          run="$(gh api "$runs?head_sha=$GITHUB_SHA&status=success&per_page=1" --jq '.workflow_runs[0].id // ""')" \
+            || run="" # When GitHub doesn't answer, test anyway.
+          echo "Passing run of $workflow on $GITHUB_SHA: ${run:-none}"
+          if [ -n "$run" ] && [ "$EVENT" = schedule ]; then
+            echo "Already passed on $GITHUB_SHA in run $run." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "run=$run" >> "$GITHUB_OUTPUT"
+          fi
+
+  test:
+    name: Unit tests on macOS 26
+    needs: check
+    if: needs.check.outputs.passed-in == ''
+    runs-on: macos-26
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Test
+        env:
+          TEST_COMMAND: ${{ inputs.test-command }}
+        # Split on spaces, never evaluated, as coverage.sh treats its test command.
+        run: |
+          read -r -a command <<< "$TEST_COMMAND"
+          [ "${#command[@]}" -gt 0 ] || { echo "error: test-command is empty, so nothing would be tested." >&2; exit 1; }
+          "${command[@]}"
