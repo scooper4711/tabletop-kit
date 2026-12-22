@@ -1,8 +1,8 @@
 # The apps' unit tests on macOS 26 with Xcode 26.6, once a night on main. The store builds and CI's Macs use Xcode 27
 # on macOS 27, but the apps support older systems and many people run macOS 26 (tabletop-kit#140). GitHub's macOS 26
 # runners are often short, so this runs nightly rather than on every pull request, and a run that never got a runner
-# simply tries again the next night. Before an upload, the app's owner checks that the test job passed on the commit
-# being uploaded or a later one, or runs it by hand (team-docs/releasing-apps.md).
+# simply tries again the next night. Before an upload, the app's owner checks that the test job passed on the very
+# commit being uploaded, and if the nightly tested another commit, runs it by hand on that one.
 #
 # Each app calls it from a workflow of its own, pinned to a commit of this repository:
 #
