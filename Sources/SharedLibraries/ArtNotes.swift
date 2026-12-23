@@ -55,19 +55,27 @@ extension LibraryWriter {
                             ("corrected", .integer(note.isCorrected ? 1 : 0)), Self.modified(modified)])
     }
 
-    /// Moves the note about art `old` to art `new`, unless `new` has a note the user corrected. The note keeps
-    /// the time the user changed it.
+    /// Moves the note about art `old` to art `new`, unless `new` has a note the user corrected. A name the user gave
+    /// `new` stays when the moved note has none. The note keeps the time the user changed it, the later of the two
+    /// when it holds both.
     func moveNote(from old: UUID, to new: UUID) throws {
         guard let moved = try ArtRows.notes(in: database, where: "entry = ?", [.text(old.uuidString)])[old] else {
             return
         }
         let kept = try ArtRows.notes(in: database, where: "entry = ?", [.text(new.uuidString)])[new]
         if kept?.isCorrected != true {
-            let modified = try database.rows("SELECT modified FROM notes WHERE entry = ?", [.text(old.uuidString)])
-                .first?.real("modified") ?? 0
-            try upsert(moved, for: new, modified: SharedLibrary.date(modified))
+            var note = moved
+            note.userName = moved.userName ?? kept?.userName
+            let sources = note.userName == moved.userName ? [old] : [old, new]
+            let modified = try sources.map(noteModified(of:)).max() ?? 0
+            try upsert(note, for: new, modified: SharedLibrary.date(modified))
         }
         try delete(from: .notes, where: "entry = ?", [.text(old.uuidString)])
+    }
+
+    private func noteModified(of entry: UUID) throws -> Double {
+        try database.rows("SELECT modified FROM notes WHERE entry = ?", [.text(entry.uuidString)])
+            .first?.real("modified") ?? 0
     }
 }
 

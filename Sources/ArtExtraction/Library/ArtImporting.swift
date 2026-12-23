@@ -9,6 +9,14 @@ public struct PreparedArt: Sendable {
     public let digest: String
     public let byteCount: Int
     public let extraction: ExtractionResult
+
+    package init(file: URL, title: String, digest: String, byteCount: Int, extraction: ExtractionResult) {
+        self.file = file
+        self.title = title
+        self.digest = digest
+        self.byteCount = byteCount
+        self.extraction = extraction
+    }
 }
 
 /// Adding PDFs to the art library: kept, referenced where they are, or found in watched folders.

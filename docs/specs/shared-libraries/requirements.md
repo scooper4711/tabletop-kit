@@ -42,7 +42,10 @@ Pawn Shop #63. What each app shows stays in its own spec.
 - R2.6 What the user makes (custom creatures, pasted or dropped art) keeps a random ID. A custom pawn is a custom
   creature (R4.6) and its ID is the creature's, so a sheet saved with it keeps finding it.
 - R2.7 Art imported before this keeps its old ID as an alias, so saved Pawn Shop sheets, Turnkeeper's `library:`
-  art paths and Field Guide's art choices keep finding it.
+  art paths and Field Guide's art choices keep finding it. So does art whose ID changes when a newer reader reads its
+  PDF again: the old ID finds the art now read in the same place. Art that came in without a name because its label
+  couldn't be read, with nothing read in its place now, finds the art it is a copy of, if that has the same outline
+  size and shows the same picture, and no other art in the PDF does.
 - R2.8 A reference to art the library doesn't have (a PDF not imported on this device) says what is missing, with
   the art's name and product ("Goblin Warrior, from *Monster Core Pawn Box*"), never a blank.
 - R2.9 Art is never stored in a document or file the user can share, which would hand Paizo's art to people who

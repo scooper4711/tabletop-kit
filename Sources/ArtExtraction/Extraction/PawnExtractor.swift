@@ -95,7 +95,7 @@ public enum PawnExtractor {
         return extract(from: cgDocument, labels: PDFKitLabelReader(document: document))
     }
 
-    static func extract(from document: CGPDFDocument, labels: LabelReader) -> ExtractionResult {
+    package static func extract(from document: CGPDFDocument, labels: LabelReader) -> ExtractionResult {
         var result = ExtractionResult()
         let art = foundArt(in: document)
         for found in art.pawns {
