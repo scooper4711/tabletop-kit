@@ -1,5 +1,19 @@
 import Foundation
 
+/// Why Pluck's stat blocks couldn't be read.
+public enum PluckStatBlockError: Error, Equatable, LocalizedError {
+    /// A later version of Pluck wrote them, in a format this reader doesn't know.
+    case newerFormat(Int)
+
+    public var errorDescription: String? {
+        switch self {
+        case .newerFormat(let format):
+            "Reading Pluck's stat blocks failed: they are in a newer format (\(format)) than this app knows. "
+                + "Update the app to read them."
+        }
+    }
+}
+
 /// A stat block copied from Pluck: the JSON it puts on the pasteboard under `typeIdentifier`, or its plain
 /// text read back into the same shape.
 public struct PluckStatBlock: Codable, Sendable, Equatable {
@@ -69,13 +83,22 @@ public struct PluckStatBlock: Codable, Sendable, Equatable {
         self.source = source
     }
 
-    /// The blocks in Pluck's pasteboard JSON, `{ "format": 1, "blocks": [...] }`.
+    /// The newest format this code reads: Pluck's `StatBlockExport.currentFormat`.
+    private static let currentFormat = 1
+
+    /// The blocks in Pluck's pasteboard JSON, `{ "format": 1, "blocks": [...] }`. A later format is refused.
     public static func blocks(from data: Data) throws -> [PluckStatBlock] {
-        try JSONDecoder().decode(Payload.self, from: data).blocks
+        let decoder = JSONDecoder()
+        let format = try decoder.decode(Header.self, from: data).format
+        guard format <= currentFormat else { throw PluckStatBlockError.newerFormat(format) }
+        return try decoder.decode(Payload.self, from: data).blocks
     }
 
-    private struct Payload: Codable {
+    private struct Header: Decodable {
         var format: Int
+    }
+
+    private struct Payload: Decodable {
         var blocks: [PluckStatBlock]
     }
 
