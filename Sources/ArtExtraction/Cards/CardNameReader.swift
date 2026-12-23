@@ -15,6 +15,9 @@ enum CardNameReader {
     static let capitalsShare = 0.3
 
     /// The name in title case; empty when none can be read.
+    ///
+    /// Read one deck at a time. This blocks its thread, and as many reads at once as Swift concurrency has threads
+    /// never finish (#242). Importing is synchronous, so it can't wait for `PictureText`'s reader instead.
     static func name(onFront url: URL) -> String {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate

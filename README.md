@@ -16,6 +16,8 @@ Swift libraries shared by three of the [Tableside Toolkit](#the-apps) apps,
   can't catch, into an error.
 - **PageFonts** reads the real fonts of a page's text from the PDF, also those that aren't installed on the device,
   which PDFKit reports as Helvetica without bold.
+- **PictureText** reads the lines of text in a picture, such as a scanned page, on your device. **PictureTextTestSupport**
+  tells the apps' tests whether that works on the machine they run on.
 - **Bestiary** and **CreatureImport**: the creature model, stat-block presentation and rules that Turnkeeper and
   Field Guide share, imported from the pf2e system for Foundry VTT (every NPC and complex hazard, the conditions,
   and a glossary of what the creatures link to).
