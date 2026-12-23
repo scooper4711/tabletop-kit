@@ -8,4 +8,4 @@ A person should be able to read a whole module in about half a day. So a module 
 - R4 A ceiling comes down as its module shrinks, and its row goes away once the module is within the limit.
 - R5 A mistake in the file or the command (an unknown module, a row without a reason, a folder with nothing to count) fails the check. It never passes for want of something to measure.
 - R6 One script serves every repository, Swift and Kotlin, and needs nothing beyond the Ruby that macOS brings.
-- R7 The kit's CI fails when a module imports another that `Package.swift` doesn't list for it, so the lists there hold.
+- R7 The kit's CI fails when a module imports one it reaches neither directly nor through a module `Package.swift` lists for it.
