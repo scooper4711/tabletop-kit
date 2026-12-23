@@ -15,6 +15,15 @@ import Testing
         #expect(error?.localizedDescription.contains("object cannot be nil (key: NSFont)") == true)
     }
 
+    @Test func namesAnExceptionWithoutANameUnknown() {
+        let error = #expect(throws: NSError.self) {
+            try PDFKitSafety.attributedString(of: NamelessRaisingSelection(document: PDFDocument()))
+        }
+        #expect(error?.userInfo[PDFKitSafety.exceptionNameKey] as? String == "unknown")
+        #expect(error?.localizedDescription.contains("PDFKit raised unknown") == true)
+        #expect(error?.localizedDescription.contains("no reason given") == true)
+    }
+
     @Test func readsASelectionWithoutTextAsEmptyText() throws {
         #expect(try PDFKitSafety.attributedString(of: PDFSelection(document: PDFDocument())).length == 0)
     }

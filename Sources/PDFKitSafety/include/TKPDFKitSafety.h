@@ -6,7 +6,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// The error domain of a PDFKit call that raised an Objective-C exception, which Swift cannot catch (#232).
 extern NSErrorDomain const TKPDFKitSafetyErrorDomain NS_SWIFT_NAME(PDFKitSafety.errorDomain);
 
-/// The `userInfo` key holding the name of the exception PDFKit raised.
+/// The `userInfo` key holding the name of the exception PDFKit raised, "unknown" when it has none.
 extern NSString * const TKPDFKitSafetyExceptionNameKey NS_SWIFT_NAME(PDFKitSafety.exceptionNameKey);
 
 /// Calls into PDFKit that can raise an Objective-C exception, made safe to call from Swift.

@@ -10,12 +10,14 @@ NSString * const TKPDFKitSafetyExceptionNameKey = @"ExceptionName";
         return selection.attributedString ?: [[NSAttributedString alloc] init];
     } @catch (NSException *exception) {
         if (error) {
+            // Declared nonnull, but a nil in the dictionary below would raise a second exception from this handler.
+            NSString *name = exception.name ?: @"unknown";
             NSString *description = [NSString stringWithFormat:@"PDFKit raised %@ reading a selection's text: %@",
-                                     exception.name, exception.reason ?: @"no reason given"];
+                                     name, exception.reason ?: @"no reason given"];
             *error = [NSError errorWithDomain:TKPDFKitSafetyErrorDomain
                                          code:1
                                      userInfo:@{NSLocalizedDescriptionKey: description,
-                                                TKPDFKitSafetyExceptionNameKey: exception.name}];
+                                                TKPDFKitSafetyExceptionNameKey: name}];
         }
         return nil;
     }

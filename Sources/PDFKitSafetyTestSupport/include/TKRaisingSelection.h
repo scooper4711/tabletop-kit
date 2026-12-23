@@ -8,4 +8,9 @@ NS_SWIFT_NAME(RaisingSelection)
 @interface TKRaisingSelection : PDFSelection
 @end
 
+/// A selection whose attributed string raises an exception that has neither a name nor a reason.
+NS_SWIFT_NAME(NamelessRaisingSelection)
+@interface TKNamelessRaisingSelection : PDFSelection
+@end
+
 NS_ASSUME_NONNULL_END

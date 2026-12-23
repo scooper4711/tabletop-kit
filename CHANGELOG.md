@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `PDFKitSafety` is a library product, so an app that reads PDF text itself can use the same guard: `PDFKitSafety.attributedString(of:)` returns a selection's text, or throws an error with the exception's name and reason where PDFKit would have ended the app
+
 ## [1.49.2] - 2026-12-23
 
 ### Fixed
