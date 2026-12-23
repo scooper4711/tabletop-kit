@@ -12,6 +12,8 @@ Swift libraries shared by three of the [Tableside Toolkit](#the-apps) apps,
   Deck of Endless Treasure, and Weapons & Armor, sold as pictures): each pawn, token, card creature and item
   with its name (and a creature's size and traits), and its picture alone on a transparent background.
 - **ArtExtractionTestSupport** draws small test PDFs laid out like Paizo's, for the apps' tests.
+- **PDFKitSafety** reads a PDF selection's text for the apps, and turns an exception PDFKit raises, which Swift
+  can't catch, into an error.
 - **Bestiary** and **CreatureImport**: the creature model, stat-block presentation and rules that Turnkeeper and
   Field Guide share, imported from the pf2e system for Foundry VTT (every NPC and complex hazard, the conditions,
   and a glossary of what the creatures link to).

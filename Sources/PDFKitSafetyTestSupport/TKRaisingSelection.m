@@ -9,3 +9,24 @@
 }
 
 @end
+
+/// NSException declares its name nonnull, so a nil one has to come from a subclass.
+@interface TKNamelessException : NSException
+@end
+
+@implementation TKNamelessException
+
+- (NSExceptionName)name {
+    NSExceptionName missing = nil;
+    return missing;
+}
+
+@end
+
+@implementation TKNamelessRaisingSelection
+
+- (nullable NSAttributedString *)attributedString {
+    @throw [[TKNamelessException alloc] initWithName:NSGenericException reason:nil userInfo:nil];
+}
+
+@end

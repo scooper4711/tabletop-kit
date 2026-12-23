@@ -7,6 +7,7 @@ let package = Package(
     products: [
         .library(name: "ArtExtraction", targets: ["ArtExtraction"]),
         .library(name: "ArtExtractionTestSupport", targets: ["ArtExtractionTestSupport"]),
+        .library(name: "PDFKitSafety", targets: ["PDFKitSafety"]),
         .library(name: "Bestiary", targets: ["Bestiary"]),
         .library(name: "CreatureImport", targets: ["CreatureImport"]),
         .library(name: "BattleCards", targets: ["BattleCards"]),

@@ -9,6 +9,7 @@ simulator.
 |---|---|
 | `ArtExtraction` | PDF scanning, pawns, tokens, Battle Cards, figures, fingerprints, and the art library |
 | `ArtExtractionTestSupport` | Test PDF drawing (`DrawnPawn`, `DrawnToken`, `DrawnCard`, `makePDF`, …), published for the apps' tests |
+| `PDFKitSafety` | PDFKit calls that can raise an Objective-C exception, made to throw a Swift error instead (Objective-C, #232) |
 | `CreatureArt` | `CreatureArtStore`, an actor over `ArtLibrary` that Turnkeeper and Field Guide share |
 | `Bestiary` | Creatures, stat-block presentation, conditions and rules text, from Turnkeeper |
 | `CreatureImport` | The pf2e repository's creatures, conditions and glossary, written for `Bestiary` to load |
