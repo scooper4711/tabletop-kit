@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `StandardPaper` in TablesideShared: the paper sizes to pick where there is no Page Setup, with their names, printable area and the default for a region. It replaces Mapsmith's `PaperChoice` and Pawn Shop's `NamedPaper`; the stored names are the same
+
 ## [1.55.0] - 2026-12-23
 
 ### Changed
