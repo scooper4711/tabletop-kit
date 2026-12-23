@@ -20,7 +20,7 @@ to what doesn't depend on Chronicle Keeper's models.
   `globalScenarios` query to `https://warhorn.net/graphql` (`WarhornQuery`),
   read by `WarhornPage`.
 - **`WarhornScenario`.** The decoded node. `adventure` is nil for custom,
-  stand-in or unknown-campaign entries (R2.5); `title(from:)` rewrites
+  stand-in or unknown-campaign entries (R2.5); `PublishedAdventure.title(fromWarhornName:)` rewrites
   Warhorn's name into paizo.com's spelling (R2.6). Turnkeeper matches
   paizo.com's scenario dropdown by the adventure's `code` prefix.
 - **`CoverHost.isAllowed(_:)`.** The cover allowlist (R2.8).

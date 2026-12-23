@@ -23,19 +23,11 @@ struct WarhornScenario: Decodable, Sendable {
     /// as "PFS2: Scenario Pending".
     var adventure: PublishedAdventure? {
         guard !isCustom, !isStandIn, let campaign = SocietyCampaign(code: campaign?.code ?? "") else { return nil }
-        var adventure = PublishedAdventure(campaign: campaign, title: Self.title(from: name))
+        var adventure = PublishedAdventure(campaign: campaign, title: PublishedAdventure.title(fromWarhornName: name))
         adventure.levelRange = levelRange
         adventure.isRepeatable = tags.contains { $0.name.caseInsensitiveCompare("Repeatable") == .orderedSame }
         adventure.coverArt = coverArtUrl.flatMap(URL.init(string:)).flatMap { CoverHost.isAllowed($0) ? $0 : nil }
         return adventure
-    }
-
-    /// The title the way paizo.com spells it: "PFS2 6-04: An Enkindled Carnival" becomes "#6-04: An
-    /// Enkindled Carnival", and "PF2 Bounty 10: Hillcross Roundup" becomes "Bounty #10: Hillcross Roundup".
-    static func title(from name: String) -> String {
-        name.replacing(campaignPattern, with: "")
-            .replacing(seasonPattern) { "#\($0.1)" }
-            .replacing(numberPattern) { "\($0.1) #\($0.2)" }
     }
 
     private var isStandIn: Bool {
@@ -46,6 +38,17 @@ struct WarhornScenario: Decodable, Sendable {
         guard let lowest = minLevel ?? maxLevel, lowest > 0 else { return nil }
         let highest = maxLevel ?? lowest
         return min(lowest, highest)...max(lowest, highest)
+    }
+}
+
+extension PublishedAdventure {
+    /// The title the way paizo.com spells it, from an adventure's name on Warhorn: "PFS2 6-04: An Enkindled Carnival"
+    /// becomes "#6-04: An Enkindled Carnival", and "PF2 Bounty 10: Hillcross Roundup" becomes "Bounty #10: Hillcross
+    /// Roundup". For names an app got from Warhorn in another way than by `WarhornCatalog`.
+    public static func title(fromWarhornName name: String) -> String {
+        name.replacing(campaignPattern, with: "")
+            .replacing(seasonPattern) { "#\($0.1)" }
+            .replacing(numberPattern) { "\($0.1) #\($0.2)" }
     }
 
     // Regex is not Sendable, but these literals are never mutated, so sharing them is safe.

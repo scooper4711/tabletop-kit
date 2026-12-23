@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `PublishedAdventure.title(fromWarhornName:)` in OrganizedPlay turns an adventure's name on Warhorn ("PFS2 6-04: An Enkindled Carnival") into the title paizo.com gives it ("#6-04: An Enkindled Carnival"), as `WarhornCatalog` does for what it finds
+
 ## [1.57.0] - 2026-12-23
 
 ### Added

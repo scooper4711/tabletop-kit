@@ -38,7 +38,7 @@ struct WarhornScenarioTests {
         ("Pathfinder Beginner Box: Secrets of the Unlit Star", "Pathfinder Beginner Box: Secrets of the Unlit Star")
     ])
     func spellsTitlesTheWayPaizoDoes(name: String, title: String) {
-        #expect(WarhornScenario.title(from: name) == title)
+        #expect(PublishedAdventure.title(fromWarhornName: name) == title)
     }
 
     @Test(arguments: [
