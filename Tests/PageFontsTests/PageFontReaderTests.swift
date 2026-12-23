@@ -112,6 +112,14 @@ import Testing
         #expect(graphics.rules.count == 1)
     }
 
+    /// Its box reaches from under the raised letter's own baseline to over the name's.
+    @Test func aRaisedLetterBesideABoldNameHasItsOwnFont() throws {
+        let fonts = PageFontReader(HandwrittenPDF(content: """
+        BT /F1 9 Tf 72 700 Td (Name) Tj ET BT /F2 5 Tf 90 702.5 Td (H) Tj ET
+        """).page)
+        #expect(fonts.font(at: CGRect(x: 89.6, y: 699, width: 2, height: 6))?.fontName == "Madeup-Regular")
+    }
+
     @Test func aFontsDictionaryCanBeReadByItself() throws {
         let document = HandwrittenPDF(content: label).document
         defer { withExtendedLifetime(document) {} }

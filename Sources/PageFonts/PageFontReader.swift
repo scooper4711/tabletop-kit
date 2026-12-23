@@ -35,12 +35,22 @@ public struct PageFontReader: Sendable {
         let rows = (Int(box.minY.rounded(.down)) - 1)...Int(box.maxY.rounded(.up))
         return rows.flatMap { spansByBaseline[$0] ?? [] }
             .filter { Self.covers($0, box) }
-            .min { abs($0.start.y - baseline) < abs($1.start.y - baseline) }
+            .min { first, second in
+                let (outside, otherOutside) = (Self.isOutside(first, box), Self.isOutside(second, box))
+                if outside != otherOutside { return otherOutside }
+                return abs(first.start.y - baseline) < abs(second.start.y - baseline)
+            }
     }
 
     private static func covers(_ span: FontSpan, _ box: CGRect) -> Bool {
         span.start.y >= box.minY - 1 && span.start.y <= box.maxY
             && box.midX >= span.start.x - 1 && box.midX <= span.end.x + 1
+    }
+
+    /// Whether the character's middle lies beside the span, within the slack `covers` allows for rounding. A small
+    /// raised letter after a bold name lies beside the name, whose baseline can fit its box better than its own.
+    private static func isOutside(_ span: FontSpan, _ box: CGRect) -> Bool {
+        box.midX < span.start.x || box.midX > span.end.x
     }
 
     private static func isOnPage(_ point: CGPoint) -> Bool {
