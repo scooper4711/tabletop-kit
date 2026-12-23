@@ -14,6 +14,8 @@ Swift libraries shared by three of the [Tableside Toolkit](#the-apps) apps,
 - **ArtExtractionTestSupport** draws small test PDFs laid out like Paizo's, for the apps' tests.
 - **PDFKitSafety** reads a PDF selection's text for the apps, and turns an exception PDFKit raises, which Swift
   can't catch, into an error.
+- **PageFonts** reads the real fonts of a page's text from the PDF, also those that aren't installed on the device,
+  which PDFKit reports as Helvetica without bold.
 - **Bestiary** and **CreatureImport**: the creature model, stat-block presentation and rules that Turnkeeper and
   Field Guide share, imported from the pf2e system for Foundry VTT (every NPC and complex hazard, the conditions,
   and a glossary of what the creatures link to).

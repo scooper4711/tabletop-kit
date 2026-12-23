@@ -10,6 +10,7 @@ simulator.
 | `ArtExtraction` | PDF scanning, pawns, tokens, Battle Cards, figures, fingerprints, and the art library |
 | `ArtExtractionTestSupport` | Test PDF drawing (`DrawnPawn`, `DrawnToken`, `DrawnCard`, `makePDF`, …), published for the apps' tests |
 | `PDFKitSafety` | PDFKit calls that can raise an Objective-C exception, made to throw a Swift error instead (Objective-C, #232) |
+| `PageFonts` | The fonts of a page's text, and the shapes around it, read from the page's drawing commands, from Pluck |
 | `CreatureArt` | `CreatureArtStore`, an actor over `ArtLibrary` that Turnkeeper and Field Guide share |
 | `Bestiary` | Creatures, stat-block presentation, conditions and rules text, from Turnkeeper |
 | `CreatureImport` | The pf2e repository's creatures, conditions and glossary, written for `Bestiary` to load |
@@ -17,6 +18,18 @@ simulator.
 | `ArtPieces` | Copying, patching, shading and tinting pieces of the Rexard packs, without SwiftUI |
 | `PaintedSkins` | The apps' painted skins, and `SkinArtImport` |
 | `AppNotices` | The About screen with Paizo's required notices |
+
+## Fonts of a page's text
+PDFKit names a font only when it is installed; any other reads as Helvetica without bold, and a line whose font
+changes comes as one run. `PageFontReader` takes the names from the page's drawing commands, so they are the same on
+every device. An app asks for each character, by the box PDFKit gives it, and cuts its runs where the answer changes.
+- It decides nothing by the device's fonts: a font without widths of its own is measured by a fixed table
+  (Helvetica, Times), else by a default width.
+- Sideways and slanted text isn't found, so an app falls back on PDFKit's font there.
+- It ignores text rise (`Ts`) and fonts set through a graphics state (`gs`): in 15 Paizo rulebooks the rise is always
+  zero and no font is set that way.
+- It stands apart from `ArtExtraction`'s `PageScanner`, which reads pawns' names. Those feed the prints' keys, so a
+  change there could read every library again.
 
 ## Paizo pawn PDFs
 Measured across 61 Pathfinder and Starfinder pawn PDFs:

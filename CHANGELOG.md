@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `PageFonts` is a library product that reads the fonts of a PDF page's text from the page itself: `PageFontReader(page).font(at:)` gives the name, bold, italic and size of the text at a character's box. PDFKit knows a font only when it is installed, and reports any other as Helvetica without bold, so an app that tells labels or headings by their font works on one device and not on another. The code comes from Pluck
+
 ## [1.51.0] - 2026-12-23
 
 ### Added
