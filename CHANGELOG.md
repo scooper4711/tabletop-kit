@@ -12,6 +12,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `PictureText`: `TextReader` finds the lines of text in a picture with the system's text recognition, each with its place and confidence. Any number of pictures can be read at once: Vision's older `VNImageRequestHandler.perform` never returns when as many reads run at once as Swift concurrency has threads. Canceling the task stops a read in the middle of a picture
 - `PictureTextTestSupport`: `canReadPictures()` tells a test whether text recognition works on the machine it runs on
 
+## [1.56.0] - 2026-12-23
+
+### Added
+
+- `StandardPaper` in TablesideShared: the paper sizes to pick where there is no Page Setup, with their names, printable area and the default for a region. It replaces Mapsmith's `PaperChoice` and Pawn Shop's `NamedPaper`; the stored names are the same
+
+[1.56.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.56.0
+
 ## [1.55.0] - 2026-12-23
 
 ### Changed
