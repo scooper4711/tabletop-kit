@@ -39,14 +39,20 @@ expiring "$(date -u -v+31d +%F)"
 check "an expiry after 30 days is no warning"   'token && [[ "$OUTPUT" != *"::"* ]]'
 expiring "$(date -u -v+29d +%F)"
 check "an expiry within 30 days is a warning"   'token && [[ "$OUTPUT" == "::warning::EXAMPLE_TOKEN expires "* ]]'
-for status in "Bad credentials (HTTP 401)" "Not Found (HTTP 404)"; do
+for status in "Bad credentials (HTTP 401)" "Resource not accessible (HTTP 403)" "Not Found (HTTP 404)"; do
     breaks "gh: $status"
     check "$status fails and says what to renew" \
         '! token && [[ "$OUTPUT" == "::error::"*"$status"*"Renew EXAMPLE_TOKEN"* ]]'
 done
-breaks "gh: Server Error (HTTP 502)"
-check "GitHub's own failure fails, and doesn't blame the token" \
-    '! token && [[ "$OUTPUT" == "::error::"*"HTTP 502"* && "$OUTPUT" != *Renew* ]]'
+for status in "Server Error (HTTP 502)" "API rate limit exceeded (HTTP 403)"; do
+    breaks "gh: $status"
+    check "$status fails, and doesn't blame the token" \
+        '! token && [[ "$OUTPUT" == "::error::"*"$status"* && "$OUTPUT" != *Renew* ]]'
+done
+breaks $'hint: something else to try\ngh: Bad credentials (HTTP 401)'
+check "a hint before gh's reason doesn't hide it" '! token && [[ "$OUTPUT" == *"(HTTP 401)"*"Renew EXAMPLE_TOKEN"* ]]'
+breaks "error connecting to api.github.com"
+check "no connection fails, and says so"        '! token && [[ "$OUTPUT" == *"error connecting"*"Try again."* ]]'
 start '{}'
 check "an empty secret fails before gh is asked" \
     '! GH_TOKEN="" token && [[ "$OUTPUT" == *"EXAMPLE_TOKEN is empty"* && ! -e "$DIR/calls" ]]'

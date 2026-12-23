@@ -23,8 +23,10 @@ fail() { echo "::error::$*"; exit 1; }
 
 ERRORS="$(mktemp)"; trap 'rm -f "$ERRORS"' EXIT
 if ! ANSWER="$(gh api --include "repos/$REPOSITORY" 2> "$ERRORS")"; then
-    REASON="$(head -n 1 "$ERRORS")"
+    # gh may print hints before its own reason.
+    REASON="$(grep -m 1 '^gh:' "$ERRORS" || head -n 1 "$ERRORS")"
     case "$REASON" in
+        *"rate limit"*) fail "GitHub answers no more questions for now ($REASON). Try again later." ;;
         *"HTTP 401"* | *"HTTP 403"* | *"HTTP 404"*) fail "$SECRET can't read $REPOSITORY ($REASON). $RENEW" ;;
         *) fail "GitHub didn't say whether $SECRET can read $REPOSITORY (${REASON:-no reason given}). Try again." ;;
     esac
