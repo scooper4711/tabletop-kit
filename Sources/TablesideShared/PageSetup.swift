@@ -23,10 +23,10 @@ public struct PageSetupStore {
     /// The preference key unless the app names another.
     public static let defaultKey = "pageSetup"
 
-    private let defaults: UserDefaults
+    private let defaults: any SettingsStorage
     private let key: String
 
-    public init(defaults: UserDefaults = .standard, key: String = Self.defaultKey) {
+    public init(defaults: any SettingsStorage = UserDefaults.standard, key: String = Self.defaultKey) {
         self.defaults = defaults
         self.key = key
     }

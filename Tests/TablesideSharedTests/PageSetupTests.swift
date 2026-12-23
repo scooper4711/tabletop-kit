@@ -31,19 +31,13 @@ private func makeLandscapeA3() -> NSPrintInfo {
 }
 
 @MainActor @Suite struct PageSetupStoreTests {
-    private let suiteName = "PageSetupStoreTests.\(UUID().uuidString)"
+    private let defaults = InMemorySettingsStorage()
 
-    private func makeDefaults() throws -> UserDefaults {
-        try #require(UserDefaults(suiteName: suiteName))
-    }
-
-    @Test func nothingIsSavedUntilAPageSetupIsChosen() throws {
-        #expect(PageSetupStore(defaults: try makeDefaults()).savedSetup == nil)
+    @Test func nothingIsSavedUntilAPageSetupIsChosen() {
+        #expect(PageSetupStore(defaults: defaults).savedSetup == nil)
     }
 
     @Test func theChosenPageSetupIsKeptAcrossLaunches() throws {
-        let defaults = try makeDefaults()
-        defer { defaults.removePersistentDomain(forName: suiteName) }
         PageSetupStore(defaults: defaults).save(makeLandscapeA3())
 
         let restored = try #require(PageSetupStore(defaults: defaults).savedSetup)
@@ -51,9 +45,7 @@ private func makeLandscapeA3() -> NSPrintInfo {
         #expect(restored.orientation == .landscape)
     }
 
-    @Test func aLaterChoiceReplacesTheSavedOne() throws {
-        let defaults = try makeDefaults()
-        defer { defaults.removePersistentDomain(forName: suiteName) }
+    @Test func aLaterChoiceReplacesTheSavedOne() {
         let store = PageSetupStore(defaults: defaults)
         store.save(makeLandscapeA3())
         let portrait = makeLandscapeA3()
@@ -63,18 +55,14 @@ private func makeLandscapeA3() -> NSPrintInfo {
         #expect(store.savedSetup?.orientation == .portrait)
     }
 
-    @Test func eachKeyKeepsItsOwnSetup() throws {
-        let defaults = try makeDefaults()
-        defer { defaults.removePersistentDomain(forName: suiteName) }
+    @Test func eachKeyKeepsItsOwnSetup() {
         PageSetupStore(defaults: defaults, key: "sheetPageSetup").save(makeLandscapeA3())
 
         #expect(PageSetupStore(defaults: defaults).savedSetup == nil)
         #expect(PageSetupStore(defaults: defaults, key: "sheetPageSetup").savedSetup != nil)
     }
 
-    @Test func aSavedSetupThatCannotBeReadIsIgnored() throws {
-        let defaults = try makeDefaults()
-        defer { defaults.removePersistentDomain(forName: suiteName) }
+    @Test func aSavedSetupThatCannotBeReadIsIgnored() {
         defaults.set(Data("not a page setup".utf8), forKey: PageSetupStore.defaultKey)
 
         #expect(PageSetupStore(defaults: defaults).savedSetup == nil)
