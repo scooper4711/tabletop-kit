@@ -8,9 +8,10 @@ import Vision
 /// `@Test(.enabled(if: textRecognitionWorks, "text recognition doesn't work on this machine"))`.
 ///
 /// Keep the tests that read pictures (through `CardNameReader`, `PawnExtractor` on an image deck, or this probe) in
-/// one `.serialized` suite. Each read holds a thread of Swift's concurrency pool for the whole Vision call, about
-/// 20 seconds a picture where there is no GPU, and a runner with three cores has three such threads: three reads
-/// at once starved every other test until the job's time ran out (Pawn Shop on GitHub's macOS 26 image).
+/// one `.serialized` suite. Each read holds a thread of Swift's concurrency pool for the whole Vision call, which
+/// itself waits for work that needs such a thread: as many reads at once as there are threads never finish (#242).
+/// A runner with three cores has three of them, and three reads at once stopped every other test until the job's
+/// time ran out (Pawn Shop on GitHub's macOS 26 image). `PictureText` reads without holding a thread.
 public let textRecognitionWorks: Bool = {
     let word = "LONGSWORD"
     let folder = FileManager.default.temporaryDirectory
