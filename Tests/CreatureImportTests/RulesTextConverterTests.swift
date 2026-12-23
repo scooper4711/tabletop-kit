@@ -28,6 +28,13 @@ struct RulesTextConverterTests {
         #expect(convert("@Check[thievery]{Disable it}") == "Disable it")
     }
 
+    @Test("A check missing its closing bracket ends at the first space or tag")
+    func checkMissingItsClosingBracket() {
+        #expect(convert("@Check[thievery|dc:28 (expert) to pick") == "{{check:thievery:28}} (expert) to pick")
+        #expect(convert("<p>@Check[thievery|dc:28</p>") == "{{check:thievery:28}}")
+        #expect(convert("an @Check[ alone") == "an @Check[ alone")
+    }
+
     @Test("Damage with nested brackets, persistence and several parts")
     func damage() {
         #expect(convert("@Damage[(3d8+6)[piercing]]") == "{{damage:3d8+6|piercing}}")
