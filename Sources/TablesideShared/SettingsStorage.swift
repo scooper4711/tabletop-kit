@@ -1,10 +1,10 @@
 import Foundation
 
-/// Where an app keeps its settings: `UserDefaults` in the app, `InMemorySettingsStorage` in a demo and in tests.
+/// Where an app keeps its settings: `UserDefaultsStorage` in the app, `InMemorySettingsStorage` in a demo and in tests.
 ///
 /// The typed readers are requirements, not only extension methods: a call through `any SettingsStorage` then reaches
 /// `UserDefaults`' own readers. Those take a launch argument such as `-mapMode YES`, which arrives as a string.
-public protocol SettingsStorage: AnyObject, Sendable {
+public protocol SettingsStorage: Sendable {
     func object(forKey key: String) -> Any?
     func string(forKey key: String) -> String?
     func bool(forKey key: String) -> Bool
@@ -39,8 +39,30 @@ extension SettingsStorage {
     public func data(forKey key: String) -> Data? { object(forKey: key) as? Data }
 }
 
-/// This also makes `UserDefaults` `Sendable`, which Apple documents as thread-safe but doesn't declare.
-extension UserDefaults: SettingsStorage {}
+/// Settings kept in `UserDefaults`, read by its own readers.
+///
+/// A wrapper rather than a conformance of `UserDefaults`: that would make `UserDefaults` `Sendable` in every app that
+/// imports this module, which its SDK declares it isn't, and break an app's own extension or subclass of it.
+/// `@unchecked Sendable`: Apple documents `UserDefaults` as thread-safe.
+public final class UserDefaultsStorage: SettingsStorage, @unchecked Sendable {
+    /// The app's own settings.
+    public static let standard = UserDefaultsStorage(.standard)
+
+    private let defaults: UserDefaults
+
+    public init(_ defaults: UserDefaults) {
+        self.defaults = defaults
+    }
+
+    public func object(forKey key: String) -> Any? { defaults.object(forKey: key) }
+    public func string(forKey key: String) -> String? { defaults.string(forKey: key) }
+    public func bool(forKey key: String) -> Bool { defaults.bool(forKey: key) }
+    public func double(forKey key: String) -> Double { defaults.double(forKey: key) }
+    public func array(forKey key: String) -> [Any]? { defaults.array(forKey: key) }
+    public func data(forKey key: String) -> Data? { defaults.data(forKey: key) }
+    public func set(_ value: Any?, forKey key: String) { defaults.set(value, forKey: key) }
+    public func removeObject(forKey key: String) { defaults.removeObject(forKey: key) }
+}
 
 /// Settings kept in memory only: they last as long as this object and never reach the user's real ones. Every
 /// `UserDefaults` suite, even an emptied one, leaves a file in `~/Library/Preferences` that nothing deletes.

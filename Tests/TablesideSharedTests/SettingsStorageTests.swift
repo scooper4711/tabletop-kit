@@ -12,7 +12,7 @@ import Testing
 
     /// Each value is registered under a key of the test's own: registering writes no file.
     @Test(arguments: values.keys.sorted() + ["missing"])
-    func inMemorySettingsReadAsUserDefaultsDoes(name: String) {
+    func everyStorageReadsAsUserDefaultsDoes(name: String) {
         let key = "SettingsStorageTests.\(UUID().uuidString)"
         let userDefaults = UserDefaults.standard
         let inMemory = InMemorySettingsStorage()
@@ -20,14 +20,16 @@ import Testing
             userDefaults.register(defaults: [key: value])
             inMemory.set(value, forKey: key)
         }
-        #expect(Readings(of: key, in: inMemory) == Readings(of: key, in: userDefaults))
+        let expected = Readings(of: key, in: userDefaults)
+        #expect(Readings(of: key, in: UserDefaultsStorage.standard) == expected)
+        #expect(Readings(of: key, in: inMemory) == expected)
     }
 
     /// Readers that were only extension methods would skip `UserDefaults`' own, and read "YES" with a plain cast.
     @Test func aLaunchArgumentTurnsASettingOn() {
         let key = "SettingsStorageTests.\(UUID().uuidString)"
         UserDefaults.standard.register(defaults: [key: "YES"])
-        let storage: any SettingsStorage = UserDefaults.standard
+        let storage: any SettingsStorage = UserDefaultsStorage.standard
         #expect(storage.bool(forKey: key))
     }
 
@@ -43,6 +45,15 @@ import Testing
         #expect(storage.object(forKey: "viewMode") == nil)
     }
 
+    @Test func writingGoesToTheDefaultsThatAreWrapped() {
+        let defaults = RecordingDefaults()
+        let storage = UserDefaultsStorage(defaults)
+        storage.set("grid", forKey: "viewMode")
+        #expect(defaults.written["viewMode"] as? String == "grid")
+        storage.removeObject(forKey: "viewMode")
+        #expect(defaults.written.isEmpty)
+    }
+
     @Test func inMemorySettingsStayInTheirOwnObject() {
         let key = "SettingsStorageTests.\(UUID().uuidString)"
         let storage = InMemorySettingsStorage()
@@ -53,15 +64,34 @@ import Testing
     }
 }
 
+/// Records what is written instead of keeping it, so that no file is left behind.
+private final class RecordingDefaults: UserDefaults, @unchecked Sendable {
+    private(set) var written: [String: Any] = [:]
+
+    override func set(_ value: Any?, forKey defaultName: String) { written[defaultName] = value }
+    override func removeObject(forKey defaultName: String) { written[defaultName] = nil }
+}
+
 /// What every typed reader answers for one key.
 private struct Readings: Equatable {
+    let isSet: Bool
     let string: String?
     let bool: Bool
     let double: Double
     let array: [String]?
     let data: Data?
 
+    init(of key: String, in defaults: UserDefaults) {
+        isSet = defaults.object(forKey: key) != nil
+        string = defaults.string(forKey: key)
+        bool = defaults.bool(forKey: key)
+        double = defaults.double(forKey: key)
+        array = defaults.array(forKey: key) as? [String]
+        data = defaults.data(forKey: key)
+    }
+
     init(of key: String, in storage: any SettingsStorage) {
+        isSet = storage.object(forKey: key) != nil
         string = storage.string(forKey: key)
         bool = storage.bool(forKey: key)
         double = storage.double(forKey: key)

@@ -23,21 +23,26 @@ public struct PageSetupStore {
     /// The preference key unless the app names another.
     public static let defaultKey = "pageSetup"
 
-    private let defaults: any SettingsStorage
+    private let storage: any SettingsStorage
     private let key: String
 
-    public init(defaults: any SettingsStorage = UserDefaults.standard, key: String = Self.defaultKey) {
-        self.defaults = defaults
+    public init(defaults: UserDefaults = .standard, key: String = Self.defaultKey) {
+        self.init(storage: UserDefaultsStorage(defaults), key: key)
+    }
+
+    /// Keeps the setup elsewhere, such as in memory.
+    public init(storage: any SettingsStorage, key: String = Self.defaultKey) {
+        self.storage = storage
         self.key = key
     }
 
     /// The page setup that was saved; nil when none was, or when the saved one can no longer be read.
     public var savedSetup: NSPrintInfo? {
-        defaults.data(forKey: key).flatMap(PageSetupArchive.setup(from:))
+        storage.data(forKey: key).flatMap(PageSetupArchive.setup(from:))
     }
 
     public func save(_ setup: NSPrintInfo) {
-        if let data = PageSetupArchive.data(from: setup) { defaults.set(data, forKey: key) }
+        if let data = PageSetupArchive.data(from: setup) { storage.set(data, forKey: key) }
     }
 }
 #endif

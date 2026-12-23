@@ -31,22 +31,29 @@ private func makeLandscapeA3() -> NSPrintInfo {
 }
 
 @MainActor @Suite struct PageSetupStoreTests {
-    private let defaults = InMemorySettingsStorage()
+    private let storage = InMemorySettingsStorage()
 
     @Test func nothingIsSavedUntilAPageSetupIsChosen() {
-        #expect(PageSetupStore(defaults: defaults).savedSetup == nil)
+        #expect(PageSetupStore(storage: storage).savedSetup == nil)
     }
 
     @Test func theChosenPageSetupIsKeptAcrossLaunches() throws {
-        PageSetupStore(defaults: defaults).save(makeLandscapeA3())
+        PageSetupStore(storage: storage).save(makeLandscapeA3())
 
-        let restored = try #require(PageSetupStore(defaults: defaults).savedSetup)
+        let restored = try #require(PageSetupStore(storage: storage).savedSetup)
         #expect(restored.paperSize == makeLandscapeA3().paperSize)
         #expect(restored.orientation == .landscape)
     }
 
+    @Test func theAppsOwnDefaultsAreReadUnderTheKey() throws {
+        let key = "PageSetupStoreTests.\(UUID().uuidString)"
+        let data = try #require(PageSetupArchive.data(from: makeLandscapeA3()))
+        UserDefaults.standard.register(defaults: [key: data])
+        #expect(PageSetupStore(key: key).savedSetup?.orientation == .landscape)
+    }
+
     @Test func aLaterChoiceReplacesTheSavedOne() {
-        let store = PageSetupStore(defaults: defaults)
+        let store = PageSetupStore(storage: storage)
         store.save(makeLandscapeA3())
         let portrait = makeLandscapeA3()
         portrait.orientation = .portrait
@@ -56,16 +63,16 @@ private func makeLandscapeA3() -> NSPrintInfo {
     }
 
     @Test func eachKeyKeepsItsOwnSetup() {
-        PageSetupStore(defaults: defaults, key: "sheetPageSetup").save(makeLandscapeA3())
+        PageSetupStore(storage: storage, key: "sheetPageSetup").save(makeLandscapeA3())
 
-        #expect(PageSetupStore(defaults: defaults).savedSetup == nil)
-        #expect(PageSetupStore(defaults: defaults, key: "sheetPageSetup").savedSetup != nil)
+        #expect(PageSetupStore(storage: storage).savedSetup == nil)
+        #expect(PageSetupStore(storage: storage, key: "sheetPageSetup").savedSetup != nil)
     }
 
     @Test func aSavedSetupThatCannotBeReadIsIgnored() {
-        defaults.set(Data("not a page setup".utf8), forKey: PageSetupStore.defaultKey)
+        storage.set(Data("not a page setup".utf8), forKey: PageSetupStore.defaultKey)
 
-        #expect(PageSetupStore(defaults: defaults).savedSetup == nil)
+        #expect(PageSetupStore(storage: storage).savedSetup == nil)
     }
 }
 #endif
