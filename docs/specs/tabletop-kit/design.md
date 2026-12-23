@@ -11,6 +11,8 @@ simulator.
 | `ArtExtractionTestSupport` | Test PDF drawing (`DrawnPawn`, `DrawnToken`, `DrawnCard`, `makePDF`, …), published for the apps' tests |
 | `PDFKitSafety` | PDFKit calls that can raise an Objective-C exception, made to throw a Swift error instead (Objective-C, #232) |
 | `PageFonts` | The fonts of a page's text, and the shapes around it, read from the page's drawing commands, from Pluck |
+| `PictureText` | The lines of text in a picture, by the system's text recognition (`docs/specs/picture-text`) |
+| `PictureTextTestSupport` | Whether text recognition works on the machine a test runs on |
 | `CreatureArt` | `CreatureArtStore`, an actor over `ArtLibrary` that Turnkeeper and Field Guide share |
 | `Bestiary` | Creatures, stat-block presentation, conditions and rules text, from Turnkeeper |
 | `CreatureImport` | The pf2e repository's creatures, conditions and glossary, written for `Bestiary` to load |
