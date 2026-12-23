@@ -30,6 +30,11 @@ jobs:
           command -v swiftlint >/dev/null || brew install swiftlint
           swiftlint --strict --quiet
 
+      - name: Package sizes
+        run: |
+          ruby scripts/test-code-lines.rb
+          ruby scripts/code-lines.rb
+
       # Tests that read Paizo's PDFs read sample pages of them from the private toolkit-artwork repository, of
       # which only test-pdfs/ is checked out. Pull requests from forks have no key, and skip those tests.
       - name: Fetch the sample PDFs
@@ -45,7 +50,11 @@ jobs:
           git -C "$RUNNER_TEMP/toolkit-artwork" sparse-checkout set test-pdfs
           echo "TOOLKIT_TEST_PDFS=$RUNNER_TEMP/toolkit-artwork/test-pdfs" >> "$GITHUB_ENV"
 
+      # The switch fails the build when a module imports one that Package.swift doesn't list for it. Without it, Swift
+      # only warns.
       - name: Test with coverage gate
+        env:
+          COVERAGE_TEST_COMMAND: swift test --explicit-target-dependency-import-check error
         run: scripts/coverage.sh
 
       - name: Upload coverage
