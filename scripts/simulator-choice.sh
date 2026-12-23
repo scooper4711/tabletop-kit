@@ -61,6 +61,9 @@ candidates = [
 candidates.sort(key=rank)
 if candidates:
     installed, _, device = candidates[-1]
+    if has_own_name(device) and not wanted:
+        print("Only a simulator with a name of its own is installed. It may be signed in to an account.",
+              file=sys.stderr)
     print(device["udid"], device["name"], "on iOS", ".".join(map(str, installed)))
 '
 }
