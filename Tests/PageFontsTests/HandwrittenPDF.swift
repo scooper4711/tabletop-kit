@@ -13,6 +13,8 @@ struct HandwrittenPDF {
     var fonts = ["F1": bold, "F2": regular]
     /// What a form named `Fm` draws, with the page's fonts.
     var form = ""
+    /// The page's boxes, and the turn it is shown with.
+    var layout = "/MediaBox[0 0 612 792]"
 
     /// A simple font with these entries, such as its widths. Without a descriptor, PDFKit reads no text in it.
     static func font(_ name: String, entries: String, descriptor: String = "/Flags 32") -> String {
@@ -36,7 +38,7 @@ struct HandwrittenPDF {
         let objects = [
             "<</Type/Catalog/Pages 2 0 R>>",
             "<</Type/Pages/Kids[3 0 R]/Count 1>>",
-            "<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Contents 4 0 R/Resources 5 0 R>>",
+            "<</Type/Page/Parent 2 0 R\(layout)/Contents 4 0 R/Resources 5 0 R>>",
             Self.stream(content),
             "<</Font<<\(fontList)>>/XObject<</Fm 6 0 R>>>>",
             Self.stream(form, head: formHead + "/Resources<</Font<<\(fontList)>>>>")

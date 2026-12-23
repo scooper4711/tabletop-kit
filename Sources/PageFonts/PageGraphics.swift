@@ -24,7 +24,8 @@ public struct FontSpan: Equatable, Sendable {
     public var isHorizontal: Bool { abs(start.y - end.y) < 1 && end.x >= start.x }
 }
 
-/// What a page's drawing commands say, in PDF page coordinates (origin bottom left).
+/// What a page's drawing commands say, in upright coordinates (origin bottom left): the page's own, or on a page with a
+/// `/Rotate`, those after the turn. A rectangle from PDFKit goes through `PageFontReader.upright` first.
 public struct PageGraphics: Equatable, Sendable {
     /// Each run of text and the font it is set in, in drawing order.
     public internal(set) var fontSpans: [FontSpan] = []

@@ -26,6 +26,8 @@ every device. An app asks for each character, by the box PDFKit gives it, and cu
 - It decides nothing by the device's fonts: a font without widths of its own is measured by a fixed table
   (Helvetica, Times), else by a default width.
 - Sideways and slanted text isn't found, so an app falls back on PDFKit's font there.
+- A page stored turned (`/Rotate`) is read upright, spans and shapes alike. PDFKit's boxes stay in the page's own
+  coordinates: `font(at:)` turns them itself, and an app turns its other rectangles with `upright`.
 - It ignores text rise (`Ts`) and fonts set through a graphics state (`gs`): in 15 Paizo rulebooks the rise is always
   zero and no font is set that way.
 - It stands apart from `ArtExtraction`'s `PageScanner`, which reads pawns' names. Those feed the prints' keys, so a

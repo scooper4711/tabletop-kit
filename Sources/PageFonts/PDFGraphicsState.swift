@@ -15,7 +15,7 @@ struct PDFGraphicsState {
     var leading: CGFloat = 0
 }
 
-/// The bounding box of the path under construction, in page coordinates.
+/// The bounding box of the path under construction, in upright coordinates.
 struct PDFPathBounds {
     private(set) var box = CGRect.null
 
