@@ -28,3 +28,5 @@ Shared by the Tableside apps' iPad and iPhone UI-test runs, on a developer's Mac
   - R6.1 When xcodebuild lists no failing tests, as after a failed build, the reasons are its errors, failed commands
     and canceled testing, each with the five lines before it and the two after, or else the log's last 30 lines:
     never nothing. The log's text is printed as it is, backslashes included.
+  - R6.2 A skipped test is printed with its reason, and one line counts the passed, skipped and failed tests. A skip
+    never fails the run: some tests are for the iPhone or the iPad only.
