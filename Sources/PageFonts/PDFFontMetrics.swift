@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import PDFObjects
 
 /// The parts of a PDF font needed to follow text across a page: its real name, which says whether
 /// it is bold or italic, and its glyph widths, which say how far each string advances.
