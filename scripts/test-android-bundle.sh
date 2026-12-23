@@ -118,8 +118,8 @@ start "[[$(release 7 true),$(release 8 true)]]"
 check "two drafts stop it"                      unchanged
 start "[[$(release 7 null)]]"
 check "a release that is neither draft nor published stops it" unchanged
-start '{"message":"odd"}'
-check "an answer that isn't a list stops it"    unchanged
+start '["private-notes"]'
+check "an answer that isn't a list of releases stops it, unquoted" 'unchanged && [[ "$OUTPUT" != *private-notes* ]]'
 start ""
 check "an empty answer stops it"                unchanged
 for reason in "Not Found (HTTP 404)" "Server Error (HTTP 502)"; do

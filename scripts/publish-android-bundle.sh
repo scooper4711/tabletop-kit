@@ -47,7 +47,8 @@ STANDING='
 # The list, not `gh release view`: that one says "release not found" also when only one of its two lookups failed.
 RELEASES="$(gh api --paginate --slurp "repos/$REPOSITORY/releases?per_page=100")" \
     || fail "Publishing $TAG failed: the releases of $REPOSITORY couldn't be read, so nothing was changed."
-standing="$(jq -r --arg tag "$TAG" --arg asset "$ASSET" "$STANDING" <<< "$RELEASES")" || standing="unclear"
+# jq's own errors can quote what it read, so they stay out of the log.
+standing="$(jq -r --arg tag "$TAG" --arg asset "$ASSET" "$STANDING" <<< "$RELEASES" 2>/dev/null)" || standing="unclear"
 
 case "$standing" in
     published)
