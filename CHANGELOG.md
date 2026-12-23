@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `SharedLibrary.save(_:chosenFor:image:)` saves custom art and chooses it for its creature in one step. Use it in place of `save(_:image:)` followed by `setCreatureArt(_:for:)`: when the app is ended between those two, the library has the art but not which creature uses it, and the other apps don't show it
+
+### Fixed
+
+- A custom image from another device arrives when the app was ended just after its change was saved. It never came before
+
 ## [1.57.0] - 2026-12-23
 
 ### Added

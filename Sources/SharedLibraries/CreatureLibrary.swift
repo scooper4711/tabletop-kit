@@ -95,6 +95,16 @@ extension SharedLibrary {
         try write { writer in try writer.upsert(art) }
     }
 
+    /// Adds custom art or saves a change to it, and chooses it for the creature `subject`, in one transaction: the
+    /// other apps find art by the creature's choice. Writes `image` to its file first when given.
+    public func save(_ art: CustomArtRecord, chosenFor subject: String, image: Data? = nil) throws {
+        if let image { try writeCustomImage(image, named: art.fileName) }
+        try write { writer in
+            try writer.upsert(art)
+            try writer.upsert(.custom(art.id), for: subject)
+        }
+    }
+
     /// Takes custom art out, with its image file.
     public func removeCustomArt(id: UUID) throws {
         let files = try customArt().filter { $0.id == id }.map(\.fileName)
@@ -116,10 +126,27 @@ extension SharedLibrary {
 
     /// Removes the images left waiting by a change that failed.
     func removeStagedImages() {
-        let files = (try? FileManager.default.contentsOfDirectory(at: customFolder, includingPropertiesForKeys: nil))
-        for file in files ?? [] where file.lastPathComponent.hasSuffix(Self.stagedSuffix) {
-            try? FileManager.default.removeItem(at: file)
+        for file in stagedImages() { try? FileManager.default.removeItem(at: file) }
+    }
+
+    /// Puts images in place that were left waiting because the app was ended after their change was saved: the
+    /// record counts as held, so they wouldn't come again. An image no art names is left alone, as another app on
+    /// the device may be about to save its change, and so is one whose art has an image.
+    func placeImagesLeftWaiting() throws {
+        let waiting = stagedImages()
+        guard !waiting.isEmpty else { return }
+        let named = Set(try customArt().map(\.fileName))
+        for file in waiting {
+            let name = String(file.lastPathComponent.dropLast(Self.stagedSuffix.count))
+            guard named.contains(name) else { continue }
+            // Fails when the image is there already.
+            try? FileManager.default.moveItem(at: file, to: customFile(name))
         }
+    }
+
+    private func stagedImages() -> [URL] {
+        let files = try? FileManager.default.contentsOfDirectory(at: customFolder, includingPropertiesForKeys: nil)
+        return (files ?? []).filter { $0.lastPathComponent.hasSuffix(Self.stagedSuffix) }
     }
 
     private static let stagedSuffix = ".incoming"

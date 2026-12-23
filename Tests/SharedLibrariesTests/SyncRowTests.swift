@@ -189,6 +189,39 @@ import Testing
         #expect(FileManager.default.fileExists(atPath: second.customFile("a.png").path))
     }
 
+    /// As when the system ends the app after the change was saved and before its image was put in place. The record
+    /// counts as held from then on, so nothing would bring the image again.
+    @Test func putsAnImageInPlaceThatAnEndedAppLeftWaiting() throws {
+        let art = CustomArtRecord(id: UUID(), fileName: "a.png", sharedVersion: nil, record: Data())
+        try first.save(art, image: Data([1]))
+        let sent = try first.sendEverything()
+        try second.write { writer in
+            var application = RemoteApplication(writer: writer, library: second)
+            try application.apply(sent)
+        }
+        #expect(!FileManager.default.fileExists(atPath: second.customFile("a.png").path))
+
+        try second.applyRemote([])
+        #expect(try Data(contentsOf: second.customFile("a.png")) == Data([1]))
+        #expect(!FileManager.default.fileExists(atPath: second.stagedCustomFile("a.png").path))
+    }
+
+    @Test func aWaitingImageDoesNotReplaceTheOneInPlace() throws {
+        try second.save(CustomArtRecord(id: UUID(), fileName: "a.png", sharedVersion: nil, record: Data()),
+                        image: Data([1]))
+        try Data([2]).write(to: second.stagedCustomFile("a.png"))
+        try second.applyRemote([])
+        #expect(try Data(contentsOf: second.customFile("a.png")) == Data([1]))
+    }
+
+    /// Another app on the device may be about to save the change that brings the image.
+    @Test func leavesAWaitingImageThatNoArtNames() throws {
+        try Data([1]).write(to: second.stagedCustomFile("b.png"))
+        try second.applyRemote([])
+        #expect(FileManager.default.fileExists(atPath: second.stagedCustomFile("b.png").path))
+        #expect(!FileManager.default.fileExists(atPath: second.customFile("b.png").path))
+    }
+
     @Test func forgetsANoteKeptAsideWhenItIsDeletedBeforeItsArtArrives() throws {
         let sender = try devices.first.library()
         try sender.write { writer in
