@@ -1,7 +1,9 @@
 import CoreGraphics
 import CoreText
 import Foundation
+import os
 import PDFKit
+import PDFKitSafety
 
 /// A stretch of text printed in one font size.
 struct LabelRun: Equatable {
@@ -18,8 +20,23 @@ protocol LabelReader {
 struct PDFKitLabelReader: LabelReader {
     let document: PDFDocument
 
+    private static let log = Logger(subsystem: "io.github.scooper4711.tabletop-kit", category: "PawnLabel")
+
     func runs(onPage pageIndex: Int, in rect: CGRect) -> [LabelRun] {
-        guard let text = document.page(at: pageIndex)?.selection(for: rect)?.attributedString else { return [] }
+        guard let selection = document.page(at: pageIndex)?.selection(for: rect) else { return [] }
+        return Self.runs(of: selection)
+    }
+
+    /// The runs of a selection's text. PDFKit has raised an exception reading a label's text (#232): that label
+    /// reads as no text, so its pawn comes in without a name, for the user to name.
+    static func runs(of selection: PDFSelection) -> [LabelRun] {
+        let text: NSAttributedString
+        do {
+            text = try PDFKitSafety.attributedString(of: selection)
+        } catch {
+            log.error("Read a pawn label as no text: \(error.localizedDescription, privacy: .public)")
+            return []
+        }
         var runs: [LabelRun] = []
         text.enumerateAttribute(.font, in: NSRange(location: 0, length: text.length)) { font, range, _ in
             let piece = Self.withoutPictures((text.string as NSString).substring(with: range))
