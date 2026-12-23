@@ -7,10 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.57.0] - 2026-12-23
+
 ### Added
 
 - `PictureText`: `TextReader` finds the lines of text in a picture with the system's text recognition, each with its place and confidence. Any number of pictures can be read at once: Vision's older `VNImageRequestHandler.perform` never returns when as many reads run at once as Swift concurrency has threads. Canceling the task stops a read in the middle of a picture
 - `PictureTextTestSupport`: `canReadPictures()` tells a test whether text recognition works on the machine it runs on
+
+[1.57.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.57.0
 
 ## [1.56.0] - 2026-12-23
 
