@@ -1,4 +1,4 @@
-.PHONY: build build-ios test test-scripts lint lint-staged hooks coverage clean attribution-gaps
+.PHONY: build build-ios test test-scripts lint lint-staged code-lines hooks coverage clean attribution-gaps
 
 build:
 	swift build
@@ -17,6 +17,10 @@ lint:
 lint-staged:
 	@scripts/lint-staged.sh
 
+# Fails when a module is over its size limit (docs/specs/package-size).
+code-lines:
+	ruby scripts/code-lines.rb
+
 # Turns on the pre-commit hook in .githooks for this clone and all its worktrees.
 hooks:
 	git config core.hooksPath .githooks
@@ -31,7 +35,8 @@ clean:
 # Checks the Mac App Store packaging script on a generated trial app, the iCloud entitlements script on a generated
 # app, the library backup scripts on a made-up home folder, the store listing and TestFlight scripts against
 # stand-ins for fastlane and xcodebuild, the UI-test runner and the simulator and device scripts against stand-ins
-# for xcrun and xcodebuild, the coverage gate against stand-ins for swift and xcrun, and the release train in a made-up repository.
+# for xcrun and xcodebuild, the coverage gate against stand-ins for swift and xcrun, the package size check on
+# made-up modules, and the release train in a made-up repository.
 test-scripts:
 	scripts/test-package-appstore.sh
 	scripts/test-lint-staged.sh
@@ -47,6 +52,7 @@ test-scripts:
 	ruby scripts/test-testflight-internal.rb
 	ruby scripts/test-ios-store-profiles.rb
 	ruby scripts/test-changelog.rb
+	ruby scripts/test-code-lines.rb
 	ruby scripts/test-train-repository.rb
 	ruby scripts/test-train-store.rb
 	ruby scripts/test-public-beta.rb

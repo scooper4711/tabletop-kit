@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `scripts/code-lines.rb` keeps an app's modules small enough to read: it fails when a module passes 5,000 lines of code, comments and blank lines not counted. A module already over the limit gets a ceiling in the app's `code-lines.tsv`, which it can't grow past and which comes down as it shrinks
+
 ## [1.50.0] - 2026-12-23
 
 ### Added
