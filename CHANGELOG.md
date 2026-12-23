@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `PadLauncher` in TablesideShared is the iPad's and iPhone's `ApplicationLauncher`, as `WorkspaceLauncher` is the Mac's. Pluck and Mapsmith each had their own; they can drop it
 - `WarhornName.paizoTitle(of:)` in OrganizedPlay turns an adventure's name on Warhorn ("PFS2 6-04: An Enkindled Carnival") into the title paizo.com gives it ("#6-04: An Enkindled Carnival"), as `WarhornCatalog` does for what it finds
 - `SharedLibrary.save(_:chosenFor:image:)` saves custom art and chooses it for its creature in one step. Use it in place of `save(_:image:)` followed by `setCreatureArt(_:for:)`: when the app is ended between those two, the library has the art but not which creature uses it, and the other apps don't show it
 - `PDFObjects` is a library product with typed wrappers for the objects Core Graphics reads from a PDF (`PDFObject`, `PDFArray`, `PDFDictionary`, `PDFStream`) and for an operator's operands (`PDFOperands`). `PageFonts` had them for itself, and Pluck had its own copy
