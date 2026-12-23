@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - An enricher whose closing bracket is missing, as in one of pf2e's hazards, is read up to the first space or tag. It stayed in the text as it was before
+- In Parchment, the chosen row of a banner list, such as Field Guide's spells, has a deep red line inside its gold edge, so it stands out from its neighbors
 
 ## [1.59.0] - 2026-12-23
 

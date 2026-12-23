@@ -48,6 +48,24 @@ struct SkinRuleTests {
         #expect(panel.ground(.color(0xFFFFFF)) == panel.ground)
     }
 
+    @Test("A chosen banner's edge shows against the page outside it and the paper inside it")
+    func chosenBannerEdge() throws {
+        let faces = SkinTable.parchment.faces
+        let page = try #require(faces[.background]).ground
+        let paper = [try #require(faces[.bannerRow]).ground, try #require(faces[.bannerRowSelected]).ground]
+        let lines = try #require(faces[.bannerRowSelected]).layers.compactMap { layer -> (HexColor, CGFloat)? in
+            guard case .outline(let color, let thickness) = layer.paint else { return nil }
+            #expect(layer.cut == .banner)
+            return (color, thickness)
+        }
+        try #require(lines.count == 2)
+        let (inner, outer) = (lines[0], lines[1])
+        #expect(inner.1 > outer.1, "The later line is drawn on top, so it has to be the thinner one")
+        #expect(Contrast.ratio(outer.0, page) >= 3)
+        #expect(paper.allSatisfy { Contrast.ratio(inner.0, $0) >= 3 })
+        #expect(Contrast.ratio(inner.0, outer.0) >= 3)
+    }
+
     @Test("A face's color scheme is the one its ink needs")
     func colorScheme() {
         #expect(SkinTable.parchment.faces[.panel]?.colorScheme == .light)

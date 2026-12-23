@@ -62,10 +62,13 @@ extension SkinTable {
         let paper = SkinLayer(.tinted("parchment-row-banner", standard: cream),
                               caps: .init(horizontal: 0.62, vertical: 0))
             .reaching(.init(top: 0, bottom: 0.84, sides: 0.98)).cut(to: .banner)
-        let edge = SkinLayer(.outline(gold, thickness: 3)).cut(to: .banner)
+        // Gold shows against the page and red against the paper; neither shows against both. The gold is drawn over the
+        // red's outer half (Stephen, tabletop-kit#210). Together 6 points: a Mac's list rows are as low as 37.
+        let edges = [SkinLayer(.outline(crimson, thickness: 6)), SkinLayer(.outline(gold, thickness: 3))]
+            .map { $0.cut(to: .banner) }
         return [
             .bannerRow: bannerRow([paper], shade: 1),
-            .bannerRowSelected: bannerRow([paper, edge], shade: 1.06),
+            .bannerRowSelected: bannerRow([paper] + edges, shade: 1.06),
             .bannerRowActed: bannerRow([paper], shade: 0.72)
         ]
     }()
