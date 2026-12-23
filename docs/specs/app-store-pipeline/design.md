@@ -8,6 +8,11 @@ the apps' `make ipad-archive` runs `archive-ios.sh` from `.build/checkouts/table
 - `add-store-signing.sh` loads the certificates into a temporary keychain and writes the profile and API key to the
   runner's temporary folder. It loads no iOS profile: `archive-ios.sh` gets those from the API (store-listing R3.5).
 - `check-store-release.sh` holds the source and package guards (R2, R3).
+- `check-android-bundle-token.sh` and `publish-android-bundle.sh` hold R8 and R9; packing stays in each app. Both
+  refuse an empty `GH_TOKEN`, since `gh` would fall back on a stored login. Publishing reads the repository's list of
+  releases, drafts included, in one call, and decides from that. `gh release view` asks twice, for a published
+  release and for a draft, and can say "release not found" when one of the two only failed. It deletes by the
+  release's id and not with `gh release delete --cleanup-tag`, which fails on a draft whose tag was never made.
 - `testflight-internal.rb` and `ios-store-profiles.rb` talk to the App Store Connect API with Ruby's standard
   library, through `app_store_connect_client.rb`. A group is used only when its `isInternalGroup` attribute is true
   (R5). Groups with access to all builds get the build from Apple, so it adds the build only to the others.
