@@ -23,8 +23,11 @@ final class PDFContentInterpreter {
     private var scannedForms: Set<PDFStream> = []
     private lazy var operatorTable = PDFOperatorTable.make()
 
-    static func graphics(of page: CGPDFPage) -> PageGraphics {
+    /// Everything is placed upright from the start: on a page turned by 90 degrees, a horizontal rule would otherwise
+    /// be a tall, thin shape, which isn't collected.
+    static func graphics(of page: CGPDFPage, turnedBy upright: CGAffineTransform) -> PageGraphics {
         let interpreter = PDFContentInterpreter()
+        interpreter.state.transform = upright
         let contentStream = CGPDFContentStreamCreateWithPage(page)
         defer { CGPDFContentStreamRelease(contentStream) }
         interpreter.scan(contentStream)

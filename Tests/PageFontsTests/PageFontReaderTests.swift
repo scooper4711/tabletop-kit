@@ -4,7 +4,10 @@ import Foundation
 import PDFKit
 import Testing
 
-@Suite struct PageFontReaderTests {
+/// One at a time, with the tests of turned pages in `TurnedPageTests.swift`: when about ten tests ask PDFKit for a
+/// page's text at the same moment, in fonts the Mac doesn't have, all of them wait forever for the system's font
+/// service. A test of this module that asks PDFKit for text belongs in this suite.
+@Suite(.serialized) struct PageFontReaderTests {
     private let label = "BT /F1 9 Tf 72 700 Td (Edicts ) Tj /F2 9 Tf (be kind to others) Tj ET"
 
     /// The font at each character of the page, found as an app does: by the box PDFKit gives the character.
