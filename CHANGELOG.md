@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `EnricherScanner` and `EnricherMatch` in CreatureImport are public, for Field Guide's own importer
+
+### Fixed
+
+- An enricher whose closing bracket is missing, as in one of pf2e's hazards, is read up to the first space or tag. It stayed in the text as it was before
+
 ## [1.59.0] - 2026-12-23
 
 ### Added
