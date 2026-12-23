@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.58.0] - 2026-12-23
+
 ### Added
 
 - `WarhornName.paizoTitle(of:)` in OrganizedPlay turns an adventure's name on Warhorn ("PFS2 6-04: An Enkindled Carnival") into the title paizo.com gives it ("#6-04: An Enkindled Carnival"), as `WarhornCatalog` does for what it finds
@@ -17,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A custom image from another device arrives when the app was ended just after its change was saved. It never came before
 - `PluckStatBlock.blocks(from:)` refuses stat blocks in a later format than it knows (`PluckStatBlockError.newerFormat`). It read them as format 1 before
+
+[1.58.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.58.0
 
 ## [1.57.0] - 2026-12-23
 
