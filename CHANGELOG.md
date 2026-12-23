@@ -7,9 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.54.0] - 2026-12-23
+
 ### Added
 
 - `check-android-bundle-token.sh` and `publish-android-bundle.sh`: an app's App Store workflow checks the token for its private Android bundle repository before anything goes to Apple, and publishes the bundle after the upload. A published bundle is never replaced
+
+[1.54.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.54.0
 
 ## [1.53.0] - 2026-12-23
 
