@@ -52,7 +52,9 @@ public enum ArtKey {
     /// A version 5 UUID (RFC 9562): SHA-1 of the namespace's bytes followed by `name` in UTF-8.
     public static func nameBasedUUID(_ name: String, namespace: UUID = namespace) -> UUID {
         let namespaceBytes = withUnsafeBytes(of: namespace.uuid) { Array($0) }
-        var bytes = Array(Insecure.SHA1.hash(data: namespaceBytes + Array(name.utf8)).prefix(16))
+        // RFC 9562 fixes SHA-1 for a version 5 UUID. It names a picture and protects nothing, and another hash would
+        // change the key of all saved art.
+        var bytes = Array(Insecure.SHA1.hash(data: namespaceBytes + Array(name.utf8)).prefix(16)) // NOSONAR
         bytes[6] = (bytes[6] & 0x0F) | 0x50
         bytes[8] = (bytes[8] & 0x3F) | 0x80
         return UUID(uuid: bytes.withUnsafeBytes { $0.load(as: uuid_t.self) })
