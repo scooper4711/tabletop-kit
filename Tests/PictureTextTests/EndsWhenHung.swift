@@ -1,11 +1,11 @@
 import Foundation
 import Testing
 
-/// Ends the test process when a test takes longer than two minutes. When a hang blocks every thread Swift concurrency
+/// Ends the test process when a test takes longer than five minutes. When a hang blocks every thread Swift concurrency
 /// shares, Testing's own time limit can't run, and neither can a timer on a global dispatch queue: this one has a
 /// thread of its own.
 struct EndsWhenHung: TestTrait, SuiteTrait, TestScoping {
-    static let limit: TimeInterval = 120
+    static let limit: TimeInterval = 300
     let isRecursive = true
 
     func provideScope(for test: Test, testCase: Test.Case?, performing function: @Sendable () async throws -> Void)

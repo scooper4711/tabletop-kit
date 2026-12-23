@@ -11,7 +11,9 @@ there are, it never returns: on a Mac with 11 cores, 10 reads at once took 0.6 s
 `TextReader` uses the async `RecognizeTextRequest` (macOS 15, iOS 18), which holds no thread while it reads, and needs
 no queue of the kit's own.
 
-- **If it reads real pages differently** from the older request, the fallback is the older request on a serial
+- **It reads as the older request does** with `minimumTextHeightFraction` set to 0, that one's default. Left at its own
+  default, 1/32 of the picture's height, it read 5 of 18 lines on drawn pages differently.
+- **If it still reads real pages differently** from the older request, the fallback is the older request on a serial
   dispatch queue, resumed through a continuation. It keeps the older engine, also works with one shared thread, and
   leaves `TextReader`'s interface as it is.
 - `ArtExtraction` keeps the older call to read the names on decks sold as pictures. That call sits under a synchronous

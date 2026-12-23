@@ -47,6 +47,9 @@ public struct TextReader: Sendable {
         var request = RecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.usesLanguageCorrection = false
+        // As Vision's older request has it. This one expects text of 1/32 of the picture's height unless told
+        // otherwise, and then misses or misreads other lines on a scanned page.
+        request.minimumTextHeightFraction = 0
         if !languages.isEmpty { request.recognitionLanguages = languages }
         return request
     }

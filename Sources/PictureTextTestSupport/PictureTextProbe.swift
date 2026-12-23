@@ -18,16 +18,16 @@ public func canReadPictures() async -> Bool {
     return found.contains { $0.topCandidates(1).first?.string.contains(number) == true }
 }
 
-/// A white picture of 800 × 400 pixels with the lines from its top, 100 pixels apart.
-package func drawnPicture(of lines: [String]) -> CGImage? {
-    let size = CGSize(width: 800, height: 400)
+/// A white picture, 800 pixels wide, with the lines from its top, 100 pixels apart.
+package func drawnPicture(of lines: [String], height: CGFloat = 400, fontSize: CGFloat = 48) -> CGImage? {
+    let size = CGSize(width: 800, height: height)
     let context = CGContext(data: nil, width: Int(size.width), height: Int(size.height), bitsPerComponent: 8,
                             bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
                             bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
     guard let context else { return nil }
     context.setFillColor(CGColor(gray: 1, alpha: 1))
     context.fill(CGRect(origin: .zero, size: size))
-    let font = CTFontCreateWithName("Helvetica" as CFString, 48, nil)
+    let font = CTFontCreateWithName("Helvetica" as CFString, fontSize, nil)
     for (index, text) in lines.enumerated() {
         let attributes = [NSAttributedString.Key(kCTFontAttributeName as String): font]
         context.textPosition = CGPoint(x: 80, y: size.height - 80 - CGFloat(index) * 100)

@@ -3,6 +3,7 @@ import Foundation
 import PictureText
 import PictureTextTestSupport
 import Testing
+import Vision
 
 @Suite(.enabled("Text recognition doesn't work on this machine") { await canReadPictures() }, .endsWhenHung)
 struct TextReaderTests {
@@ -17,6 +18,16 @@ struct TextReaderTests {
             #expect(line.box.minY < baseline && line.box.maxY > baseline - 0.02, "\(line)")
             #expect(line.box.height < 0.2, "\(line)")
         }
+    }
+
+    /// The apps read real pages with the older request until they switch, and the two have different defaults. The
+    /// print is about a hundredth of the picture's height, where neither finds every line.
+    @Test func readsSmallPrintAsVisionsOlderRequestDoes() async throws {
+        let printed = ["XP Gained 4", "Total XP 12", "Gold 137.5", "GM 200002", "Event 123456", "A. Player"]
+        let picture = try #require(drawnPicture(of: printed, height: 1600, fontSize: 16))
+        let older = try await olderReading(of: picture)
+        #expect(!older.isEmpty)
+        #expect(try await TextReader().lines(in: picture).map(\.text) == older)
     }
 
     @Test func readsInTheLanguagesAskedFor() async throws {
@@ -53,6 +64,21 @@ struct TextReaderTests {
             // A quick machine may be done by then; whatever stops a read is a cancellation.
             guard case .failure(let error) = await task.result else { continue }
             #expect(error is CancellationError, "after \(delay) ms: \(error)")
+        }
+    }
+
+    /// On a thread of its own, as the older request blocks the one it's called on.
+    private func olderReading(of picture: CGImage) async throws -> [String] {
+        try await withCheckedThrowingContinuation { continuation in
+            Thread.detachNewThread {
+                continuation.resume(with: Result {
+                    let request = VNRecognizeTextRequest()
+                    request.recognitionLevel = .accurate
+                    request.usesLanguageCorrection = false
+                    try VNImageRequestHandler(cgImage: picture).perform([request])
+                    return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+                })
+            }
         }
     }
 }
