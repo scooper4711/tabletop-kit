@@ -37,6 +37,13 @@ listed here exactly.
   adds `|` and the size (`PawnSize.rawValue`). None of the real libraries needs it today.
 - **A new reader.** A PDF read again by a newer reader can read a name differently, which changes the key. A new
   print in the same source, with the same picture and face as an old one, records the old key as an alias.
+- **A copy whose label was missed.** A pawn printed twice is one print, at its first copy's place. When the older
+  reader missed the second copy's label, that copy came in as nameless art of its own (R2.3a), and the new reading has
+  no print at its place. So an old print whose art still needs a name (`needsName`) and whose place no new print shares
+  pairs with the new print of the same PDF that has the same outline size and shows the same art
+  (`ArtFingerprint.isSameArt`). When prints of several pieces of art fit, it pairs with none (R2.3). No key changes:
+  the old key becomes an alias, and its note, aliases and creatures move as for any other pair (#235). Art without
+  images needs none of this: its key is its place, and its copies are never counted as one.
 - **Image decks** (R2.2a). An item cut from a deck sold as JPGs (`ImageDeck`, the *Weapons & Armor Deck*) has
   one digest: SHA-256 of its back file as stored, never of the pixels decoded from it, which differ between Mac and
   iPad. Its key is the picture alone, `image:<digest>|`, as for nameless art: each back file is one card, and the
@@ -207,7 +214,8 @@ keeping its API so Turnkeeper and Field Guide change only how they create it. Pa
   ID to the ID or print key of its art), `notes` and the files to move (`keptPDFs`, `pictureFiles`), which Pawn
   Shop makes from `library.json` version 2 in pawn-shop#27. A note the user corrected wins over one they didn't.
 - **Notes** (R3.3), schema version 3: `ArtNote` by entry, set by any ID of the art (`setNote(_:forArt:)`). When
-  entries merge, the note moves with its art, a corrected note winning; art removed takes its note with it.
+  entries merge, the note moves with its art, a corrected note winning, and
+  a name the user gave staying when the moved note has none; art removed takes its note with it.
 
 ## Art printed without a name (R2.3a)
 Pawn Shop's own library kept nameless pawns; the store dropped them (`report.unnamed`), so a PDF Turnkeeper or

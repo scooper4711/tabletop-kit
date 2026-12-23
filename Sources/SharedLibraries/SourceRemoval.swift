@@ -23,11 +23,15 @@ extension LibraryWriter {
     }
 
     /// After a PDF is read again: each old print the new reader found in the same place answers, with its old
-    /// entry, to the new print's art (R2.7). An old entry left without prints hands its note, aliases and creatures
+    /// entry, to the new print's art (R2.7); an old print without a name, found in no such place, to the art it is a
+    /// copy of (`copied`). An old entry left without prints hands its note, aliases and creatures
     /// to that art; art left without prints goes. Returns the pictures to delete.
     @discardableResult
     func retire(_ older: [RemovedPrint], app: TablesideApp) throws -> [String] {
-        try retire(older, app: app) { old, newer in newer.first { Self.isSamePlace($0.face, old.face) } }
+        var newArt: [SharedArtEntry]?
+        return try retire(older, app: app) { old, newer in
+            try newer.first { Self.isSamePlace($0.face, old.face) } ?? copied(by: old, among: newer, art: &newArt)
+        }
     }
 
     /// After an image deck is read again: as `retire`, but an old print no new print shares a place with pairs
@@ -75,6 +79,25 @@ extension LibraryWriter {
         guard try ArtRows.entryID(answeringTo: id, in: database) != nil else { return true }
         return try database.rows("SELECT 1 FROM prints WHERE entry = ? LIMIT 1", [.text(id.uuidString)]).isEmpty
             && !(try database.rows("SELECT 1 FROM art WHERE id = ?", [.text(id.uuidString)]).isEmpty)
+    }
+
+    /// The new print that `old`, a pawn whose label the older reader missed, is a copy of: a named pawn's copies share
+    /// one print, at the first one's place, so nothing is left at `old`'s own. It has the same outline and shows the
+    /// same art. Nil when `old`'s art has a name, or when several pieces of art fit, since one picture can be printed
+    /// under several names (R2.3). `art` holds the new prints' art, read the first time it's needed.
+    private func copied(by old: RemovedPrint, among newer: [RemovedPrint],
+                        art: inout [SharedArtEntry]?) throws -> RemovedPrint? {
+        guard let size = PawnSize.classify(old.face.uprightSize),
+              let nameless = try ArtRows.entries(in: database, where: "id = ? AND needsName = 1",
+                                                 [.text(old.entryID.uuidString)]).first else { return nil }
+        let printedHere = "id IN (SELECT entry FROM prints WHERE source = ?)"
+        let newArt = try art ?? ArtRows.entries(in: database, where: printedHere, [.text(old.sourceID)])
+        art = newArt
+        let sameArt = newArt.filter { $0.fingerprint.isSameArt(as: nameless.fingerprint) }.map(\.id)
+        let copies = newer.filter { print in
+            sameArt.contains(print.entryID) && PawnSize.classify(print.face.uprightSize) == size
+        }
+        return Set(copies.map(\.entryID)).count == 1 ? copies.first : nil
     }
 
     /// The new print whose art has the folded name of `old`'s art; `byName` holds the new prints by that name,

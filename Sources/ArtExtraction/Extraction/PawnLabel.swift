@@ -6,23 +6,27 @@ import PDFKit
 import PDFKitSafety
 
 /// A stretch of text printed in one font size.
-struct LabelRun: Equatable {
+package struct LabelRun: Equatable {
     let text: String
     let fontSize: CGFloat
 }
 
 /// Reads the text printed inside an area of a page.
-protocol LabelReader {
+package protocol LabelReader {
     func runs(onPage pageIndex: Int, in rect: CGRect) -> [LabelRun]
 }
 
 /// Reads labels with PDFKit.
-struct PDFKitLabelReader: LabelReader {
+package struct PDFKitLabelReader: LabelReader {
     let document: PDFDocument
 
     private static let log = Logger(subsystem: "io.github.scooper4711.tabletop-kit", category: "PawnLabel")
 
-    func runs(onPage pageIndex: Int, in rect: CGRect) -> [LabelRun] {
+    package init(document: PDFDocument) {
+        self.document = document
+    }
+
+    package func runs(onPage pageIndex: Int, in rect: CGRect) -> [LabelRun] {
         guard let selection = document.page(at: pageIndex)?.selection(for: rect) else { return [] }
         return Self.runs(of: selection)
     }
