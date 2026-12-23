@@ -138,6 +138,19 @@ struct StatBlockConverterTests {
         #expect(hazard.hazard?.routine.markup.isEmpty == false && conversion.warnings.isEmpty)
     }
 
+    /// A later format may mean something else by the same fields, so an app takes the plain text beside it instead.
+    @Test func refusesStatBlocksInALaterFormat() {
+        let block = #"{"name": "Gwibble", "level": "Creature 3", "traits": [], "entries": []}"#
+        let later = Data(#"{"format": 2, "blocks": [\#(block)]}"#.utf8)
+        #expect(throws: PluckStatBlockError.newerFormat(2)) { try PluckStatBlock.blocks(from: later) }
+    }
+
+    /// The format is read on its own: the blocks of a later one may not decode.
+    @Test func refusesALaterFormatWhoseBlocksItCannotRead() {
+        let later = Data(#"{"format": 2, "blocks": {}}"#.utf8)
+        #expect(throws: PluckStatBlockError.newerFormat(2)) { try PluckStatBlock.blocks(from: later) }
+    }
+
     @Test("Plain text is read into the same blocks")
     func plainText() {
         let text = """

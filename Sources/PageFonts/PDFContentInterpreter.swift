@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import PDFObjects
 
 /// Walks a page's content stream keeping just enough graphics state to report where each font
 /// is used and which shapes could frame a block of text. It does not decode the text itself;

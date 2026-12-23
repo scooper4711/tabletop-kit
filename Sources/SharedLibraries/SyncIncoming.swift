@@ -9,6 +9,7 @@ extension SharedLibrary {
     /// rest is applied. Throws, with the library as it was, when a record can't be applied.
     @discardableResult
     public func applyRemote(_ changes: [RemoteChange]) throws -> RemoteApplyReport {
+        try placeImagesLeftWaiting()
         var report = RemoteApplyReport()
         var pending: [RemoteChange] = []
         let deleted = Set(changes.compactMap { change in

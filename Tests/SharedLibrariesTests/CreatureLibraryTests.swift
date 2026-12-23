@@ -42,6 +42,17 @@ import Testing
         #expect(!FileManager.default.fileExists(atPath: library.customFile("art.png").path))
     }
 
+    /// One transaction, so both rows carry the same change counter: an app ended halfway leaves neither.
+    @Test func savesCustomArtAndItsCreatureTogether() throws {
+        let art = CustomArtRecord(id: UUID(), fileName: "art.png", sharedVersion: nil, record: Data("{}".utf8))
+        let counter = try library.changeCounter()
+        try library.save(art, chosenFor: "custom.1", image: Data([1]))
+        #expect(try library.changeCounter() == counter + 1)
+        #expect(try library.customArt() == [art])
+        #expect(try library.creatureArt() == ["custom.1": .custom(art.id)])
+        #expect(try Data(contentsOf: library.customFile("art.png")) == Data([1]))
+    }
+
     @Test func reportsAnImageItCannotSave() throws {
         let art = CustomArtRecord(id: UUID(), fileName: "missing/art.png", sharedVersion: nil, record: Data())
         #expect(throws: SharedLibraryError.self) { try library.save(art, image: Data([1])) }

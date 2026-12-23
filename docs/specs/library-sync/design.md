@@ -118,7 +118,8 @@ that art, in one statement. No writer has to change.
    note under the new name and deleting the old (R3.5).
 6. **Creature art, custom creature and custom art saved.** With unsent local changes the later `modified` wins, a
    tie going to the incoming one. A custom art's image is copied in under a staged name (`<file>.incoming`) and put
-   in place once the transaction has committed.
+   in place once the transaction has committed. An image still waiting because the app was ended in between is put
+   in place at the next merge, when art names it and has no image (#250).
 7. **Those deleted.** With unsent local changes the row stays and is uploaded again; otherwise it goes, and a
    custom art's image once the transaction has committed.
 8. **Settling `cloudRecords`** after a save: the system fields and the incoming digest are stored. When the local
