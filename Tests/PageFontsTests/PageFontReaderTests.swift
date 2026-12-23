@@ -2,6 +2,7 @@ import CoreGraphics
 import Foundation
 @testable import PageFonts
 import PDFKit
+import PDFObjects
 import Testing
 
 /// One at a time, with the tests of turned pages in `TurnedPageTests.swift`: when about ten tests ask PDFKit for a

@@ -14,6 +14,7 @@ Swift libraries shared by three of the [Tableside Toolkit](#the-apps) apps,
 - **ArtExtractionTestSupport** draws small test PDFs laid out like Paizo's, for the apps' tests.
 - **PDFKitSafety** reads a PDF selection's text for the apps, and turns an exception PDFKit raises, which Swift
   can't catch, into an error.
+- **PDFObjects** gives the objects inside a PDF, which Core Graphics hands over as one untyped pointer, a type each.
 - **PageFonts** reads the real fonts of a page's text from the PDF, also those that aren't installed on the device,
   which PDFKit reports as Helvetica without bold.
 - **PictureText** reads the lines of text in a picture, such as a scanned page, on your device. **PictureTextTestSupport**

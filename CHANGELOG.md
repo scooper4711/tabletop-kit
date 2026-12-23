@@ -9,14 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `SharedLibrary.save(_:chosenFor:image:)` saves custom art and chooses it for its creature in one step. Use it in place of `save(_:image:)` followed by `setCreatureArt(_:for:)`: when the app is ended between those two, the library has the art but not which creature uses it, and the other apps don't show it
 - `EnricherScanner` and `EnricherMatch` in CreatureImport are public, for Field Guide's own importer
+
+### Fixed
+
+- An enricher whose closing bracket is missing, as in one of pf2e's hazards, is read up to the first space or tag. It stayed in the text as it was before
+
+## [1.58.0] - 2026-12-23
+
+### Added
+
+- `WarhornName.paizoTitle(of:)` in OrganizedPlay turns an adventure's name on Warhorn ("PFS2 6-04: An Enkindled Carnival") into the title paizo.com gives it ("#6-04: An Enkindled Carnival"), as `WarhornCatalog` does for what it finds
+- `SharedLibrary.save(_:chosenFor:image:)` saves custom art and chooses it for its creature in one step. Use it in place of `save(_:image:)` followed by `setCreatureArt(_:for:)`: when the app is ended between those two, the library has the art but not which creature uses it, and the other apps don't show it
+- `PDFObjects` is a library product with typed wrappers for the objects Core Graphics reads from a PDF (`PDFObject`, `PDFArray`, `PDFDictionary`, `PDFStream`) and for an operator's operands (`PDFOperands`). `PageFonts` had them for itself, and Pluck had its own copy
 
 ### Fixed
 
 - A custom image from another device arrives when the app was ended just after its change was saved. It never came before
 - `PluckStatBlock.blocks(from:)` refuses stat blocks in a later format than it knows (`PluckStatBlockError.newerFormat`). It read them as format 1 before
-- An enricher whose closing bracket is missing, as in one of pf2e's hazards, is read up to the first space or tag. It stayed in the text as it was before
+
+[1.58.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.58.0
 
 ## [1.57.0] - 2026-12-23
 
