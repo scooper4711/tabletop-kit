@@ -122,3 +122,11 @@ print keep (R7).
   end's name ("Lowest Level", "Highest Level") and its title.
 - R8.4 An app may keep "no limit" as no value: then each end shows the range's end, and choosing the range's end
   clears it again.
+
+## R9 The standard papers
+- R9.1 Where there is no Page Setup (the iPad and the iPhone), the apps that print offer the same papers with the
+  same names: US Letter, US Legal, A4, A3 and Tabloid.
+- R9.2 A paper's size is the same in every app, to the hundredth of a point, because maps and pawns are printed at
+  true size on it.
+- R9.3 The stored names never change, so an app still finds the paper a user chose earlier.
+- R9.4 Until the user chooses, the paper follows the region: US Letter in the countries that use it, A4 elsewhere.

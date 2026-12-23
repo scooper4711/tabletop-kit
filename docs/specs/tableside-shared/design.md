@@ -102,3 +102,12 @@ range's end (R8.4). Each end is a private `LevelMenu`; `LevelBounds.lowerChoices
 label. Moved from Field Guide's `FilterView.swift` and `FacetControls.swift` and Turnkeeper's `BestiaryBrowser.swift`.
 `clamped(_:)` and `filterMenuStyle()` are `@_disfavoredOverload`: both apps have methods of those names, and an
 app's own extension method doesn't hide the kit's, so without it their builds would fail as ambiguous.
+
+## The standard papers (R9)
+
+`StandardPaper` is a `String` enum with a `title` and a portrait `size` in points. `printableRect(marginInches:)` is the
+paper inside an even margin, a quarter inch unless the app says otherwise; an app with a margin setting keeps the
+setting's range itself. `init?(matching:)` names a stored size to within a point, since a Mac's Page Setup gives A4 as
+595 × 842; it matches portrait sizes only. `regionalDefault(regionCode:)` takes the code, so tests don't depend on the
+machine's region. Merged from Mapsmith's `PaperChoice` and Pawn Shop's `NamedPaper`, which had the same sizes and raw
+values.
