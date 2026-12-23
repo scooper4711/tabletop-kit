@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.53.0] - 2026-12-23
+
 ### Added
 
 - `ArtExtractionTestSupport` can replay a pawn label that couldn't be read: `prepareArt(of:missingLabelsIn:)` reads a PDF as if the labels at those places held no text
@@ -15,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - When a PDF is read again, a pawn that came in without a name because its label couldn't be read keeps its ID, tags and creatures when it turns out to be another copy of a named pawn. A saved sheet that uses it keeps finding it
 - When two pieces of art turn out to be one, a name the user gave one of them stays, also when the other has only automatic tags
+
+[1.53.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.53.0
 
 ## [1.52.0] - 2026-12-23
 
