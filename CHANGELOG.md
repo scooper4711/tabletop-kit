@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `PDFObjects` is a library product with typed wrappers for the objects Core Graphics reads from a PDF (`PDFObject`, `PDFArray`, `PDFDictionary`, `PDFStream`) and for an operator's operands (`PDFOperands`). `PageFonts` had them for itself, and Pluck had its own copy
+
 ## [1.57.0] - 2026-12-23
 
 ### Added
