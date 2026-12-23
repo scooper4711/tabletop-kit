@@ -7,7 +7,9 @@ Shared by the Tableside apps' iPad and iPhone UI-test runs, on a developer's Mac
 - R2 A run picks its simulator:
   - R2.1 By default, a device of `SIMULATOR_FAMILY` (iPad, the default, or iPhone) on the newest installed iOS.
     `DEVICE_KIND` is read as the same setting. Of the iPads on that iOS, the iPad (A16) if it is there; an iPad mini
-    only where no other iPad is installed on any iOS.
+    only where no other iPad is installed on any iOS. A simulator somebody gave a name of its own, so one not named
+    after its device type, only where nothing else of the family is installed: it may be signed in to an account.
+    The run says so when it takes one.
   - R2.2 `IPAD_SIMULATOR` names the simulator, of either family.
   - R2.3 With none installed, the run stops, naming the simulator or family it looked for.
   - R2.4 The run prints the chosen simulator's name and iOS version.

@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - An enricher whose closing bracket is missing, as in one of pf2e's hazards, is read up to the first space or tag. It stayed in the text as it was before
 - In Parchment, the chosen row of a banner list, such as Field Guide's spells, has a deep red line inside its gold edge, so it stands out from its neighbors
+- `scripts/run-ipad-simulator.sh` and `scripts/run-ipad-uitests.sh` leave a simulator you gave a name of its own alone while there is another one, since it may be signed in to an account. `IPAD_SIMULATOR` can still name it
 
 ## [1.59.0] - 2026-12-23
 
