@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `PadLauncher` in TablesideShared is the iPad's and iPhone's `ApplicationLauncher`, as `WorkspaceLauncher` is the Mac's. Pluck and Mapsmith each had their own; they can drop it
+
 ## [1.58.0] - 2026-12-23
 
 ### Added
