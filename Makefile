@@ -35,8 +35,9 @@ clean:
 # Checks the Mac App Store packaging script on a generated trial app, the iCloud entitlements script on a generated
 # app, the library backup scripts on a made-up home folder, the store listing and TestFlight scripts against
 # stand-ins for fastlane and xcodebuild, the UI-test runner and the simulator and device scripts against stand-ins
-# for xcrun and xcodebuild, the coverage gate against stand-ins for swift and xcrun, the package size check on
-# made-up modules, and the release train in a made-up repository.
+# for xcrun and xcodebuild, the coverage gate against stand-ins for swift and xcrun, the Android bundle scripts
+# against a stand-in for gh, the package size check on made-up modules, and the release train in a made-up
+# repository.
 test-scripts:
 	scripts/test-package-appstore.sh
 	scripts/test-lint-staged.sh
@@ -49,6 +50,7 @@ test-scripts:
 	scripts/test-run-ipad-uitests.sh
 	scripts/test-device-scripts.sh
 	scripts/test-coverage.sh
+	scripts/test-android-bundle.sh
 	ruby scripts/test-testflight-internal.rb
 	ruby scripts/test-ios-store-profiles.rb
 	ruby scripts/test-changelog.rb

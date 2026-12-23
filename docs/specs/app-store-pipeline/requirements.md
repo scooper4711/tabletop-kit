@@ -26,3 +26,18 @@ Shared by the Tableside apps' manual App Store workflows.
     release.
   - R7.4 `scripts/train <app> upload` passes `TRAIN_XCODE`, when set, as that input, and leaves the input out
     otherwise.
+- R8 An app that publishes a bundle for its Android app checks the bundle token before anything goes to Apple
+  (`check-android-bundle-token.sh`, tabletop-kit#239):
+  - R8.1 An empty secret, a token that has expired or was revoked, and one that can't see the bundle repository stop
+    the run, naming the secret to renew. A failure of GitHub's own stops it too, without blaming the token.
+  - R8.2 A token that expires within 30 days is a warning.
+  - R8.3 The check only reads. It says that this doesn't prove the token can write.
+- R9 After the upload, the app publishes its packed bundle as a release of its private bundle repository
+  (`publish-android-bundle.sh`, tabletop-kit#239):
+  - R9.1 A published release whose archive is fully uploaded is never deleted or changed, whatever else is odd about
+    it: the Android app pins its checksum.
+  - R9.2 A draft, or a published release whose archive is missing or never finished uploading, is deleted and made
+    again. A draft counts as unpublished even with its archive, since a token that can only read doesn't see it.
+  - R9.3 A failed read, or anything the script doesn't know, stops it with nothing changed.
+  - R9.4 The notes hold the app, its commit, the archive's SHA-256 and its manifest. Neither the token nor what the
+    archive holds is ever in the output, since the apps' logs are public.
