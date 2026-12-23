@@ -1,10 +1,10 @@
 import CoreGraphics
 
 extension CGPDFPage {
-    /// Turns the page's own coordinates into upright ones, as a viewer does when the page is stored turned (`/Rotate`).
+    /// Turns the page's own coordinates as a viewer does to show a page that is stored turned (`/Rotate`).
     /// The crop box's lower left corner stays where the page has it, and its sides swap at 90 and 270 degrees. The
     /// identity for a page that isn't turned.
-    var upright: CGAffineTransform {
+    var turnToShow: CGAffineTransform {
         let box = getBoxRect(.cropBox)
         guard !box.isNull, !box.isInfinite else { return .identity }
         // A PDF may also say -90 or 450.

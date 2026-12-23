@@ -5,10 +5,7 @@ import PDFKit
 import Testing
 
 /// Pages stored turned: `/Rotate` says how far a viewer turns them clockwise to show them upright.
-///
-/// One at a time: when about ten tests ask PDFKit for a page's text at the same moment, in fonts the Mac doesn't have,
-/// all of them wait forever for the system's font service.
-@Suite(.serialized) struct TurnedPageTests {
+extension PageFontReaderTests {
     /// A page whose boxes don't start at zero, as in a print PDF with bleed, and how to draw on it so that everything
     /// is upright once the page is turned.
     struct Turn: Sendable {
@@ -80,10 +77,41 @@ import Testing
         #expect(names.dropFirst(7).prefix(17).allSatisfy { $0 == "Madeup-Regular" })
     }
 
+    /// A ship's sheet in landscape with `/Rotate 90`: its text is level in the page's own coordinates, and a viewer
+    /// shows it sideways. A tab in the margin that the turn does bring level doesn't outweigh the rest.
+    @Test(arguments: [90, 180, 270])
+    func aPageWhoseTextTheTurnWouldTipOverKeepsItsOwnCoordinates(angle: Int) {
+        let content = Self.content + "\nBT /F1 9 Tf 0 1 -1 0 320 100 Tm (Tab) Tj ET"
+        let sheet = HandwrittenPDF(content: content, layout: Self.boxes + "/Rotate \(angle)")
+        let ordinary = HandwrittenPDF(content: content, layout: Self.boxes)
+        let reader = PageFontReader(sheet.page)
+        #expect(reader.upright == .identity)
+        #expect(reader.graphics == PageFontReader(ordinary.page).graphics)
+        #expect(reader.font(at: CGRect(x: 40, y: 298, width: 5, height: 10))?.fontName == "Madeup-Bold")
+    }
+
+    @Test func aTurnedPageWithATabThatIsLevelBeforeTheTurnIsStillTurned() {
+        let turn = Self.turns[0]
+        let content = "q \(turn.drawing) cm\n\(Self.content)\nQ\nBT /F1 9 Tf 40 600 Td (Tab) Tj ET"
+        let reader = PageFontReader(HandwrittenPDF(content: content, layout: Self.boxes + "/Rotate 90").page)
+        #expect(reader.upright != .identity)
+        #expect(reader.graphics.fontSpans.first?.start == CGPoint(x: 40, y: 300))
+    }
+
+    /// Without text, or with text that is level neither way, nothing says that the turn is better.
+    @Test(arguments: ["0.8 g 40 100 200 80 re f", "BT /F1 9 Tf 0.7 0.7 -0.7 0.7 100 100 Tm (Slanted) Tj ET"])
+    func inDoubtATurnedPageKeepsItsOwnCoordinates(content: String) {
+        let turned = PageFontReader(HandwrittenPDF(content: content, layout: Self.boxes + "/Rotate 90").page)
+        #expect(turned.upright == .identity)
+        #expect(turned.graphics == PageFontReader(HandwrittenPDF(content: content, layout: Self.boxes).page).graphics)
+    }
+
     /// Text drawn sideways on an ordinary page, such as a chapter's tab in the margin, stays without a font.
     @Test func sidewaysTextOnAnOrdinaryPageHasNoFont() {
         let pdf = HandwrittenPDF(content: "BT /F1 9 Tf 0 1 -1 0 100 100 Tm (Chapter) Tj ET", layout: Self.boxes)
-        #expect(PageFontReader(pdf.page).font(at: CGRect(x: 92, y: 100, width: 11, height: 5)) == nil)
+        let reader = PageFontReader(pdf.page)
+        #expect(reader.upright == .identity)
+        #expect(reader.font(at: CGRect(x: 92, y: 100, width: 11, height: 5)) == nil)
     }
 
     @Test(arguments: [0, 360, 45])

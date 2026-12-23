@@ -9,11 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- On a page with a `/Rotate`, `PageFontReader.graphics` no longer matches the page's own coordinates, which PDFKit's boxes are in: it is upright, as the page is shown. Turn a rectangle with the new `PageFontReader.upright` before comparing it with `graphics`, or it finds no text or the wrong text. Pages that aren't turned are read as before
+- On a page with a `/Rotate`, `PageFontReader.graphics` no longer matches the page's own coordinates, which PDFKit's boxes are in: it is turned so that the text reads left to right. Turn a rectangle with the new `PageFontReader.upright` before comparing it with `graphics`, or it finds no text or the wrong text. Pages that aren't turned are read as before, and so are those whose text a viewer shows sideways, so use `upright` and never the page's rotation
 
 ### Fixed
 
-- `PageFontReader.font(at:)` finds the fonts of a page that is stored turned by 90, 180 or 270 degrees, where it found none. It still takes the box as PDFKit gives it
+- `PageFontReader.font(at:)` finds the fonts of a page that is stored turned by 90, 180 or 270 degrees so that a viewer shows its text level, where it found none. It still takes the box as PDFKit gives it
 
 ## [1.54.0] - 2026-12-23
 

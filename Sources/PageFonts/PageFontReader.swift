@@ -12,18 +12,40 @@ public struct PageFontReader: Sendable {
     private static let tallest: CGFloat = 2_000
 
     /// What the page draws: the spans of text, and the shapes around them, in upright coordinates. On a page with a
-    /// `/Rotate` these are not the page's own: turn a rectangle from PDFKit with `upright` before comparing it with
+    /// `/Rotate` these may not be the page's own: turn a rectangle from PDFKit with `upright` before comparing it with
     /// them. Nothing warns a caller who forgets to; it finds no text, or the wrong text.
     public let graphics: PageGraphics
-    /// Turns the page's own coordinates, which PDFKit's boxes are in, into the upright ones of `graphics`:
-    /// `box.applying(upright)`. It turns the crop box, whose lower left corner stays where the page has it and whose
-    /// sides swap at 90 and 270 degrees. The identity for a page that isn't turned.
+    /// The turn the reader chose so that the page's text reads left to right. It takes the page's own coordinates,
+    /// which PDFKit's boxes are in, to the upright ones of `graphics`: `box.applying(upright)`. It turns the crop box,
+    /// whose lower left corner stays where the page has it and whose sides swap at 90 and 270 degrees.
+    ///
+    /// The identity for a page without a `/Rotate`, and for one whose `/Rotate` doesn't bring more of its text level:
+    /// a viewer shows such a page sideways, or it has no text. So take this, never the page's rotation, also for the
+    /// page's size.
     public let upright: CGAffineTransform
     private let spansByBaseline: [Int: [FontSpan]]
 
     public init(_ page: CGPDFPage) {
-        let upright = page.upright
-        self.init(PDFContentInterpreter.graphics(of: page, turnedBy: upright), upright: upright)
+        let turn = page.turnToShow
+        let turned = PDFContentInterpreter.graphics(of: page, turnedBy: turn)
+        if turn.isIdentity || Self.readsBetter(turned.fontSpans, turnedBy: turn) {
+            self.init(turned, upright: turn)
+        } else {
+            self.init(PDFContentInterpreter.graphics(of: page, turnedBy: .identity))
+        }
+    }
+
+    /// Whether more text runs level after the turn than before it. A `/Rotate` alone doesn't tell: some sheets have one
+    /// while their text is level only in the page's own coordinates. In doubt the page stays as it is.
+    private static func readsBetter(_ spans: [FontSpan], turnedBy turn: CGAffineTransform) -> Bool {
+        let back = turn.inverted()
+        var (after, before): (CGFloat, CGFloat) = (0, 0)
+        for span in spans where isOnPage(span.start) && isOnPage(span.end) {
+            let length = hypot(span.end.x - span.start.x, span.end.y - span.start.y)
+            if FontSpan.isLevel(from: span.start, to: span.end) { after += length }
+            if FontSpan.isLevel(from: span.start.applying(back), to: span.end.applying(back)) { before += length }
+        }
+        return after > before
     }
 
     init(_ graphics: PageGraphics, upright: CGAffineTransform = .identity) {

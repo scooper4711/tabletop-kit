@@ -26,7 +26,9 @@ every device. An app asks for each character, by the box PDFKit gives it, and cu
 - It decides nothing by the device's fonts: a font without widths of its own is measured by a fixed table
   (Helvetica, Times), else by a default width.
 - Sideways and slanted text isn't found, so an app falls back on PDFKit's font there.
-- A page stored turned (`/Rotate`) is read upright, spans and shapes alike. PDFKit's boxes stay in the page's own
+- A page stored turned (`/Rotate`) is read upright, spans and shapes alike, if more of its text is level after
+  the turn than before. Some sheets have a `/Rotate` but level text in their own coordinates; those stay as
+  they are, as do pages without text. `upright` is the turn the reader chose, so an app never looks at `/Rotate` itself. PDFKit's boxes stay in the page's own
   coordinates: `font(at:)` turns them itself, and an app turns its other rectangles with `upright`.
 - It ignores text rise (`Ts`) and fonts set through a graphics state (`gs`): in 15 Paizo rulebooks the rise is always
   zero and no font is set that way.
