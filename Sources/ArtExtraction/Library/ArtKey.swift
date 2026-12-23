@@ -54,7 +54,7 @@ public enum ArtKey {
         let namespaceBytes = withUnsafeBytes(of: namespace.uuid) { Array($0) }
         // RFC 9562 fixes SHA-1 for a version 5 UUID. It names a picture and protects nothing, and another hash would
         // change the key of all saved art.
-        var bytes = Array(Insecure.SHA1.hash(data: namespaceBytes + Array(name.utf8)).prefix(16)) // NOSONAR
+        var bytes = Array(Insecure.SHA1.hash(data: namespaceBytes + Array(name.utf8)).prefix(16))
         bytes[6] = (bytes[6] & 0x0F) | 0x50
         bytes[8] = (bytes[8] & 0x3F) | 0x80
         return UUID(uuid: bytes.withUnsafeBytes { $0.load(as: uuid_t.self) })
