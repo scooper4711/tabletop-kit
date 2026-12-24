@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.62.0] - 2026-12-24
+
 ### Added
 
 - `ActualSizePrinter` in TablesideShared prints a PDF on the iPad and iPhone at 100%, asks for the paper it was laid out for, turned for landscape pages, and can start on a chosen printer. It throws when the PDF can't be read. Mapsmith and Pawn Shop each had their own; they can drop it
@@ -19,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - A pawn no longer comes in without its name because PDFKit failed once while reading its label: `PDFKitSafety` reads a selection's text once more before it gives up, for sourcebooks too
+
+[1.62.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.62.0
 
 ## [1.61.0] - 2026-12-24
 
