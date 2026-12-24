@@ -65,11 +65,15 @@ class FakeTrainStore
   def submission_plans(version, number)
     raise StoreError, @refusal if @refusal
 
-    [[version, number]]
+    TrainStore::PLATFORMS.map { |platform| { platform: platform, build: [version, number] } }
   end
 
-  def submit(plans)
-    @submitted.concat(plans)
+  def attach(_plan) = nil
+  def add_to_review(plan) = plan.fetch(:build)
+  def wait_until_ready(_plan) = nil
+
+  def send_to_review(submission)
+    @submitted << submission
   end
 end
 
@@ -201,7 +205,7 @@ class ReleaseTrainTest < Minitest::Test
     @train.submit('1')
     @repository.fetch
     assert_equal @head, @repository.commit('origin/release/1.2.0')
-    assert_equal [['1.2.0', '1']], @store.submitted
+    assert_equal [['1.2.0', '1']] * 2, @store.submitted
   end
 
   def test_submit_leaves_no_branch_when_the_store_refuses
@@ -232,7 +236,7 @@ class ReleaseTrainTest < Minitest::Test
     @app.push('release/1.2.0')
     @repository.tag('testflight/1.2.0-2', fix, 'TestFlight build 2 of 1.2.0')
     @train.submit('2')
-    assert_equal [['1.2.0', '1'], ['1.2.0', '2']], @store.submitted
+    assert_equal [['1.2.0', '1']] * 2 + [['1.2.0', '2']] * 2, @store.submitted
   end
 
   def test_a_build_from_main_is_refused_while_its_version_is_in_review

@@ -46,9 +46,18 @@ is in `docs/specs/app-store-pipeline`.
 - R5.1 `release-train.rb submit <build>` takes a tagged build of an open version. It attaches the build to the version
   being prepared on both platforms, names that version, sets its release to manual (R1.5), and submits both.
 - R5.2 Every check comes before any change: the build is processed on both platforms and was uploaded as this
-  version, each platform has a version that can be edited, and neither has a submission in progress.
-- R5.3 The release branch is cut at the build's commit once the checks pass (R1.3). A resubmitted build must be on
-  the branch that is already there.
+  version, each platform has a version that can be edited, and neither has a submission in progress. A version that
+  an earlier `submit` added to an unsent submission counts too, if it holds this build and is released by hand.
+- R5.3 Apple's own check comes before anything is frozen: both versions are added to submissions that aren't sent
+  yet, then the release branch is cut at the build's commit (R1.3), and only then are both sent. A resubmitted build
+  must be on the branch that is already there.
+- R5.8 When `submit` stops, its message gives Apple's reasons in words, and says what is left behind: which versions
+  wait at Apple unsent, whether the branch was cut, and which platform is with App Review.
+- R5.9 A second `submit` of the same build goes on from there, without a second branch and without adding a version
+  twice. The one exception is a stop after one platform was sent: the other is then sent by hand in App Store
+  Connect, and the message names the screen and the button.
+- R5.10 `submit` has no check of its own for the age rating, the content rights or App Privacy. Apple names all that
+  is missing at once, and App Privacy can't be read through its API.
 - R5.4 `release-train.rb accept` stops unless Apple has accepted the version on both platforms with the same build.
 - R5.5 It then tags that build's commit `v<version>` (signed), and creates a GitHub release with that tag, whose
   notes are the changelog's Unreleased section at that commit, and which has no files.
