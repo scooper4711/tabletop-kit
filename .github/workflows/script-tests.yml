@@ -1,0 +1,50 @@
+name: Script tests
+
+# The apps' uploads, simulator runs and store listings use the scripts in this repository, so a broken one should fail
+# here and not at an app's next upload. The tests take minutes, hence only when something they check has changed. They
+# use stand-ins for GitHub, App Store Connect and the simulators; what they sign is signed ad hoc, so they need no
+# Keychain and no login session.
+#
+# Not here yet: test-store-scripts.sh, which counts calls to xcrun, and macOS's own Ruby makes some too (#224).
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/**', Makefile, .github/workflows/script-tests.yml]
+  pull_request:
+    paths: ['scripts/**', Makefile, .github/workflows/script-tests.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: script-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    name: Script tests on a Mac
+    # As in ci.yml: pull requests from forks never reach our own Macs.
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'macos-26' || 'mac-mini' }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # test-lint-staged.sh runs the real one.
+      - name: SwiftLint
+        run: command -v swiftlint >/dev/null || brew install swiftlint
+
+      # Without GITHUB_ENV, as on a developer's Mac: select-xcode.sh writes its choice there, and its test also checks
+      # what it does without one. It also keeps the tests from changing this job.
+      - name: Test the scripts
+        run: env -u GITHUB_ENV make test-mac-scripts
+
+  # On Linux, since these need nothing from macOS and our Macs have only its Ruby 2.6.
+  train:
+    name: Release train tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Test the release train
+        run: ruby --version && make test-train-scripts
