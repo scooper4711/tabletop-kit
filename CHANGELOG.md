@@ -7,8 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.63.0] - 2026-12-24
+
 ### Added
 
+- `AboutInfo` takes an optional `privacyURL`, which the About screen shows as "Privacy Policy" under its links
+- The About screen on iPad and iPhone shows the app's version and build, such as "Version 1.5.0 (627)", as text that can be selected
 - `Figure.printed(in:imageIndex:among:)` in ArtExtraction picks the figure on a face, by the rule the art library uses for its prints, for an app that has a face and no print
 - `hasBack` on `InteractiveBattleCard(front:back:)` and `battleCardFullScreen(isPresented:front:back:)`: without a back, as for a creature without art, a card has no flip icon, and one that is turned over shows its front again
 - `PaizoQueue` in OrganizedPlay: the one line in which an app's calls to paizo.com's Organized Play pages wait, one at a time and half a second apart, in the order asked. A caller canceled before its turn makes no call. Turnkeeper and Chronicle Keeper each have their own; they can drop it
@@ -19,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `scripts/train <app> upload` and `beta` no longer take GitHub's silence, such as over its hourly limit, for a failed run: they keep asking the run itself, and once a minute instead of every 3 seconds
 - `scripts/train <app> upload` names the platform that lacks a build after an upload that stopped halfway, instead of tagging it
 - The App Store scripts try a request again, up to three times, when Apple refuses the key for a moment (HTTP 401). One such refusal ended Field Guide's delivery to its testers halfway
+
+[1.63.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.63.0
 
 ## [1.62.0] - 2026-12-24
 

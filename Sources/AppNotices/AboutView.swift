@@ -1,17 +1,30 @@
 import SwiftUI
 
-/// The About screen as a form, for a sheet on the iPad: what the app is, Paizo's notices, credits and links.
+/// The About screen as a form, for a sheet on the iPad: what the app is and which version,
+/// Paizo's notices, credits and links.
 public struct AboutView: View {
     private let info: AboutInfo
+    /// The app's version in words; nil in a bundle without one.
+    private let version: String?
 
     public init(info: AboutInfo) {
+        self.init(info: info, version: AppVersion.text(of: .main))
+    }
+
+    init(info: AboutInfo, version: String?) {
         self.info = info
+        self.version = version
     }
 
     public var body: some View {
         Form {
             Section {
                 Text(info.tagline)
+                if let version {
+                    Text(version)
+                        .textSelection(.enabled)
+                        .accessibilityIdentifier("aboutVersion")
+                }
                 notice(info.communityUseNotice)
                 notice(AboutInfo.trademarkNotice)
             }
@@ -31,6 +44,7 @@ public struct AboutView: View {
                 Link("Paizo's Community Use Policy", destination: AboutInfo.policyURL)
                 Link("paizo.com", destination: AboutInfo.paizoURL)
                 Link("Contact the Author", destination: info.contactURL)
+                if let privacyURL = info.privacyURL { Link("Privacy Policy", destination: privacyURL) }
             }
         }
         .navigationTitle("About \(info.appName)")

@@ -530,10 +530,13 @@ everything about campaigns and fights stay in Turnkeeper.
   `View` and `Text` extension is `@_disfavoredOverload`: Turnkeeper's own copies keep compiling until it drops them.
 
 ## About screen (`AppNotices`)
-- `AboutInfo` holds what differs per app: its name, a one-line description, credits and a contact link. It builds
+- `AboutInfo` holds what differs per app: its name, a one-line description, credits, a contact link
+  and, if the app has one, a link to its privacy policy. It builds
   the Community Use Policy notice from the name, and `trademarkNotice` is the Compatibility License's line. The
   policy's wording is fixed, so tests compare it word for word.
-- `AboutView` is a `Form` of the description, the notices, the credits and the links, for an iPad sheet.
+- `AboutView` is a `Form` of the description, the version, the notices, the credits and the links, for an iPad sheet.
+  The version is the app bundle's own, as "Version 1.5.0 (627)", in text that can be selected, so a tester can say
+  which build they have. The Mac's panel shows it by itself.
 - On the Mac, `AboutCommands` replaces the app menu's About item with the standard About panel, whose credits are
   `AboutInfo.panelText`: the same content as plain text, links written out, then each license's full text.
 - On the iPad, `AboutCommands` replaces the same item, whose default opens an empty window, with one that opens
