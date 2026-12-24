@@ -41,11 +41,8 @@ public actor CountingService {
         self.behavior = behavior
     }
 
-    /// Takes a moment, so that two callers meet.
-    public func signIn(_ credentials: Credentials) async throws -> SignInAnswer {
+    public func signIn(_ credentials: Credentials) throws -> SignInAnswer {
         signIns += 1
-        let behavior = behavior
-        try await Task.sleep(for: .milliseconds(20))
         switch behavior {
         case .accepts: return .accepted
         case .refuses: return .refused(saying: "That email address and password combination is not valid.")

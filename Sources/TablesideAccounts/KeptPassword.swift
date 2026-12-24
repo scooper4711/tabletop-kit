@@ -49,6 +49,8 @@ public actor KeptPassword {
     private var waiting: [CheckedContinuation<SignInAnswer?, Never>] = []
     /// Grows when the user signs in or out, so an answer about the account before isn't taken for this one's.
     private var generation = 0
+    /// How many callers wait for the sign-in under way, for the tests.
+    var callersWaiting: Int { waiting.count }
 
     public init(store: any CredentialStore, refusals: SignInRefusals) {
         self.store = store

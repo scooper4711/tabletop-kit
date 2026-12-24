@@ -172,12 +172,21 @@ struct KeptPasswordTests {
 
     // MARK: - Two at once
 
-    @Test(arguments: [CountingService.Behavior.refuses, .accepts])
+    /// The service answers only once the other four wait in the fence, so all five are there at once on any machine.
+    /// The time limit is for a fence that lets them through: then nobody waits.
+    @Test(.timeLimit(.minutes(1)), arguments: [CountingService.Behavior.refuses, .accepts])
     func callersAtOnceShareOneSignIn(behavior: CountingService.Behavior) async throws {
         let password = launched(DatedCredentialStore(account))
         let service = CountingService(behavior)
         await withTaskGroup(of: Void.self) { group in
-            for _ in 0..<5 { group.addTask { try? await signIn(password, to: service) } }
+            for _ in 0..<5 {
+                group.addTask {
+                    try? await password.signIn { credentials in
+                        while await password.callersWaiting < 4 { try await Task.sleep(for: .milliseconds(1)) }
+                        return try await service.signIn(credentials)
+                    }
+                }
+            }
         }
         #expect(await service.signIns == 1)
     }
