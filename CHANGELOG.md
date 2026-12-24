@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `scripts/train <app> submit <build>` has Apple take both platforms' versions before it cuts the release branch, and sends them last. When Apple refuses, nothing is frozen and nothing is sent: `main` can still upload, and a second `submit` goes on from there. Whatever stops it, the message says what is left behind and what to do next
 - The scripts give App Store Connect's reasons for a refusal in words, one per line with the record each belongs to, instead of its raw answer
 
+### Fixed
+
+- A pawn no longer comes in without its name because PDFKit failed once while reading its label: `PDFKitSafety` reads a selection's text once more before it gives up, for sourcebooks too
+
 ## [1.61.0] - 2026-12-24
 
 ### Added

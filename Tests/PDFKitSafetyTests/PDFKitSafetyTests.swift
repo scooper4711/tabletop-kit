@@ -15,6 +15,14 @@ import Testing
         #expect(error?.localizedDescription.contains("object cannot be nil (key: NSFont)") == true)
     }
 
+    @Test func readsTheTextOnceMoreWhenPDFKitRaisesAnException() throws {
+        let selection = OnceRaisingSelection(document: PDFDocument())
+        #expect(try PDFKitSafety.attributedString(of: selection).string == "GOBLIN")
+        #expect(selection.readCount == 2)
+        #expect(try PDFKitSafety.attributedString(of: selection).string == "GOBLIN")
+        #expect(selection.readCount == 3)
+    }
+
     @Test func namesAnExceptionWithoutANameUnknown() {
         let error = #expect(throws: NSError.self) {
             try PDFKitSafety.attributedString(of: NamelessRaisingSelection(document: PDFDocument()))

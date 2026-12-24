@@ -14,8 +14,9 @@ NS_SWIFT_NAME(PDFKitSafety)
 @interface TKPDFKitSafety : NSObject
 
 /// The selection's attributed string, empty when PDFKit has none. When PDFKit raises an exception instead, such as
-/// `NSInvalidArgumentException` for a run whose font is nil, returns nil and sets `error` with the exception's name
-/// and reason. Whether PDFKit is left usable for the rest of that document afterward is unknown.
+/// `NSInvalidArgumentException` for a run whose font is nil, the text is read once more, as the exception depends on
+/// the moment and not on the PDF (#271). When that raises one too, returns nil and sets `error` with the exception's
+/// name and reason. Whether PDFKit is left usable for the rest of that document afterward is unknown.
 + (nullable NSAttributedString *)attributedStringOfSelection:(PDFSelection *)selection
                                                        error:(NSError **)error
     NS_SWIFT_NAME(attributedString(of:));

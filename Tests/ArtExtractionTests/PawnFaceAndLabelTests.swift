@@ -75,4 +75,9 @@ import ArtExtractionTestSupport
     @Test func readsALabelWhoseTextPDFKitCannotReadAsNoText() {
         #expect(PDFKitLabelReader.runs(of: RaisingSelection(document: PDFDocument())).isEmpty)
     }
+
+    @Test func namesAPawnWhoseLabelPDFKitReadsOnlyTheSecondTime() {
+        let runs = PDFKitLabelReader.runs(of: OnceRaisingSelection(document: PDFDocument()))
+        #expect(PawnLabel.name(from: runs) == "Goblin")
+    }
 }

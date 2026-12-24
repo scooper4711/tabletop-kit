@@ -31,8 +31,8 @@ package struct PDFKitLabelReader: LabelReader {
         return Self.runs(of: selection)
     }
 
-    /// The runs of a selection's text. PDFKit has raised an exception reading a label's text (#232): that label
-    /// reads as no text, so its pawn comes in without a name, for the user to name.
+    /// The runs of a selection's text. PDFKit has raised an exception reading a label's text (#232): when it does
+    /// so twice, that label reads as no text, so its pawn comes in without a name, for the user to name.
     static func runs(of selection: PDFSelection) -> [LabelRun] {
         let text: NSAttributedString
         do {
