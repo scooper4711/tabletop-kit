@@ -28,6 +28,10 @@ is in `docs/specs/app-store-pipeline`.
 - R2.4 A build number Apple already has is not built again: the commit is only tagged. This finishes an upload whose
   tagging failed. When Apple has it for one platform only, nothing is tagged or built, and the message names the
   platform that lacks it.
+- R2.5 Nothing is started when `appstore.yml` pins older tabletop-kit scripts than the kit in the app's
+  `Package.resolved`, both as they are at the commit to build: such an upload would miss the scripts' fixes without
+  saying so. The message names both versions and the commit to pin. A newer pin is fine. `TRAIN_OLD_KIT_PIN=1` goes
+  on with the old one, and says so. `beta` does the same with `public-beta.yml` on `main`.
 
 ## R3 `release-train.rb status`
 - R3.1 Says the version and where it stands: open on `main`, in review on its branch, or closed.
