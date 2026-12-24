@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `ActualSizePrinter` in TablesideShared prints a PDF on the iPad and iPhone at 100%, asks for the paper it was laid out for, and can start on a chosen printer. It throws when the PDF can't be read. Mapsmith and Pawn Shop each had their own; they can drop it
+- `ActualSizePrinter` in TablesideShared prints a PDF on the iPad and iPhone at 100%, asks for the paper it was laid out for, turned for landscape pages, and can start on a chosen printer. It throws when the PDF can't be read. Mapsmith and Pawn Shop each had their own; they can drop it
 
 ## [1.61.0] - 2026-12-24
 

@@ -23,6 +23,10 @@ enum ActualSizePage {
         return document
     }
 
+    /// Whether pages laid out for this paper need the print job turned. In a portrait job, a page wider than high loses
+    /// what is right of the paper's short edge.
+    static func isLandscape(_ paperSize: CGSize) -> Bool { paperSize.width > paperSize.height }
+
     /// Draws `page` with the top left corner of its media box at the top left corner of `paper`.
     ///
     /// The context has its origin at the top left, as UIKit's have. A `/Rotate` entry in the page is ignored: neither

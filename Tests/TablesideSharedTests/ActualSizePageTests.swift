@@ -42,6 +42,12 @@ import Testing
         #expect(context.ctm == before)
     }
 
+    @Test func onlyPaperWiderThanHighIsLandscape() {
+        #expect(ActualSizePage.isLandscape(CGSize(width: 842, height: 595)))
+        #expect(!ActualSizePage.isLandscape(CGSize(width: 500, height: 500)))
+        #expect(StandardPaper.allCases.allSatisfy { !ActualSizePage.isLandscape($0.size) })
+    }
+
     @Test func aPDFIsReadWithAllItsPages() throws {
         let data = try makePDF(mediaBox: CGRect(x: 0, y: 0, width: 300, height: 400))
         #expect(try ActualSizePage.document(in: data, title: "Map").numberOfPages == 1)

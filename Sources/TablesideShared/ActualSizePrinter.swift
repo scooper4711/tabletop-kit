@@ -10,7 +10,7 @@ public struct ActualSizePrinter {
     private let printerURL: URL?
 
     /// - Parameters:
-    ///   - paperSize: The paper the pages were laid out for, in points.
+    ///   - paperSize: The paper the pages were laid out for, in points; wider than high for landscape pages.
     ///   - printerURL: The printer the print panel starts on; nil leaves that to the system.
     public init(paperSize: CGSize, printerURL: URL? = nil) {
         self.paperSize = paperSize
@@ -36,7 +36,7 @@ public struct ActualSizePrinter {
         let info = UIPrintInfo.printInfo()
         info.jobName = title
         info.outputType = .general
-        info.orientation = .portrait
+        info.orientation = ActualSizePage.isLandscape(paperSize) ? .landscape : .portrait
         info.printerID = printerURL?.absoluteString
         return info
     }

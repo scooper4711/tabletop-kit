@@ -16,6 +16,12 @@ import UIKit
         #expect(info.jobName == "Map")
     }
 
+    @Test func theJobIsTurnedForLandscapePaper() {
+        let landscape = CGSize(width: paperSize.height, height: paperSize.width)
+        #expect(ActualSizePrinter(paperSize: landscape).printInfo(title: "Sheet").orientation == .landscape)
+        #expect(ActualSizePrinter(paperSize: paperSize).printInfo(title: "Sheet").orientation == .portrait)
+    }
+
     @Test func thePrinterCanBeLeftOut() {
         #expect(ActualSizePrinter(paperSize: paperSize).printInfo(title: "Sheet").printerID == nil)
     }
