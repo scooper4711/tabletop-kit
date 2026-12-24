@@ -71,7 +71,8 @@ jobs:
           workflow="${WORKFLOW_REF%@*}"
           workflow="${workflow##*/}"
           runs="repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs"
-          run="$(gh api "$runs?head_sha=$GITHUB_SHA&status=success&per_page=1" --jq '.workflow_runs[0].id // ""')" \
+          # The oldest one: a night that skips succeeds too, but only after a run that really tested.
+          run="$(gh api "$runs?head_sha=$GITHUB_SHA&status=success&per_page=100" --jq '.workflow_runs[-1].id // ""')" \
             || run="" # When GitHub doesn't answer, test anyway.
           echo "Passing run of $workflow on $GITHUB_SHA: ${run:-none}"
           if [ -n "$run" ] && [ "$EVENT" = schedule ]; then
