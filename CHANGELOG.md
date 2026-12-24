@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `scripts/run-ipad-uitests.sh` and `scripts/run-ipad-simulator.sh` take the iPhone 18 Pro among the iPhones on the newest iOS, as they take the iPad (A16) among the iPads. Before, it was the one listed last, which changed when somebody added a simulator. `IPAD_SIMULATOR` can still name another
+
 ## [1.62.0] - 2026-12-24
 
 ### Added

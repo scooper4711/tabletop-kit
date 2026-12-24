@@ -43,11 +43,12 @@ def has_own_name(device):
     return bool(kind) and not words(kind).startswith(words(device["name"]))
 
 
-# Among equal versions, the plain runtime comes before one made for a device.
+# Among equal versions, the plain runtime comes before one made for a device, and then the preferred model: which one
+# is listed last changes when somebody adds a simulator.
 def rank(candidate):
     installed, plain, device = candidate
     if family != "iPad":
-        return (not has_own_name(device), installed, plain)
+        return (not has_own_name(device), installed, plain, device["name"] == "iPhone 18 Pro")
     is_mini = "mini" in device["name"]
     return (not has_own_name(device), not is_mini, installed, plain, device["name"] == "iPad (A16)")
 
