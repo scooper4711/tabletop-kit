@@ -68,7 +68,26 @@ class AppStoreConnectClient
   def raise_unless_success(request, uri, response)
     return if response.is_a?(Net::HTTPSuccess)
 
-    raise AppStoreConnectError, "#{request.method} #{uri.path} failed: HTTP #{response.code} #{response.body}"
+    raise AppStoreConnectError, "#{request.method} #{uri.path} failed: HTTP #{response.code}#{reasons(response.body)}"
+  end
+
+  # Apple's reasons, one per line, with those of the records it names below the error they belong to. A body of
+  # another shape is given as it is.
+  def reasons(body)
+    errors = JSON.parse(body.to_s).fetch('errors')
+    errors.flat_map { |error| ["\n  #{reason(error)}", *associated_reasons(error)] }.join
+  rescue JSON::ParserError, KeyError, NoMethodError, TypeError
+    " #{body}"
+  end
+
+  def reason(error)
+    code = [error['code'], *error['source']&.values].compact.join(', ')
+    "#{[error['title']&.chomp('.'), error['detail']].compact.join(': ')} (#{code})"
+  end
+
+  def associated_reasons(error)
+    records = error.dig('meta', 'associatedErrors') || {}
+    records.flat_map { |path, errors| errors.map { |associated| "\n    #{path}: #{reason(associated)}" } }
   end
 
   def token

@@ -54,6 +54,7 @@ test-mac-scripts:
 	scripts/test-coverage.sh
 	scripts/test-android-bundle.sh
 	ruby scripts/test-ios-store-profiles.rb
+	ruby scripts/test-app-store-connect-client.rb
 
 # The release train and the scripts around it. These need nothing from macOS, but a newer Ruby than its 2.6.
 test-train-scripts:
@@ -62,6 +63,7 @@ test-train-scripts:
 	ruby scripts/test-code-lines.rb
 	ruby scripts/test-train-repository.rb
 	ruby scripts/test-train-store.rb
+	ruby scripts/test-train-submission.rb
 	ruby scripts/test-public-beta.rb
 	ruby scripts/test-release-train.rb
 	ruby scripts/test-train-expiry.rb

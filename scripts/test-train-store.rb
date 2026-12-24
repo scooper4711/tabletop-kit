@@ -18,6 +18,10 @@ class TrainStoreTest < Minitest::Test
     @client.answers[path] = data
   end
 
+  def ios_plan
+    @store.submission_plans('1.2.0', '12').first
+  end
+
   def all_versions(state)
     answer('/v1/apps/app/appStoreVersions', ->(params) { [StoreAnswers.version(params['filter[platform]'], state)] })
   end
@@ -99,22 +103,15 @@ class TrainStoreTest < Minitest::Test
     assert_match(/push the listing first/, error.message)
   end
 
-  def test_both_builds_are_attached_before_either_goes_to_review
-    @store.submit(@store.submission_plans('1.2.0', '12'))
-    assert_equal ['/v1/appStoreVersions/IOS-version', '/v1/appStoreVersions/MAC_OS-version', '/v1/reviewSubmissions'],
-                 @client.paths.first(3)
-    assert_equal 2, @client.paths(:patch).count('/v1/reviewSubmissions/new')
-  end
-
   def test_the_version_is_named_and_released_by_hand
-    @store.submit(@store.submission_plans('1.2.0', '12'))
+    @store.attach(ios_plan)
     data = @client.writes.first.last.fetch(:data)
     assert_equal({ versionString: '1.2.0', releaseType: 'MANUAL' }, data.fetch(:attributes))
     assert_equal 'IOS-build', data.dig(:relationships, :build, :data, :id)
   end
 
   def test_the_submission_holds_the_version_and_is_sent
-    @store.submit(@store.submission_plans('1.2.0', '12'))
+    @store.send_to_review(@store.add_to_review(ios_plan))
     item = @client.writes.find { |write| write[1] == '/v1/reviewSubmissionItems' }.last
     assert_equal 'IOS-version', item.dig(:data, :relationships, :appStoreVersion, :data, :id)
     assert_equal({ submitted: true }, @client.writes.last.last.dig(:data, :attributes))
@@ -123,30 +120,28 @@ class TrainStoreTest < Minitest::Test
   def test_an_unsent_submission_of_an_earlier_try_is_used_again
     drafts = ->(params) { params['filter[state]'] == 'READY_FOR_REVIEW' ? [{ 'id' => 'draft' }] : [] }
     answer('/v1/apps/app/reviewSubmissions', drafts)
-    @store.submit(@store.submission_plans('1.2.0', '12').first(1))
+    assert_equal 'draft', @store.add_to_review(ios_plan)
     refute_includes @client.paths(:post), '/v1/reviewSubmissions'
-    assert_includes @client.paths(:patch), '/v1/reviewSubmissions/draft'
   end
 
   def test_a_version_that_is_already_in_the_submission_is_not_added_twice
     item = { 'relationships' => { 'appStoreVersion' => { 'data' => { 'id' => 'IOS-version' } } } }
     answer(%r{\A/v1/reviewSubmissions/[^/]+/items\z}, [item])
-    @store.submit(@store.submission_plans('1.2.0', '12').first(1))
+    @store.add_to_review(ios_plan)
     refute_includes @client.paths(:post), '/v1/reviewSubmissionItems'
   end
 
   def test_a_submission_holding_something_else_is_refused
-    plans = @store.submission_plans('1.2.0', '12').first(1)
+    plan = ios_plan
     answer(%r{\A/v1/reviewSubmissions/[^/]+/items\z}, [{ 'relationships' => {} }])
-    error = assert_raises(StoreError) { @store.submit(plans) }
+    error = assert_raises(StoreError) { @store.add_to_review(plan) }
     assert_match(/something else/, error.message)
-    refute_includes @client.paths(:patch), '/v1/reviewSubmissions/new'
+    refute_includes @client.paths(:post), '/v1/reviewSubmissionItems'
   end
 
-  def test_waits_for_the_version_to_be_ready_and_then_submits_anyway
+  def test_waits_for_the_version_to_be_ready_and_then_goes_on
     answer('/v1/appStoreVersions/IOS-version', StoreAnswers.version('IOS'))
-    @store.submit(@store.submission_plans('1.2.0', '12').first(1))
+    @store.wait_until_ready(ios_plan)
     assert_equal TrainStore::READY_POLLS, @naps.length
-    assert_includes @client.paths(:patch), '/v1/reviewSubmissions/new'
   end
 end

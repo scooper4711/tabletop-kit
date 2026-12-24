@@ -8,7 +8,7 @@
 # Usage: release-train.rb status           where the version stands, in git and in App Store Connect
 #        release-train.rb upload [note]    build in CI, deliver to the internal testers, tag the commit
 #        release-train.rb beta [build]     promote an uploaded build to the Public beta group (default: the newest)
-#        release-train.rb submit <build>   cut release/<version> at the build and send both platforms to App Review
+#        release-train.rb submit <build>   add both platforms at Apple's, cut release/<version> at the build, send both
 #        release-train.rb accept           once Apple accepted: tag v<version>, write the release, open the next version
 #        release-train.rb expire [--apply] expire TestFlight builds older than the App Store's (R8)
 #        release-train.rb expire <build>... [--apply]  expire the named builds, unless testers need them (R8.7)
@@ -22,6 +22,7 @@ require_relative 'train_expiry'
 require_relative 'train_github'
 require_relative 'train_repository'
 require_relative 'train_store'
+require_relative 'train_submission'
 
 # One app's train. Each command is safe to run again after it stopped halfway.
 class ReleaseTrain
@@ -39,6 +40,7 @@ class ReleaseTrain
     @store = store
     @log = log
     @acceptance = TrainAcceptance.new(repository: repository, github: github, store: store, log: log, today: today)
+    @submission = TrainSubmission.new(repository: repository, store: store, log: log)
   end
 
   def status
@@ -86,13 +88,7 @@ class ReleaseTrain
     @repository.fetch
     version = @repository.version_of_build(build)
     refuse_closed(version)
-    commit = @repository.commit("refs/tags/testflight/#{version}-#{build}")
-    in_review = @repository.release_branches
-    refuse_another_review(in_review, version, commit)
-    plans = @store.submission_plans(version, build)
-    @repository.create_branch("release/#{version}", commit) if in_review.empty?
-    @store.submit(plans)
-    @log.call("#{version} build #{build} is with App Review on both platforms; release/#{version} is frozen")
+    @submission.submit(version, build, @repository.commit("refs/tags/testflight/#{version}-#{build}"))
   end
 
   def accept
@@ -185,15 +181,6 @@ class ReleaseTrain
     raise TrainError, "version #{version} has no uploaded build yet" if builds.empty?
 
     builds.last.to_s
-  end
-
-  # One version is with App Review at a time, and a resubmitted build comes from its branch.
-  def refuse_another_review(in_review, version, commit)
-    return if in_review.empty?
-    raise TrainError, "#{in_review.first} is still in review" unless in_review == ["release/#{version}"]
-    return if @repository.ancestor?(commit, "origin/#{in_review.first}")
-
-    raise TrainError, "that build isn't on #{in_review.first}, which is in review"
   end
 end
 

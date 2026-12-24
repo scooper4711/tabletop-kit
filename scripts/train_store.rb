@@ -11,6 +11,7 @@ class StoreError < AppStoreConnectError; end
 class TrainStore
   PLATFORMS = %w[IOS MAC_OS].freeze
   EDITABLE = %w[PREPARE_FOR_SUBMISSION DEVELOPER_REJECTED REJECTED METADATA_REJECTED INVALID_BINARY].freeze
+  ADDED = 'READY_FOR_REVIEW' # in a submission that isn't sent yet
   ACCEPTED = %w[PENDING_DEVELOPER_RELEASE PENDING_APPLE_RELEASE PROCESSING_FOR_DISTRIBUTION READY_FOR_DISTRIBUTION
                 READY_FOR_SALE].freeze
   IN_REVIEW = %w[WAITING_FOR_REVIEW IN_REVIEW UNRESOLVED_ISSUES].freeze
@@ -99,11 +100,38 @@ class TrainStore
     PLATFORMS.map { |platform| submission_plan(version, number, platform) }
   end
 
-  # Attaches each plan's build and sets the release by hand, then sends both platforms to App Review. The builds go
-  # on first, so a platform that refuses its build stops the other from going to review alone.
-  def submit(plans)
-    plans.each { |plan| attach(plan) }
-    plans.each { |plan| send_to_review(plan) }
+  # Puts the build on the version and sets its release by hand. A version that an earlier try added has both already.
+  def attach(plan)
+    return if plan.fetch(:added)
+
+    @client.patch("/v1/appStoreVersions/#{plan.fetch(:record_id)}", data: {
+                    type: 'appStoreVersions', id: plan.fetch(:record_id),
+                    attributes: { versionString: plan.fetch(:version), releaseType: 'MANUAL' },
+                    relationships: { build: { data: { type: 'builds', id: plan.fetch(:build_id) } } }
+                  })
+  end
+
+  # Puts the version into the platform's unsent submission and gives the submission's id. Apple checks the version
+  # here, and refuses it when something is missing.
+  def add_to_review(plan)
+    submission_id = draft_submission(plan.fetch(:platform))
+    add_version(submission_id, plan.fetch(:record_id))
+    submission_id
+  end
+
+  # App Store Connect takes a moment to accept the item. After the wait, sending says what is wrong, if anything.
+  def wait_until_ready(plan)
+    READY_POLLS.times do
+      return if TrainStore.state(@client.get("/v1/appStoreVersions/#{plan.fetch(:record_id)}")) == ADDED
+
+      @sleeper.call(READY_POLL_SECONDS)
+    end
+  end
+
+  def send_to_review(submission_id)
+    @client.patch("/v1/reviewSubmissions/#{submission_id}", data: {
+                    type: 'reviewSubmissions', id: submission_id, attributes: { submitted: true }
+                  })
   end
 
   # The platform's TestFlight builds that haven't expired (at most 200, newest uploads first).
@@ -164,36 +192,34 @@ class TrainStore
     open = submissions(platform, IN_REVIEW).first
     raise StoreError, "#{platform} already has a submission that is #{open.dig('attributes', 'state')}" if open
 
-    { platform: platform, version: version, build_id: build.fetch('id'), record_id: editable_record(platform) }
+    record = editable_record(platform)
+    added = TrainStore.state(record) == ADDED
+    refuse_other_contents(record, version, number, platform) if added
+    { platform: platform, version: version, build_id: build.fetch('id'), record_id: record.fetch('id'), added: added }
   end
 
-  # The App Store version that can still be changed. The store listing push makes it and names it.
+  # The App Store version that can still be changed, or that an earlier try added to a submission it didn't send. The
+  # store listing push makes it and names it.
   def editable_record(platform)
-    records = @client.get("/v1/apps/#{app_id}/appStoreVersions", 'filter[platform]' => platform,
-                                                                 'filter[appVersionState]' => EDITABLE.join(','))
-    records.first&.fetch('id') || raise(StoreError, "#{platform} has no version being prepared; push the listing first")
+    records = @client.get("/v1/apps/#{app_id}/appStoreVersions",
+                          'filter[platform]' => platform, 'filter[appVersionState]' => [*EDITABLE, ADDED].join(','))
+    records.first || raise(StoreError, "#{platform} has no version being prepared; push the listing first")
   end
 
-  def attach(plan)
-    @client.patch("/v1/appStoreVersions/#{plan.fetch(:record_id)}", data: {
-                    type: 'appStoreVersions', id: plan.fetch(:record_id),
-                    attributes: { versionString: plan.fetch(:version), releaseType: 'MANUAL' },
-                    relationships: { build: { data: { type: 'builds', id: plan.fetch(:build_id) } } }
-                  })
-  end
+  # Whether Apple lets a version change while it is in a submission isn't known, so an added one has to be right.
+  def refuse_other_contents(record, version, number, platform)
+    attached = @client.get("/v1/appStoreVersions/#{record.fetch('id')}/build")&.dig('attributes', 'version')
+    found = [record.dig('attributes', 'versionString'), attached, record.dig('attributes', 'releaseType')]
+    return if found == [version, number.to_s, 'MANUAL']
 
-  def send_to_review(plan)
-    submission_id = draft_submission(plan.fetch(:platform))
-    add_version(submission_id, plan.fetch(:record_id))
-    wait_until_ready(plan.fetch(:record_id))
-    @client.patch("/v1/reviewSubmissions/#{submission_id}", data: {
-                    type: 'reviewSubmissions', id: submission_id, attributes: { submitted: true }
-                  })
+    raise StoreError, "#{platform} has an unsent submission with version #{found[0]}, build #{found[1] || 'none'}, " \
+                      "release #{found[2]}, not #{version}, build #{number}, release MANUAL; take the version out of " \
+                      'it in App Store Connect (the app > App Review > the draft submission) and run submit again'
   end
 
   # An app has one unsent submission per platform at most: an earlier try's is used again.
   def draft_submission(platform)
-    draft = submissions(platform, ['READY_FOR_REVIEW']).first
+    draft = submissions(platform, [ADDED]).first
     return draft.fetch('id') if draft
 
     @client.post('/v1/reviewSubmissions', data: {
@@ -213,14 +239,5 @@ class TrainStore
                    relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: submission_id } },
                                     appStoreVersion: { data: { type: 'appStoreVersions', id: record_id } } }
                  })
-  end
-
-  # App Store Connect takes a moment to accept the item. After the wait, submitting says what is wrong, if anything.
-  def wait_until_ready(record_id)
-    READY_POLLS.times do
-      return if TrainStore.state(@client.get("/v1/appStoreVersions/#{record_id}")) == 'READY_FOR_REVIEW'
-
-      @sleeper.call(READY_POLL_SECONDS)
-    end
   end
 end

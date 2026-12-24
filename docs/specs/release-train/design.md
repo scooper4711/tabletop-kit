@@ -7,6 +7,7 @@ environment, from a checkout of this repository at a pinned commit, like the scr
 | File | What it holds |
 |---|---|
 | `release-train.rb` | The commands `status`, `upload`, `beta` and `submit` (`ReleaseTrain`) |
+| `train_submission.rb` | `submit`: the order of its steps, and what a stop leaves behind (`TrainSubmission`) |
 | `train_acceptance.rb` | `accept` (`TrainAcceptance`) |
 | `train_repository.rb` | git: origin's branches and tags, signed tags, a commit made in a worktree |
 | `train_github.rb` | `gh`: workflow runs, releases, pull requests |
@@ -30,19 +31,30 @@ moments, and `gh run watch` gives up on that, so the run is asked for until it s
 `gh run watch --exit-status`, the tag goes on the run's `headSha`, not on what `origin` was before: `main` may have
 moved between the fetch and the dispatch.
 
-## Submitting (R5.1 to R5.3)
+## Submitting (R5.1 to R5.3, R5.8 to R5.10)
 
 The calls are the ones fastlane's *deliver* makes:
 
 1. `PATCH /v1/appStoreVersions/{id}` with `versionString`, `releaseType: MANUAL` and the build, for both platforms.
    The record is the platform's version in an editable state (`PREPARE_FOR_SUBMISSION`, the rejected states,
    `INVALID_BINARY`). The store listing push creates it; without one, `submit` stops.
-2. Per platform: `POST /v1/reviewSubmissions`, `POST /v1/reviewSubmissionItems` for the version, a wait for the
-   version to become `READY_FOR_REVIEW`, then `PATCH /v1/reviewSubmissions/{id}` with `submitted: true`.
+2. Per platform: `POST /v1/reviewSubmissions`, and `POST /v1/reviewSubmissionItems` for the version. Then a wait for
+   both versions to become `READY_FOR_REVIEW`.
+3. The release branch is pushed.
+4. Per platform: `PATCH /v1/reviewSubmissions/{id}` with `submitted: true`.
 
-Both builds are attached before either platform is submitted, so a platform that refuses its build stops the other
-from going to review alone. An unsent submission from an earlier try (`READY_FOR_REVIEW`) is used again, unless it
-holds something other than this version.
+Apple checks a version when it is added (step 2), so a refusal comes while `main` can still upload, and a platform it
+refuses stops the other from going to review alone. An unsent submission from an earlier try (`READY_FOR_REVIEW`) is
+used again, unless it holds something other than this version. A version in it is left as it is: whether Apple lets
+its build change there isn't known, so one with another build, name or release type stops `submit` before any change.
+
+**Not proven yet:** that Apple refuses at the add is known from one app's first submission on 2026-12-04, which got a
+409 (`STATE_ERROR.ENTITY_STATE_INVALID`) with every missing answer in its `associatedErrors`. The tests' stand-in
+answers with it. If Apple refused at the sending instead, the branch would be there already, as it was before this
+order. The order itself has only run against the stand-in.
+
+An age rating answer can be empty without being missing: `kidsAgeBand`, `gracRatingClassificationNumber` and
+`developerAgeRatingInfoUrl` are empty in apps that are on the App Store. A check for empty answers would refuse them.
 
 A platform with a submission that is `WAITING_FOR_REVIEW`, `IN_REVIEW` or `UNRESOLVED_ISSUES` stops `submit`. After a
 rejection the old submission is `UNRESOLVED_ISSUES`: how it is resubmitted through the API hasn't been tried yet, so
