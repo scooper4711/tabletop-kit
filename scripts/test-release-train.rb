@@ -45,6 +45,17 @@ class FakeGitHub
   end
 end
 
+# Stands in for TrainKitPin, which test-train-kit-pin.rb covers: records what was asked, and refuses when told to.
+class FakeKitPin
+  attr_reader :checked
+  attr_accessor :refusal
+
+  def check(commit, workflow)
+    (@checked ||= []) << [commit, workflow]
+    raise TrainError, @refusal if @refusal
+  end
+end
+
 # Stands in for TrainStore.
 class FakeTrainStore
   attr_reader :submitted
@@ -83,11 +94,13 @@ class ReleaseTrainTest < Minitest::Test
     @repository = TrainRepository.new(@app.shell)
     @github = FakeGitHub.new
     @store = FakeTrainStore.new
+    @kit_pin = FakeKitPin.new
     @lines = []
     @head = @app.git('rev-parse', 'HEAD')
     @github.run_commit_answer = @head
     @train = ReleaseTrain.new(repository: @repository, github: @github, store: @store,
-                              log: ->(line) { @lines << line }, today: -> { Date.new(2026, 2, 3) })
+                              log: ->(line) { @lines << line }, today: -> { Date.new(2026, 2, 3) },
+                              kit_pin: @kit_pin)
   end
 
   def teardown
@@ -131,8 +144,17 @@ class ReleaseTrainTest < Minitest::Test
 
   def test_upload_asks_for_another_xcode_only_when_told
     ReleaseTrain.new(repository: @repository, github: @github, store: @store, log: ->(line) { @lines << line },
-                     xcode: '27.3').upload
+                     xcode: '27.3', kit_pin: @kit_pin).upload
     assert_equal '27.3', @github.dispatches.first.last.fetch(:xcode)
+  end
+
+  def test_nothing_starts_when_the_workflow_pins_an_older_kit
+    @kit_pin.refusal = 'older scripts'
+    refused(/older scripts/) { @train.upload }
+    uploaded
+    refused(/older scripts/) { @train.beta }
+    assert_equal [[@head, 'appstore.yml'], ['origin/main', 'public-beta.yml']], @kit_pin.checked
+    assert_empty @github.dispatches
   end
 
   def test_upload_leaves_the_xcode_input_out_by_default

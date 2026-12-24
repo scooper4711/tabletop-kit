@@ -14,12 +14,14 @@
 #        release-train.rb expire <build>... [--apply]  expire the named builds, unless testers need them (R8.7)
 # ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_FILE   the App Store Connect API key
 # TRAIN_XCODE   upload: build with this Xcode version instead of the one CI's Macs test on (with a warning)
+# TRAIN_OLD_KIT_PIN=1   upload, beta: go on although the app's workflow pins older kit scripts than its code uses
 
 require 'date'
 require_relative 'changelog'
 require_relative 'train_acceptance'
 require_relative 'train_expiry'
 require_relative 'train_github'
+require_relative 'train_kit_pin'
 require_relative 'train_repository'
 require_relative 'train_store'
 require_relative 'train_submission'
@@ -32,9 +34,11 @@ class ReleaseTrain
                 'expire' => (0..) }.freeze
 
   # xcode: another Xcode version for appstore.yml to build an upload with (its xcode input), or '' for the one CI's
-  # Macs test on.
-  def initialize(repository:, github:, store:, log: ->(line) { puts line }, today: -> { Date.today }, xcode: '')
+  # Macs test on. kit_pin: what checks a workflow's kit pin before it starts.
+  def initialize(repository:, github:, store:, log: ->(line) { puts line }, today: -> { Date.today }, xcode: '',
+                 kit_pin: TrainKitPin.new(repository, log: log))
     @xcode = xcode
+    @kit_pin = kit_pin
     @repository = repository
     @github = github
     @store = store
@@ -68,6 +72,7 @@ class ReleaseTrain
     @repository.fetch
     build = newest_tagged_build if build.empty?
     @repository.version_of_build(build)
+    @kit_pin.check('origin/main', 'public-beta.yml')
     @github.watch(@github.dispatch('public-beta.yml', 'main', build: build))
   end
 
@@ -105,7 +110,8 @@ class ReleaseTrain
     client = AppStoreConnectClient.new(key_id: ENV.fetch('ASC_KEY_ID'), issuer_id: ENV.fetch('ASC_ISSUER_ID'),
                                        key_file: ENV.fetch('ASC_KEY_FILE'))
     new(repository: repository, github: TrainGitHub.new(shell), store: TrainStore.new(client, repository.bundle_id),
-        xcode: ENV.fetch('TRAIN_XCODE', ''))
+        xcode: ENV.fetch('TRAIN_XCODE', ''),
+        kit_pin: TrainKitPin.new(repository, allow_older: ENV[TrainKitPin::OVERRIDE] == '1'))
       .public_send(command, *rest)
   end
 
@@ -172,6 +178,7 @@ class ReleaseTrain
     raise TrainError, 'CHANGELOG.md has nothing under Unreleased; pass a What to Test note' if note.empty?
     raise TrainError, 'the What to Test note is over 4,000 characters' if note.length > Changelog::NOTE_LIMIT
 
+    @kit_pin.check(commit, 'appstore.yml')
     inputs = { upload: true, internal_testers: true, notes: note }
     inputs[:xcode] = @xcode unless @xcode.empty? # only then: an app without the input would refuse it
     run = @github.dispatch('appstore.yml', branch, inputs)

@@ -11,6 +11,7 @@ environment, from a checkout of this repository at a pinned commit, like the scr
 | `train_acceptance.rb` | `accept` (`TrainAcceptance`) |
 | `train_repository.rb` | git: origin's branches and tags, signed tags, a commit made in a worktree |
 | `train_github.rb` | `gh`: workflow runs, releases, pull requests |
+| `train_kit_pin.rb` | the kit commit a workflow pins, against the one in `Package.resolved` (R2.5) |
 | `train_store.rb` | App Store Connect: builds, App Store versions, review submissions |
 | `changelog.rb` | The Unreleased section: read, as a note, and split (R6) |
 | `public-beta.rb` | The promotion (R4.1, R4.2) |

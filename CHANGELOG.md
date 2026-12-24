@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `scripts/train <app> upload` and `beta` refuse to start when the app's workflow pins older kit scripts than the kit the app is built with, and name the commit to pin. `TRAIN_OLD_KIT_PIN=1` goes on anyway
 - `PaizoQueue` in OrganizedPlay: the one line in which an app's calls to paizo.com's Organized Play pages wait, one at a time and half a second apart, in the order asked. A caller canceled before its turn makes no call. Turnkeeper and Chronicle Keeper each have their own; they can drop it
 
 ## [1.63.0] - 2026-12-24
