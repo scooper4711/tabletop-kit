@@ -285,8 +285,9 @@ OPTIONS="$APP/build/ios/ExportOptions.plist"
 check "the .ipa's path is printed"         '[[ "$IPA" == "build/ios/export/Demo.ipa" ]]'
 check "the archive has git's version" \
     'run_of "|archive|" | grep -qF "|MARKETING_VERSION=2.0.0|CURRENT_PROJECT_VERSION=77|"'
+# Looked up by text and not by number: macOS's own ruby calls xcrun too, which puts lines of its own in the log.
 check "profiles for apps and extensions" \
-    'call 3 "profiles|Tableside App Store |io.example.Demo|io.example.Demo.Widget|"'
+    'grep -qxF "profiles|Tableside App Store |io.example.Demo|io.example.Demo.Widget|" "$LOG"'
 check "each bundle gets one profile"       '[[ "$(run_of "profiles|" | grep -o "io.example.Demo|" | wc -l)" -eq 1 ]]'
 check "no profile for the UI tests"        '! grep -qF DemoUITests "$LOG"'
 check "nor for apps the scheme doesn't build" '! run_of "profiles|" | grep -qF io.example.Other'
@@ -299,7 +300,8 @@ check "packages take no profile" \
     'grep -qF "= \$(STORE_PROFILE_\$(WRAPPER_EXTENSION))" "$APP/build/ios/Signing.xcconfig"'
 check "packages sign with the app's team"  'grep -qx "DEVELOPMENT_TEAM = TEAM123456" "$APP/build/ios/Signing.xcconfig"'
 check "Xcode may make nothing"             '! grep -qF -- "-allowProvisioningUpdates" "$LOG"'
-check "the export follows the archive"     'call 5 "|-exportArchive|-archivePath|build/ios/Demo-iPad.xcarchive|"'
+check "the export follows the archive" \
+    'grep -FA1 "|archive|" "$LOG" | tail -n 1 | grep -qF "|-exportArchive|-archivePath|build/ios/Demo-iPad.xcarchive|"'
 check "the export is for the store"        'grep -q app-store-connect "$OPTIONS"'
 check "the export is signed by hand"       '[[ "$(plutil -extract signingStyle raw -o - "$OPTIONS")" == manual ]]'
 check "the export names each profile"      \
