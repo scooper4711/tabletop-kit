@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.64.0] - 2026-12-24
+
 ### Added
 
 - `scripts/train <app> upload` and `beta` refuse to start when the app's workflow pins older kit scripts than the kit the app is built with, and name the commit to pin. `TRAIN_OLD_KIT_PIN=1` goes on anyway
@@ -15,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - A pawn's name printed on two lines keeps its words apart: "Small Dragon" came in as "Smalldragon". Pawns already in a library keep the name they have
+
+[1.64.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.64.0
 
 ## [1.63.0] - 2026-12-24
 
