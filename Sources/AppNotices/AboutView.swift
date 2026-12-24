@@ -60,7 +60,7 @@ public struct AboutSheet: View {
                     ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
                 }
         }
-        // The system's tint: a sheet opened from a toolbar menu can inherit a light one (chronicle-keeper#166).
+        // The system's tint: a sheet attached to a toolbar item inherits a painted bar's light one (#207).
         .tint(nil)
     }
 }

@@ -119,8 +119,8 @@ public struct AccountsSheet<Content: View>: View {
                     }
                 }
         }
-        // The system's tint: a sheet opened from a toolbar menu can inherit a light tint, which left Done and Update
-        // Password… white on white on an iPhone (chronicle-keeper#166).
+        // The system's tint: a sheet attached to a toolbar item inherits a painted bar's light one, which left Done and
+        // Update Password… white on white on an iPhone (chronicle-keeper#166, #207).
         .tint(nil)
     }
 }
