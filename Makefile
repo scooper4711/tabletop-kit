@@ -39,7 +39,6 @@ clean:
 # against a stand-in for gh, the package size check on made-up modules, and the release train in a made-up
 # repository.
 test-scripts: test-mac-scripts test-train-scripts
-	scripts/test-store-scripts.sh
 
 test-mac-scripts:
 	scripts/test-package-appstore.sh
@@ -49,13 +48,14 @@ test-mac-scripts:
 	scripts/test-add-icloud-entitlements.sh
 	scripts/test-check-icloud-containers.sh
 	scripts/test-libraries-backup.sh
+	scripts/test-store-scripts.sh
 	scripts/test-run-ipad-uitests.sh
 	scripts/test-device-scripts.sh
 	scripts/test-coverage.sh
 	scripts/test-android-bundle.sh
 	ruby scripts/test-ios-store-profiles.rb
 
-# The release train and the scripts around it. These need nothing from macOS, but a newer Ruby than its 2.6.
+# The release train and the scripts around it. These need nothing from macOS, but Ruby 3.2 or later; macOS has 2.6.
 test-train-scripts:
 	ruby scripts/test-testflight-internal.rb
 	ruby scripts/test-changelog.rb

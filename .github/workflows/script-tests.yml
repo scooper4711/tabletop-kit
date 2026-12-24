@@ -4,8 +4,6 @@ name: Script tests
 # here and not at an app's next upload. The tests take minutes, hence only when something they check has changed. They
 # use stand-ins for GitHub, App Store Connect and the simulators; what they sign is signed ad hoc, so they need no
 # Keychain and no login session.
-#
-# Not here yet: test-store-scripts.sh, which counts calls to xcrun, and macOS's own Ruby makes some too (#224).
 on:
   push:
     branches: [main]
@@ -38,7 +36,8 @@ jobs:
       - name: Test the scripts
         run: env -u GITHUB_ENV make test-mac-scripts
 
-  # On Linux, since these need nothing from macOS and our Macs have only its Ruby 2.6.
+  # On Linux, since these need nothing from macOS and our Macs have only its Ruby 2.6. The release train
+  # needs 3.2 or later. If this job fails after GitHub changes its image, look at the version it prints first.
   train:
     name: Release train tests
     runs-on: ubuntu-latest
