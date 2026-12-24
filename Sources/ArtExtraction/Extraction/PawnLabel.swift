@@ -41,21 +41,37 @@ package struct PDFKitLabelReader: LabelReader {
             log.error("Read a pawn label as no text: \(error.localizedDescription, privacy: .public)")
             return []
         }
+        return runs(in: text)
+    }
+
+    /// The runs of a label's text, without its pictures and what stands in for them.
+    static func runs(in text: NSAttributedString) -> [LabelRun] {
         var runs: [LabelRun] = []
         text.enumerateAttribute(.font, in: NSRange(location: 0, length: text.length)) { font, range, _ in
-            let piece = Self.withoutPictures((text.string as NSString).substring(with: range))
-            guard !piece.isEmpty else { return }
-            runs.append(LabelRun(text: piece, fontSize: Self.pointSize(of: font)))
+            let piece = (text.string as NSString).substring(with: range)
+            guard piece.unicodeScalars.contains(where: Self.isText) else { return }
+            runs.append(LabelRun(text: Self.withoutPictures(piece), fontSize: Self.pointSize(of: font)))
         }
         return runs
     }
 
     /// The text without the object replacement characters PDFKit reads a picture as, at the picture's size, which
-    /// would otherwise be the label's largest text, nor control characters.
+    /// would otherwise be the label's largest text, nor control characters. A line break becomes a space, so a name
+    /// on two lines keeps its words apart (#282), except after a word's hyphen: "HALF-" and "ORC" are "HALF-ORC".
+    /// `ArtKey` leaves spaces out, so the art's key doesn't depend on it.
     static func withoutPictures(_ text: String) -> String {
-        String(String.UnicodeScalarView(text.unicodeScalars.filter { scalar in
-            scalar != "\u{FFFC}" && !CharacterSet.controlCharacters.contains(scalar)
+        let hyphenated = text.replacingOccurrences(of: #"(?<=\S)-[ \t]*[\r\n]+"#, with: "-",
+                                                   options: .regularExpression)
+        return String(String.UnicodeScalarView(hyphenated.unicodeScalars.compactMap { scalar in
+            if isText(scalar) { return scalar }
+            return scalar == "\n" || scalar == "\r" ? " " : nil
         }))
+    }
+
+    /// False for a picture and for control characters, line breaks among them: a run of only those, such as a
+    /// picture and the break after it, is no text at all.
+    private static func isText(_ scalar: Unicode.Scalar) -> Bool {
+        scalar != "\u{FFFC}" && !CharacterSet.controlCharacters.contains(scalar)
     }
 
     /// The size of a font attribute: an `NSFont` on the Mac, a `UIFont` on the iPad, both of them `CTFont`s.

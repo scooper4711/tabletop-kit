@@ -23,6 +23,7 @@ import Testing
         try library.add(deckFolder, keeping: false)
         let database = try library.connection()
         let read = try library.artEntries().sorted { $0.name < $1.name }
+        try #require(read.count == items.count, "the first read came back short")
         for entry in read { try misname(entry.id, in: database) }
         try library.setNote(ArtNote(tags: ["blade"]), forArt: read[0].id)
         try library.setCreatureArt(.library(read[1].id), for: "bandit")
@@ -48,6 +49,7 @@ import Testing
         try library.add(deckFolder, keeping: false)
         let database = try library.connection()
         let read = try library.artEntries()
+        try #require(read.count == items.count, "the first read came back short")
         try misname(read[0].id, in: database)
         try database.run("UPDATE sources SET readerVersion = ?", [.integer(Int64(PawnExtractor.imageDeckVersion + 1))])
 
