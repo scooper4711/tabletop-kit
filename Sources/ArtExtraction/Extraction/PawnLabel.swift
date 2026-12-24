@@ -57,9 +57,12 @@ package struct PDFKitLabelReader: LabelReader {
 
     /// The text without the object replacement characters PDFKit reads a picture as, at the picture's size, which
     /// would otherwise be the label's largest text, nor control characters. A line break becomes a space, so a name
-    /// on two lines keeps its words apart (#282). `ArtKey` leaves spaces out, so the art's key doesn't depend on it.
+    /// on two lines keeps its words apart (#282), except after a word's hyphen: "HALF-" and "ORC" are "HALF-ORC".
+    /// `ArtKey` leaves spaces out, so the art's key doesn't depend on it.
     static func withoutPictures(_ text: String) -> String {
-        String(String.UnicodeScalarView(text.unicodeScalars.compactMap { scalar in
+        let hyphenated = text.replacingOccurrences(of: #"(?<=\S)-[ \t]*[\r\n]+"#, with: "-",
+                                                   options: .regularExpression)
+        return String(String.UnicodeScalarView(hyphenated.unicodeScalars.compactMap { scalar in
             if isText(scalar) { return scalar }
             return scalar == "\n" || scalar == "\r" ? " " : nil
         }))

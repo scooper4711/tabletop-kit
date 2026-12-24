@@ -94,6 +94,18 @@ import ArtExtractionTestSupport
         #expect(name(of: label) == "Smalldragon")
     }
 
+    @Test("A hyphen that ends a line joins its words without a space",
+          arguments: ["HALF-\nORC", "HALF-\r\nORC", "HALF- \nORC", "HALF-ORC"])
+    func keepsAHyphenatedWordTogether(label: String) {
+        #expect(name(of: label) == "Half-Orc")
+        #expect(name(of: label + "\nFIGHTER") == "Half-Orc Fighter")
+    }
+
+    @Test("A dash between spaces keeps them", arguments: ["ORC - FIGHTER", "ORC -\nFIGHTER"])
+    func keepsTheSpacesOfADash(label: String) {
+        #expect(name(of: label) == "Orc - Fighter")
+    }
+
     @Test("A label read twice gives its name once")
     func readsADoubledLabelOnce() {
         #expect(name(of: "SHADE\nSPIRALSHADE\nSPIRAL") == "Shade Spiral")
