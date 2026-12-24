@@ -1,4 +1,5 @@
 import Foundation
+import TablesideShared
 import Testing
 @testable import TablesideAccounts
 #if os(macOS)
@@ -46,6 +47,33 @@ struct KeychainCredentialStoreTests {
         try store.delete()
         #expect(store.load() == nil)
         try store.delete()
+    }
+
+    /// The date a refusal is remembered by comes from the Keychain and is compared with the one read back from the
+    /// settings. If those differed, every refused password would be sent once more (#262).
+    @Test func aRefusalStillHoldsWhenTheDateIsReadBack() throws {
+        let store = KeychainCredentialStore(server: "refused-password-tests.invalid")
+        let suite = "io.github.scooper4711.TabletopKit.refused-password-tests"
+        defer {
+            try? store.delete()
+            UserDefaults.standard.removePersistentDomain(forName: suite)
+        }
+        try store.save(Credentials(email: "gm@example.com", password: "refused"))
+        let refused = try #require(store.loadKept()?.modified)
+        try refusals(in: suite).recordRefusal(modified: refused)
+
+        #expect(try defaults(suite).object(forKey: "refusedSignIn") is Date)
+        #expect(try !refusals(in: suite).allowsPassword(modified: #require(store.loadKept()?.modified)))
+        #expect(try refusals(in: suite).allowsPassword(modified: refused.addingTimeInterval(1)))
+    }
+
+    private func refusals(in suite: String) throws -> SignInRefusals {
+        SignInRefusals(storage: UserDefaultsStorage(try defaults(suite)), key: "refusedSignIn")
+    }
+
+    /// Made anew for each read, as at a launch.
+    private func defaults(_ suite: String) throws -> UserDefaults {
+        try #require(UserDefaults(suiteName: suite))
     }
 }
 #endif

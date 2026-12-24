@@ -72,6 +72,26 @@ struct KeptPasswordTests {
         #expect(settings.object(forKey: key) == nil)
     }
 
+    /// The old password arriving late uses up the one try, since only the date tells: the right one that comes after it
+    /// waits for the user.
+    @Test func theOldPasswordArrivingLateIsSentOnceAndEndsTheTries() async throws {
+        let store = DatedCredentialStore(account)
+        let service = CountingService(.refuses)
+        try? await signIn(launched(store), to: service)
+        store.save(account)
+        try? await signIn(launched(store), to: service)
+
+        let new = Credentials(email: account.email, password: "new password")
+        store.save(new)
+        await service.change(to: .accepts)
+        let password = launched(store)
+        await #expect(throws: KeptPasswordError.refused(saying: "")) { try await signIn(password, to: service) }
+        #expect(await service.signIns == 2)
+
+        try await password.keep(new)
+        try await signIn(password, to: service)
+    }
+
     @Test(arguments: [true, false])
     func signingInOrOutEndsARefusal(signsIn: Bool) async throws {
         let store = InMemoryCredentialStore(account)

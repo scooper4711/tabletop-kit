@@ -64,7 +64,9 @@ moved out of `OrganizedPlay/Credentials.swift` keep working where apps already u
 - **`SignInRefusals`.** What is remembered (R4.9), in a `SettingsStorage` under the app's key: nothing, the refused
   item's modification date, or `true` for "until the user signs in". A second refusal always becomes `true`, so an
   item that something rewrites again and again is sent once more and not more (R4.5). A store without dates goes
-  straight to `true`, and Scrollkeeper's own yes or no reads as it is.
+  straight to `true`, and Scrollkeeper's own yes or no reads as it is. The date can't tell a new password from the old
+  one that iCloud Keychain brings late (Mary, #262): the old one then uses up the one try, and the new one waits for
+  the user's sign-in on that device.
 - **`CredentialStore.loadKept()`.** The credentials with `kSecAttrModificationDate`, from one read. The default has no
   date, so an app's own store needs no change.
 - **`TablesideAccountsTestSupport`.** For the apps' tests: `signInsPerLaunch` counts what each launch sends, which a

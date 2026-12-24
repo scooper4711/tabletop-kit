@@ -31,6 +31,10 @@ public enum KeptPasswordError: Error, Equatable, LocalizedError {
 /// The only way an app sends the password it keeps for an account (#262). Once the service has refused it, it isn't
 /// sent again by itself, also not at the next launch: a row of refused sign-ins could lock the account.
 ///
+/// A password that iCloud Keychain brings after a refusal is known only by its item's date, which can't tell a new
+/// password from the old one arriving late. So whichever comes first is sent once, and accepted, it ends the refusal.
+/// Refused, nothing is sent until the user signs in on this device, not even the right password if it comes later.
+///
 /// Make one for each account and share it in the whole app, since it counts what is sent. Give it the store and keep
 /// no other reference to that: the password comes out only in `signIn(with:)`.
 public actor KeptPassword {
