@@ -20,20 +20,24 @@ public struct AboutInfo: Sendable {
     public let contactURL: URL
     /// The full texts of the licenses the bundled content requires the app to ship.
     public let licenses: [LicenseText]
+    /// The app's privacy policy, for an app that links it here; nil shows no link.
+    public let privacyURL: URL?
 
-    public init(appName: String, tagline: String, credits: [String], contactURL: URL, licenses: [LicenseText] = []) {
+    public init(appName: String, tagline: String, credits: [String], contactURL: URL, licenses: [LicenseText] = [],
+                privacyURL: URL? = nil) {
         self.appName = appName
         self.tagline = tagline
         self.credits = credits
         self.contactURL = contactURL
         self.licenses = licenses
+        self.privacyURL = privacyURL
     }
 
     /// The same screen with the licenses in the folder (`LicenseText.bundled(in:)`): its prepared file when the
     /// app's build wrote one. Keep the result in a `static let`: it reads files.
     public func licensed(by folder: URL) -> AboutInfo {
         AboutInfo(appName: appName, tagline: tagline, credits: credits, contactURL: contactURL,
-                  licenses: LicenseText.bundled(in: folder))
+                  licenses: LicenseText.bundled(in: folder), privacyURL: privacyURL)
     }
 
     /// The notice the Community Use Policy prescribes. Its wording is fixed; only the product name is ours.
@@ -49,6 +53,7 @@ public struct AboutInfo: Sendable {
     public var panelText: String {
         let paragraphs = [tagline, communityUseNotice, Self.trademarkNotice] + credits
             + ["Contact: \(contactURL.absoluteString)"]
+            + (privacyURL.map { ["Privacy policy: \($0.absoluteString)"] } ?? [])
             + licenses.map { "\($0.title.uppercased())\n\n\($0.text.trimmingCharacters(in: .whitespacesAndNewlines))" }
         return paragraphs.joined(separator: "\n\n")
     }

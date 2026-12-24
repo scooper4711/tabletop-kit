@@ -37,6 +37,7 @@ public struct AboutView: View {
                 Link("Paizo's Community Use Policy", destination: AboutInfo.policyURL)
                 Link("paizo.com", destination: AboutInfo.paizoURL)
                 Link("Contact the Author", destination: info.contactURL)
+                if let privacyURL = info.privacyURL { Link("Privacy Policy", destination: privacyURL) }
             }
         }
         .navigationTitle("About \(info.appName)")

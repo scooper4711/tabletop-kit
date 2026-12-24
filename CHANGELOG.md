@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `AboutInfo` takes an optional `privacyURL`, which the About screen shows as "Privacy Policy" under its links
 - The About screen on iPad and iPhone shows the app's version and build, such as "Version 1.5.0 (627)", as text that can be selected
 - `Figure.printed(in:imageIndex:among:)` in ArtExtraction picks the figure on a face, by the rule the art library uses for its prints, for an app that has a face and no print
 - `hasBack` on `InteractiveBattleCard(front:back:)` and `battleCardFullScreen(isPresented:front:back:)`: without a back, as for a creature without art, a card has no flip icon, and one that is turned over shows its front again

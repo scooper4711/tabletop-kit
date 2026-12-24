@@ -33,6 +33,14 @@ struct AboutInfoTests {
         ])
     }
 
+    @Test func privacyPolicyIsNamedAfterTheContactAndKeptWithTheLicenses() {
+        let linked = AboutInfo(appName: "Sample App", tagline: "", credits: [], contactURL: info.contactURL,
+                               privacyURL: URL(fileURLWithPath: "/privacy"))
+        #expect(linked.panelText.hasSuffix("Contact: file:///contact\n\nPrivacy policy: file:///privacy"))
+        #expect(linked.licensed(by: URL(fileURLWithPath: "/missing")).privacyURL == linked.privacyURL)
+        #expect(info.privacyURL == nil)
+    }
+
     @Test func panelCreditsCarryThePanelText() {
         #expect(AboutPanel.credits(for: info).string == info.panelText)
     }
@@ -87,7 +95,8 @@ struct AboutInfoTests {
 
     @Test(arguments: [info, AboutInfo(appName: "Bare", tagline: "", credits: [], contactURL: AboutInfo.paizoURL),
                       AboutInfo(appName: "Licensed", tagline: "", credits: [], contactURL: AboutInfo.paizoURL,
-                                licenses: [LicenseText(title: "MIT", text: "Permission")])])
+                                licenses: [LicenseText(title: "MIT", text: "Permission")],
+                                privacyURL: AboutInfo.paizoURL)])
     @MainActor
     func aboutSheetRenders(info: AboutInfo) {
         let sheet = AboutSheet(info: info).frame(width: 500, height: 700)
