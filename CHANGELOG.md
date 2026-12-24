@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `SettingsStorage` in TablesideShared, with `UserDefaultsStorage` for an app and `InMemorySettingsStorage` for a demo and for tests, so that they leave no file in `~/Library/Preferences`. `PageSetupStore` also takes one, as `storage:`
+
 ### Changed
 
 - `scripts/run-ipad-uitests.sh` shows each skipped UI test with its reason, and ends with how many passed, were skipped and failed. A test that always skips looked the same as one that isn't there
