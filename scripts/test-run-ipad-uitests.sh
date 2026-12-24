@@ -171,6 +171,22 @@ check "a failed run fails with xcodebuild's status" '[[ $STATUS -eq 65 ]]'
 check "an error's whole message is printed" '[[ "$OUTPUT" == *"error: -[A testTwo]"*"Element tree:"*"    Button"* ]]'
 check "and xcodebuild's reasons" '[[ "$OUTPUT" == *"Why the run failed"*"Failing tests:"*"A.testTwo()"* ]]'
 check "the copy is removed after a failure too" 'called "xcrun simctl delete COPY-1"'
+check "and the counts" '[[ "$OUTPUT" == *"UI tests: 0 passed, 0 skipped, 1 failed."* ]]'
+
+# As XCTest logs them: the reason on the line before, over several lines or not given at all.
+printf '%s\n' "Test Case '-[A testOne]' started." "Test Case '-[A testOne]' passed (1.0 seconds)." \
+    "Test Case '-[A testLore]' started." "/x/A.swift:4: -[A testLore] : Test skipped - No lore: add a book." \
+    "More about it." "Test Case '-[A testLore]' skipped (0.1 seconds)." \
+    "Test Case '-[A testBare]' started." "/x/A.swift:6: -[A testBare] : Test skipped" \
+    "Test Case '-[A testBare]' skipped (0.2 seconds)." "** TEST SUCCEEDED **" > "$DIR/skipped.log"
+XCODEBUILD_OUTPUT="$DIR/skipped.log" run
+check "a skipped test doesn't fail the run" '[[ $STATUS -eq 0 ]]'
+check "it is printed on one line, with its reason" \
+    'grep -qxF "Test Case '"'-[A testLore]'"' skipped (0.1 seconds). No lore: add a book." <<< "$OUTPUT"'
+check "or without one, when the test gives none" \
+    'grep -qxF "Test Case '"'-[A testBare]'"' skipped (0.2 seconds)." <<< "$OUTPUT"'
+check "and the run counts all three results on one line" \
+    'grep -qxF "UI tests: 1 passed, 2 skipped, 0 failed." <<< "$OUTPUT"'
 echo "Ending the build early." > "$DIR/other.log"
 XCODEBUILD_OUTPUT="$DIR/other.log" XCODEBUILD_STATUS=1 run
 check "without test results the log's end is printed" '[[ $STATUS -eq 1 && "$OUTPUT" == *"Ending the build early."* ]]'

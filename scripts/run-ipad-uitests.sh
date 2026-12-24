@@ -131,13 +131,23 @@ reasons() {
 }
 
 # Each test's result, and each failure's whole message: an assertion's message can run over many lines, such as an
-# element tree, which a line-by-line filter would cut after the first. Without any, the log's last lines.
+# element tree, which a line-by-line filter would cut after the first. A skipped test's reason, which XCTest logs on a
+# line before the result, goes on the result's line. Without any, the log's last lines.
 print_summary() {
-    SUMMARY="$(awk '/Test Case / { inError = 0; if (/(passed|failed)/) print; next }
+    SUMMARY="$(awk '/ : Test skipped( - |$)/ { inError = 0; reason = $0
+                        sub(/.* : Test skipped( - )?/, "", reason); next }
+                    /^Test Case .* skipped \(/ { print $0 (reason == "" ? "" : " " reason); reason = ""; next }
+                    /Test Case / { inError = 0; reason = ""; if (/(passed|failed)/) print; next }
                     /\*\* TEST/ { inError = 0; print; next }
                     / error: / { inError = 1 }
                     inError { print }' "$LOG" | head -n 3000)"
     if [ -n "$SUMMARY" ]; then printf '%s\n' "$SUMMARY"; else tail -n 20 "$LOG"; fi
+    echo "UI tests: $(count passed) passed, $(count skipped) skipped, $(count failed) failed."
+}
+
+# How many tests ended with result $1.
+count() {
+    grep -c "^Test Case .*' $1 (" "$LOG" || true
 }
 
 main "$@"
