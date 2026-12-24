@@ -50,6 +50,19 @@ with. Each app keeps its own way of checking a password with its service, and it
   with poor Wi-Fi.
 - R4.3 Tests use an in-memory store (`InMemoryCredentialStore`): the CI Macs have no login Keychain.
 
+- R4.4 Once a service has refused the kept password, no app sends it again by itself, also not at a later launch
+  (tabletop-kit#262): a row of refused sign-ins could lock the account. This lasts until the user signs in or out; no
+  other button ends it.
+- R4.5 A password that arrived after the refusal, from another device through iCloud Keychain, is sent once. If it is
+  refused too, only the user's sign-in helps.
+- R4.6 A refusal is only an answer the app recognizes as one. No connection, a timeout, an error status and an answer
+  the app can't tell are not.
+- R4.7 Without an answer, the kept password is sent at most twice in one run of the app, whatever retries it, as the
+  service may have refused it unheard. After that, a button the user presses may send it once more. The next launch
+  starts anew: the service may just have been down.
+- R4.8 One sign-in with the kept password runs at a time. Whoever else needs one waits for its answer.
+- R4.9 What is remembered is in the app's settings, and holds neither the password nor anything made from it.
+
 ## R5 Compatibility
 - R5.1 `Credentials`, `CredentialStore`, `InMemoryCredentialStore`, `KeychainCredentialStore` and `KeychainError`
   move from `OrganizedPlay` to this library, unchanged except that the Keychain errors name the item's server. `OrganizedPlay` re-exports them, so an app that imports

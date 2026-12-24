@@ -9,12 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `SettingsStorage` in TablesideShared, with `UserDefaultsStorage` for an app and `InMemorySettingsStorage` for a demo and for tests, so that they leave no file in `~/Library/Preferences`. `PageSetupStore` also takes one, as `storage:`
 - `ActualSizePrinter` in TablesideShared prints a PDF on the iPad and iPhone at 100%, asks for the paper it was laid out for, and can start on a chosen printer. It throws when the PDF can't be read. Mapsmith and Pawn Shop each had their own; they can drop it
+
+## [1.61.0] - 2026-12-24
+
+### Added
+
+- `SettingsStorage` in TablesideShared, with `UserDefaultsStorage` for an app and `InMemorySettingsStorage` for a demo and for tests, so that they leave no file in `~/Library/Preferences`. `PageSetupStore` also takes one, as `storage:`
+- `KeptPassword` in TablesideAccounts sends the password an app keeps for an account, and never again by itself once the service refused it, also not at the next launch. A password that iCloud Keychain brought after that is sent once, and one without an answer at most twice in a run. `SignInRefusals` remembers the refusal, and the new TablesideAccountsTestSupport counts what each launch sends
 
 ### Changed
 
 - `scripts/run-ipad-uitests.sh` shows each skipped UI test with its reason, and ends with how many passed, were skipped and failed. A test that always skips looked the same as one that isn't there
+
+[1.61.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.61.0
 
 ## [1.60.0] - 2026-12-24
 

@@ -53,6 +53,25 @@ moved out of `OrganizedPlay/Credentials.swift` keep working where apps already u
   the same menus, resets it too.
 - **`AccountsSettingsTab`.** `AccountsForm` with the tab's label ("Accounts", `person.crop.circle`), for the Mac's
   `Settings` scene.
+- **`KeptPassword`.** The fence around the kept password (R4.4 to R4.8), an actor, one for each account and shared in
+  the whole app. The app gives it the `CredentialStore` and keeps no other reference; it shows the `email` and
+  `isRefused`, and hands the credentials out only to the closure of `signIn(with:)`. The closure sends them and returns
+  `.accepted` or `.refused(saying:)`; whatever it throws counts as sent without an answer. So an app loads the sign-in
+  page before it calls `signIn(with:)`. An actor lets another call in while one awaits, so callers that come during a
+  sign-in wait for its answer: accepted ends theirs too, refused throws, and no answer lets the next one try, within
+  the limit. `keep(_:)` and `forget()` are the user signing in and out. An answer that arrives after one of those is
+  about the account before and is dropped.
+- **`SignInRefusals`.** What is remembered (R4.9), in a `SettingsStorage` under the app's key: nothing, the refused
+  item's modification date, or `true` for "until the user signs in". A second refusal always becomes `true`, so an
+  item that something rewrites again and again is sent once more and not more (R4.5). A store without dates goes
+  straight to `true`, and Scrollkeeper's own yes or no reads as it is. The date can't tell a new password from the old
+  one that iCloud Keychain brings late (Mary, #262): the old one then uses up the one try, and the new one waits for
+  the user's sign-in on that device.
+- **`CredentialStore.loadKept()`.** The credentials with `kSecAttrModificationDate`, from one read. The default has no
+  date, so an app's own store needs no change.
+- **`TablesideAccountsTestSupport`.** For the apps' tests: `signInsPerLaunch` counts what each launch sends, which a
+  test with one session can't see; `CountingService` refuses, accepts or loses its answer; `DatedCredentialStore` is a
+  store whose item another device can change.
 
 ## Testing
 
