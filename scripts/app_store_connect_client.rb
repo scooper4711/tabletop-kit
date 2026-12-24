@@ -16,6 +16,10 @@ class AppStoreConnection
     Net::HTTP.start(uri.host, uri.port, use_ssl: true) { |http| http.request(request) }
   end
 
+  def now
+    Time.now.to_i
+  end
+
   def wait(seconds, reason)
     warn reason
     sleep seconds
@@ -26,6 +30,8 @@ end
 class AppStoreConnectClient
   BASE = 'https://api.appstoreconnect.apple.com'
   TOKEN_LIFETIME = 900
+  # How far ahead of Apple's this machine's clock may be: a token from the future could be refused.
+  CLOCK_TOLERANCE = 60
   # Apple can refuse a good token between requests that it takes, as it did in Field Guide's build 693. A wrong key is
   # refused every time.
   PAUSES_AFTER_401 = [5, 15, 30].freeze
@@ -123,9 +129,9 @@ class AppStoreConnectClient
   end
 
   def token
-    now = Time.now.to_i
+    now = @connection.now
     header = { alg: 'ES256', kid: @key_id, typ: 'JWT' }
-    claims = { iss: @issuer_id, iat: now, exp: now + TOKEN_LIFETIME, aud: 'appstoreconnect-v1' }
+    claims = { iss: @issuer_id, iat: now - CLOCK_TOLERANCE, exp: now + TOKEN_LIFETIME, aud: 'appstoreconnect-v1' }
     signed = [header, claims].map { |part| encode(JSON.generate(part)) }.join('.')
     "#{signed}.#{encode(raw_signature(signed))}"
   end

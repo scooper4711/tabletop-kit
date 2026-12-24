@@ -27,6 +27,11 @@ class FakeConnection
     response
   end
 
+  # A clock that only the waits move.
+  def now
+    1_000_000 + @waits.sum
+  end
+
   def wait(seconds, _reason)
     @waits << seconds
   end
@@ -63,6 +68,14 @@ class AppStoreConnectClientTest < Minitest::Test
     assert_equal [5], connection.waits
     assert_equal [['PATCH', '{"data":{"id":"note"}}']] * 2, (connection.sent.map { |sent| sent.first(2) })
     assert_equal 2, connection.sent.map(&:last).uniq.length
+  end
+
+  def test_a_token_is_signed_for_the_time_it_is_sent_and_a_minute_back
+    connection = FakeConnection.new([UNAUTHORIZED, ['200', '{"data":[]}']])
+    client(connection).get('/v1/apps')
+    claims = connection.sent.map { |sent| JSON.parse(Base64.urlsafe_decode64(sent.last.split('.')[1])) }
+    assert_equal [[999_940, 1_000_900], [999_945, 1_000_905]], (claims.map { |claim| claim.values_at('iat', 'exp') })
+    assert_operator AppStoreConnectClient::TOKEN_LIFETIME + AppStoreConnectClient::CLOCK_TOLERANCE, :<, 1200
   end
 
   def test_a_key_that_apple_always_refuses_stops_after_three_more_tries

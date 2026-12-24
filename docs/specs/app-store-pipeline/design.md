@@ -20,3 +20,5 @@ the apps' `make ipad-archive` runs `archive-ios.sh` from `.build/checkouts/table
   again three times, after 5, 15 and 30 seconds, whatever the request: on 2026-12-24 Apple refused one `PATCH` in the
   middle of a delivery that took under three minutes, which left the Mac's build without its note and the upload
   without its tag. The cause at Apple's end isn't known. Other refusals aren't tried again.
+  A token is also dated a minute back, in case the machine's clock runs ahead of one of Apple's servers (Maud's guess
+  at the cause, not proven). It lives 16 minutes by its own dates, under the 20 that Apple allows.
