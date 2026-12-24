@@ -20,7 +20,8 @@ is in `docs/specs/app-store-pipeline`.
 
 ## R2 `release-train.rb upload [note]`
 - R2.1 Starts the app's `appstore.yml` on `main`, or on the release branch while a version is in review (R1.3), with
-  upload and delivery to the internal testers, and follows the run.
+  upload and delivery to the internal testers, and follows the run. Only the run itself says that it failed: while
+  GitHub gives no answer, the command keeps asking for over an hour, and then says that the run may have worked.
 - R2.2 The What to Test note is the one given, or else the changelog's Unreleased section (R6.2). Without either, or
   with a note over 4,000 characters, nothing is started.
 - R2.3 When the run succeeds, the commit it built gets its tag (R1.2), which is pushed.

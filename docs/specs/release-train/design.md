@@ -26,10 +26,16 @@ A tag that exists on the same commit is only pushed again; one on another commit
 ## Upload
 
 `gh workflow run` prints the run it started; an older gh doesn't, and then the newest `workflow_dispatch` run of the
-workflow is polled until one newer than before appears. GitHub answers "not found" for a run in its first
-moments, and `gh run watch` gives up on that, so the run is asked for until it shows before it is followed. After
-`gh run watch --exit-status`, the tag goes on the run's `headSha`, not on what `origin` was before: `main` may have
-moved between the fetch and the dispatch.
+workflow is polled until one newer than before appears.
+
+The run is followed with `gh run watch`, once a minute, since its own 3 seconds use up the hourly limit that all of
+an account's gh commands share. It fails when the run did, but also when GitHub answers "not found", as in a run's
+first moments, or 403 over that limit. So when it fails, the run is asked for its conclusion, with a pause of 5
+seconds growing to a minute while there is no answer. A run without a conclusion yet is followed again. Taking a 403
+for a failed upload would invite a second one while the first is still going.
+
+After the run, the tag goes on the run's `headSha`, not on what `origin` was before: `main` may have moved between
+the fetch and the dispatch.
 
 ## Submitting (R5.1 to R5.3, R5.8 to R5.10)
 
