@@ -13,11 +13,30 @@ public struct Credentials: Sendable, Equatable {
     public var isComplete: Bool { !email.isEmpty && !password.isEmpty }
 }
 
-/// Where an account's credentials are kept between launches.
+/// Kept credentials, and when their item was last changed, both from one read.
+public struct KeptCredentials: Sendable, Equatable {
+    public let credentials: Credentials
+    /// Tells a password that arrived from another device from the one before it; nil where the store has no date.
+    public let modified: Date?
+
+    public init(_ credentials: Credentials, modified: Date? = nil) {
+        self.credentials = credentials
+        self.modified = modified
+    }
+}
+
+/// Where an account's credentials are kept between launches. An app gives its store to a `KeptPassword`, which sends
+/// the password by the suite's rule, and reads the password nowhere else.
 public protocol CredentialStore: Sendable {
     func load() -> Credentials?
+    /// The credentials with their item's date. By default without one.
+    func loadKept() -> KeptCredentials?
     func save(_ credentials: Credentials) throws
     func delete() throws
+}
+
+extension CredentialStore {
+    public func loadKept() -> KeptCredentials? { load().map { KeptCredentials($0) } }
 }
 
 /// Keeps the account in memory only. Used by demo mode and by tests.
@@ -57,9 +76,11 @@ public struct KeychainCredentialStore: CredentialStore {
         self.server = server
     }
 
-    public func load() -> Credentials? {
+    public func load() -> Credentials? { loadKept()?.credentials }
+
+    public func loadKept() -> KeptCredentials? {
         for keychain in Keychain.allCases {
-            if let credentials = load(from: keychain) { return credentials }
+            if let kept = load(from: keychain) { return kept }
         }
         return nil
     }
@@ -94,7 +115,7 @@ public struct KeychainCredentialStore: CredentialStore {
         case login
     }
 
-    private func load(from keychain: Keychain) -> Credentials? {
+    private func load(from keychain: Keychain) -> KeptCredentials? {
         var search = query(keychain)
         search[kSecMatchLimit as String] = kSecMatchLimitOne
         search[kSecReturnAttributes as String] = true
@@ -106,7 +127,8 @@ public struct KeychainCredentialStore: CredentialStore {
               let data = item[kSecValueData as String] as? Data,
               let password = String(data: data, encoding: .utf8)
         else { return nil }
-        return Credentials(email: email, password: password)
+        return KeptCredentials(Credentials(email: email, password: password),
+                               modified: item[kSecAttrModificationDate as String] as? Date)
     }
 
     private func add(_ credentials: Credentials, to keychain: Keychain) -> OSStatus {

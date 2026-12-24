@@ -1,0 +1,204 @@
+import Foundation
+import TablesideAccountsTestSupport
+import TablesideShared
+import Testing
+@testable import TablesideAccounts
+
+/// A password the service refused is never sent again by itself (#262).
+struct KeptPasswordTests {
+    private let account = Credentials(email: "player@example.com", password: "old password")
+    private let settings = InMemorySettingsStorage()
+    private let key = "refusedSignIn"
+
+    /// What a launch makes: a new fence over the same stored account and settings.
+    private func launched(_ store: any CredentialStore) -> KeptPassword {
+        KeptPassword(store: store, refusals: SignInRefusals(storage: settings, key: key))
+    }
+
+    private func signIn(_ password: KeptPassword, to service: CountingService) async throws {
+        try await password.signIn { try await service.signIn($0) }
+    }
+
+    // MARK: - Refusals
+
+    @Test(arguments: [true, false])
+    func aRefusedPasswordIsSentOnceInAllLaunches(hasDate: Bool) async throws {
+        let store: any CredentialStore = hasDate ? DatedCredentialStore(account) : InMemoryCredentialStore(account)
+        let service = CountingService(.refuses)
+        let sent = await signInsPerLaunch(counted: { await service.signIns }, launch: {
+            let password = launched(store)
+            for _ in 0..<3 { try? await signIn(password, to: service) }
+        })
+        #expect(sent == [1, 0, 0])
+        #expect(launched(store).isRefused)
+    }
+
+    @Test func aRefusalSaysTheServicesWordsAndLaterThatItWasRefused() async throws {
+        let password = launched(DatedCredentialStore(account))
+        let service = CountingService(.refuses)
+        let words = "That email address and password combination is not valid."
+        await #expect(throws: KeptPasswordError.refused(saying: words)) { try await signIn(password, to: service) }
+        await #expect(throws: KeptPasswordError.refused(saying: "")) { try await signIn(password, to: service) }
+    }
+
+    @Test func aButtonDoesNotSendARefusedPassword() async throws {
+        let password = launched(DatedCredentialStore(account))
+        let service = CountingService(.refuses)
+        try? await signIn(password, to: service)
+        await password.userAsked()
+        try? await signIn(password, to: service)
+        #expect(await service.signIns == 1)
+    }
+
+    /// A password that iCloud Keychain brought gets one try, however often its item changes after that.
+    @Test func aNewDateBuysOneTry() async throws {
+        let store = DatedCredentialStore(account)
+        let service = CountingService(.refuses)
+        for _ in 0..<5 {
+            try? await signIn(launched(store), to: service)
+            store.save(account)
+        }
+        #expect(await service.signIns == 2)
+    }
+
+    @Test func aNewPasswordFromAnotherDeviceWorks() async throws {
+        let store = DatedCredentialStore(account)
+        let service = CountingService(.refuses)
+        try? await signIn(launched(store), to: service)
+        store.save(Credentials(email: account.email, password: "new password"))
+        await service.change(to: .accepts)
+        #expect(!launched(store).isRefused)
+        try await signIn(launched(store), to: service)
+        #expect(settings.object(forKey: key) == nil)
+    }
+
+    @Test(arguments: [true, false])
+    func signingInOrOutEndsARefusal(signsIn: Bool) async throws {
+        let store = InMemoryCredentialStore(account)
+        let password = launched(store)
+        try? await signIn(password, to: CountingService(.refuses))
+        if signsIn { try await password.keep(account) } else { try await password.forget() }
+        #expect(!password.isRefused)
+        #expect(password.email == (signsIn ? account.email : nil))
+    }
+
+    /// Scrollkeeper keeps a yes or no; it is read as it is.
+    @Test func aStoredYesIsARefusalAndANoIsNot() {
+        let store = DatedCredentialStore(account)
+        settings.set(true, forKey: key)
+        #expect(launched(store).isRefused)
+        settings.set(false, forKey: key)
+        #expect(!launched(store).isRefused)
+        settings.set("something else", forKey: key)
+        #expect(launched(store).isRefused)
+    }
+
+    @Test func nothingOfThePasswordIsStored() async throws {
+        try? await signIn(launched(DatedCredentialStore(account)), to: CountingService(.refuses))
+        #expect(settings.object(forKey: key) is Date)
+    }
+
+    // MARK: - Lost answers
+
+    /// The sign-in's own retry and the page's retry around it don't add up to four.
+    @Test func aLostAnswerIsSentTwiceWhateverRetriesIt() async throws {
+        let password = launched(DatedCredentialStore(account))
+        let service = CountingService(.losesAnswer)
+        for _ in 0..<3 { // the page
+            for _ in 0..<2 { try? await signIn(password, to: service) } // the sign-in
+        }
+        #expect(await service.signIns == 2)
+        await #expect(throws: KeptPasswordError.unanswered) { try await signIn(password, to: service) }
+    }
+
+    @Test func aButtonMaySendOnceMoreAfterLostAnswers() async throws {
+        let password = launched(DatedCredentialStore(account))
+        let service = CountingService(.losesAnswer)
+        for _ in 0..<3 { try? await signIn(password, to: service) }
+        await password.userAsked()
+        for _ in 0..<3 { try? await signIn(password, to: service) }
+        #expect(await service.signIns == 3)
+    }
+
+    @Test func aLostAnswerIsForgottenAtTheNextLaunch() async throws {
+        let store = DatedCredentialStore(account)
+        let service = CountingService(.losesAnswer)
+        for _ in 0..<3 { try? await signIn(launched(store), to: service) }
+        #expect(settings.object(forKey: key) == nil)
+        await service.change(to: .accepts)
+        try await signIn(launched(store), to: service)
+    }
+
+    @Test func anAnswerStartsTheCountAnew() async throws {
+        let password = launched(DatedCredentialStore(account))
+        let service = CountingService(.losesAnswer)
+        try? await signIn(password, to: service)
+        await service.change(to: .accepts)
+        try await signIn(password, to: service)
+        await service.change(to: .losesAnswer)
+        for _ in 0..<3 { try? await signIn(password, to: service) }
+        #expect(await service.signIns == 4)
+    }
+
+    @Test func aCancelAfterTheRequestLeftCountsAsSent() async throws {
+        let password = launched(DatedCredentialStore(account))
+        for _ in 0..<2 {
+            await #expect(throws: CancellationError.self) {
+                try await password.signIn { _ in throw CancellationError() }
+            }
+        }
+        await #expect(throws: KeptPasswordError.unanswered) { try await password.signIn { _ in .accepted } }
+    }
+
+    // MARK: - Two at once
+
+    @Test(arguments: [CountingService.Behavior.refuses, .accepts])
+    func callersAtOnceShareOneSignIn(behavior: CountingService.Behavior) async throws {
+        let password = launched(DatedCredentialStore(account))
+        let service = CountingService(behavior)
+        await withTaskGroup(of: Void.self) { group in
+            for _ in 0..<5 { group.addTask { try? await signIn(password, to: service) } }
+        }
+        #expect(await service.signIns == 1)
+    }
+
+    @Test func callersAtOnceSendALostAnswerTwice() async throws {
+        let password = launched(DatedCredentialStore(account))
+        let service = CountingService(.losesAnswer)
+        await withTaskGroup(of: Void.self) { group in
+            for _ in 0..<5 { group.addTask { try? await signIn(password, to: service) } }
+        }
+        #expect(await service.signIns == 2)
+    }
+
+    /// The user signs in anew while the old password's answer is on its way: the refusal was the old one's.
+    @Test func aLateRefusalOfTheOldPasswordIsDropped() async throws {
+        let password = launched(DatedCredentialStore(account))
+        let new = Credentials(email: account.email, password: "new password")
+        await #expect(throws: CancellationError.self) {
+            try await password.signIn { _ in
+                try await password.keep(new)
+                return .refused(saying: "")
+            }
+        }
+        #expect(!password.isRefused)
+    }
+
+    @Test func withoutAnAccountNothingIsSent() async throws {
+        let service = CountingService(.accepts)
+        await #expect(throws: KeptPasswordError.noAccount) {
+            try await signIn(launched(InMemoryCredentialStore()), to: service)
+        }
+        #expect(await service.signIns == 0)
+    }
+
+    @Test func eachFailureSaysWhatToDo() {
+        let failures: [KeptPasswordError] = [
+            .noAccount, .refused(saying: ""), .refused(saying: "No such account."), .unanswered
+        ]
+        let texts = failures.compactMap(\.errorDescription)
+        #expect(texts.count == 4)
+        #expect(texts[1].contains("Update your password under Accounts"))
+        #expect(texts[2].contains("“No such account.”"))
+    }
+}

@@ -42,6 +42,7 @@ struct KeychainCredentialStoreTests {
         try store.save(Credentials(email: "gm@example.com", password: "first"))
         try store.save(Credentials(email: "gm@example.com", password: "second"))
         #expect(store.load() == Credentials(email: "gm@example.com", password: "second"))
+        #expect(store.loadKept()?.modified != nil)
         try store.delete()
         #expect(store.load() == nil)
         try store.delete()

@@ -32,6 +32,7 @@ let package = Package(
         .library(name: "OrganizedPlay", targets: ["OrganizedPlay"]),
         .library(name: "DocumentCapture", targets: ["DocumentCapture"]),
         .library(name: "TablesideAccounts", targets: ["TablesideAccounts"]),
+        .library(name: "TablesideAccountsTestSupport", targets: ["TablesideAccountsTestSupport"]),
         .executable(name: "DemoLibraryTool", targets: ["DemoLibraryTool"])
     ],
     targets: [
@@ -88,7 +89,9 @@ let package = Package(
         .testTarget(name: "OrganizedPlayTests", dependencies: ["OrganizedPlay"]),
         .target(name: "DocumentCapture"),
         .testTarget(name: "DocumentCaptureTests", dependencies: ["DocumentCapture"]),
-        .target(name: "TablesideAccounts"),
-        .testTarget(name: "TablesideAccountsTests", dependencies: ["TablesideAccounts"])
+        .target(name: "TablesideAccounts", dependencies: ["TablesideShared"]),
+        .target(name: "TablesideAccountsTestSupport", dependencies: ["TablesideAccounts"]),
+        .testTarget(name: "TablesideAccountsTests",
+                    dependencies: ["TablesideAccounts", "TablesideAccountsTestSupport", "TablesideShared"])
     ]
 )
