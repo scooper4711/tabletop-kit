@@ -9,7 +9,7 @@ simulator.
 |---|---|
 | `ArtExtraction` | PDF scanning, pawns, tokens, Battle Cards, figures, fingerprints, and the art library |
 | `ArtExtractionTestSupport` | Test PDF drawing (`DrawnPawn`, `DrawnToken`, `DrawnCard`, `makePDF`, …), published for the apps' tests |
-| `PDFKitSafety` | PDFKit calls that can raise an Objective-C exception, made to throw a Swift error instead (Objective-C, #232) |
+| `PDFKitSafety` | PDFKit calls that can raise an Objective-C exception, read once more and then made to throw a Swift error instead (Objective-C, #232, #271) |
 | `PDFObjects` | Typed wrappers for Core Graphics' PDF objects and operator operands, shared by `PageFonts` and Pluck |
 | `PageFonts` | The fonts of a page's text, and the shapes around it, read from the page's drawing commands, from Pluck |
 | `PictureText` | The lines of text in a picture, by the system's text recognition (`docs/specs/picture-text`) |

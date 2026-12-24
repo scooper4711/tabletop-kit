@@ -8,6 +8,14 @@ NS_SWIFT_NAME(RaisingSelection)
 @interface TKRaisingSelection : PDFSelection
 @end
 
+/// A selection whose attributed string raises that exception the first time it is asked, and is "GOBLIN" after that,
+/// as PDFKit reads the same label well at another moment (#271).
+NS_SWIFT_NAME(OnceRaisingSelection)
+@interface TKOnceRaisingSelection : TKRaisingSelection
+/// How often the text was asked for.
+@property (nonatomic, readonly) NSInteger readCount;
+@end
+
 /// A selection whose attributed string raises an exception that has neither a name nor a reason.
 NS_SWIFT_NAME(NamelessRaisingSelection)
 @interface TKNamelessRaisingSelection : PDFSelection
