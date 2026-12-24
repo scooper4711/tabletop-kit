@@ -81,7 +81,7 @@ take_simulator() {
     else
         IS_BORROWED=""
         DEVICE="$(xcrun simctl clone "$SOURCE" "UI tests $$")" \
-            || fail "simulator $SOURCE couldn't be copied (is it booted?)."
+            || fail "simulator $SOURCE couldn't be copied; simctl says why above. A booted one never can be."
         xcrun simctl erase "$DEVICE"
         echo "Running the UI tests on simulator $DEVICE, a fresh copy of $SOURCE..."
     fi
