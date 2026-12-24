@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `ActualSizePrinter` in TablesideShared prints a PDF on the iPad and iPhone at 100%, asks for the paper it was laid out for, turned for landscape pages, and can start on a chosen printer. It throws when the PDF can't be read. Mapsmith and Pawn Shop each had their own; they can drop it
+
 ### Changed
 
 - `scripts/train <app> submit <build>` has Apple take both platforms' versions before it cuts the release branch, and sends them last. When Apple refuses, nothing is frozen and nothing is sent: `main` can still upload, and a second `submit` goes on from there. Whatever stops it, the message says what is left behind and what to do next
