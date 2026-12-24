@@ -42,6 +42,21 @@ cat > "$DIR/simulators.json" <<'JSON'
     {"name": "iPad mini (A17 Pro)", "udid": "MINI-27"}]
 }}
 JSON
+# A new simulator is named after its device type; the last two were renamed.
+cat > "$DIR/own-names.json" <<'JSON'
+{"devices": {
+  "com.apple.CoreSimulator.SimRuntime.iOS-26-2": [
+    {"name": "iPad mini (A17 Pro)", "udid": "MINI-26", "deviceTypeIdentifier": "TYPE.iPad-mini-A17-Pro"},
+    {"name": "iPhone 17", "udid": "IPHONE-26", "deviceTypeIdentifier": "TYPE.iPhone-17"}],
+  "com.apple.CoreSimulator.SimRuntime.iOS-27-2": [
+    {"name": "iPad Pro 13-inch (M5)", "udid": "PRO-27", "deviceTypeIdentifier": "TYPE.iPad-Pro-13-inch-M5-12GB"},
+    {"name": "iPad (Mine)", "udid": "OWN-IPAD", "deviceTypeIdentifier": "TYPE.iPad-Pro-13-inch-M5-12GB"},
+    {"name": "iPhone (Mine)", "udid": "OWN-IPHONE", "deviceTypeIdentifier": "TYPE.iPhone-18-Pro"}]
+}}
+JSON
+sed -i.bak 's/TYPE\./com.apple.CoreSimulator.SimDeviceType./' "$DIR/own-names.json"
+grep -v '"PRO-27"' "$DIR/own-names.json" > "$DIR/own-or-mini.json"
+sed 's/"name": "iPhone 17"/"name": "iPhone (Old)"/' "$DIR/own-names.json" > "$DIR/only-own-iphones.json"
 cat > "$DIR/phones.json" <<'JSON'
 {"result": {"devices": [
   {"deviceProperties": {"name": "Away iPad"}, "hardwareProperties": {"deviceType": "iPad"},
@@ -79,6 +94,19 @@ check "IPAD_SIMULATOR picks the simulator" 'called "simctl launch MINI-27 "'
 IPAD_SIMULATOR="iPad 1" run "$SIMULATOR"
 check "a simulator that isn't installed stops it" \
     '[[ $STATUS == 1 && "$OUTPUT" == *"no iPad 1 simulator is installed."* ]] && ! called xcodebuild'
+SIMULATORS="$DIR/own-names.json" run "$SIMULATOR"
+check "a simulator with a name of its own is left alone, though it is listed last" 'called "simctl launch PRO-27 "'
+SIMULATORS="$DIR/own-or-mini.json" run "$SIMULATOR"
+check "even an iPad mini on an older iOS is taken before it" 'called "simctl launch MINI-26 "'
+SIMULATORS="$DIR/own-names.json" SIMULATOR_FAMILY=iPhone run "$SIMULATOR"
+check "an iPhone with a name of its own is left alone too" 'called "simctl launch IPHONE-26 "'
+check "and nothing is said about it" '[[ "$OUTPUT" != *"name of its own"* ]]'
+SIMULATORS="$DIR/only-own-iphones.json" SIMULATOR_FAMILY=iPhone run "$SIMULATOR"
+check "where there is no other, it is taken, with a warning" \
+    'called "simctl launch OWN-IPHONE " && [[ "$OUTPUT" == *"name of its own is installed. It may be signed in"* ]]'
+SIMULATORS="$DIR/own-names.json" IPAD_SIMULATOR="iPad (Mine)" run "$SIMULATOR"
+check "IPAD_SIMULATOR can still name it, without a warning" \
+    'called "simctl launch OWN-IPAD " && [[ "$OUTPUT" != *"name of its own"* ]]'
 BUILD_FAILS=1 run "$SIMULATOR"
 check "a failed build stops before installing the app an earlier build left, and says why" \
     '[[ $STATUS == 1 && "$OUTPUT" == *"error: it broke"* && "$OUTPUT" == *"the build failed."* ]] && ! called "simctl install"'

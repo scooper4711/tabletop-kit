@@ -4,11 +4,13 @@
 
 # Prints the identifier, name and iOS version of the simulator named by IPAD_SIMULATOR, or otherwise of a FAMILY
 # device on the newest installed iOS; nothing when there is none. An iPad mini is so narrow that an app may lay itself
-# out differently, so it comes last, even behind an older iOS.
+# out differently, so it comes last, even behind an older iOS. Only a simulator somebody gave a name of its own comes
+# after it: it may be signed in to an account, or hold data to keep.
 chosen_simulator() {
     xcrun simctl list devices available --json | WANTED="${IPAD_SIMULATOR:-}" FAMILY="$FAMILY" /usr/bin/python3 -c '
 import json
 import os
+import re
 import sys
 
 wanted = os.environ["WANTED"]
@@ -31,12 +33,23 @@ def is_plain(runtime):
     return all(part.isdigit() for part in runtime.rsplit("iOS-", 1)[-1].split("-"))
 
 
+def words(text):
+    return re.sub("[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+# A new simulator is called what its device type is: iPad Pro 13-inch (M5) is of type iPad-Pro-13-inch-M5-12GB.
+def has_own_name(device):
+    kind = device.get("deviceTypeIdentifier", "").rsplit(".", 1)[-1]
+    return bool(kind) and not words(kind).startswith(words(device["name"]))
+
+
 # Among equal versions, the plain runtime comes before one made for a device.
 def rank(candidate):
     installed, plain, device = candidate
     if family != "iPad":
-        return (installed, plain)
-    return ("mini" not in device["name"], installed, plain, device["name"] == "iPad (A16)")
+        return (not has_own_name(device), installed, plain)
+    is_mini = "mini" in device["name"]
+    return (not has_own_name(device), not is_mini, installed, plain, device["name"] == "iPad (A16)")
 
 
 candidates = [
@@ -48,6 +61,9 @@ candidates = [
 candidates.sort(key=rank)
 if candidates:
     installed, _, device = candidates[-1]
+    if has_own_name(device) and not wanted:
+        print("Only a simulator with a name of its own is installed. It may be signed in to an account.",
+              file=sys.stderr)
     print(device["udid"], device["name"], "on iOS", ".".join(map(str, installed)))
 '
 }
