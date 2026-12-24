@@ -26,7 +26,8 @@ is in `docs/specs/app-store-pipeline`.
   with a note over 4,000 characters, nothing is started.
 - R2.3 When the run succeeds, the commit it built gets its tag (R1.2), which is pushed.
 - R2.4 A build number Apple already has is not built again: the commit is only tagged. This finishes an upload whose
-  tagging failed.
+  tagging failed. When Apple has it for one platform only, nothing is tagged or built, and the message names the
+  platform that lacks it.
 
 ## R3 `release-train.rb status`
 - R3.1 Says the version and where it stands: open on `main`, in review on its branch, or closed.

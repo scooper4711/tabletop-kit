@@ -160,10 +160,17 @@ class ReleaseTrainTest < Minitest::Test
   end
 
   def test_upload_only_tags_a_build_apple_already_has
-    @store.uploaded = ['MAC_OS']
+    @store.uploaded = TrainStore::PLATFORMS
     @train.upload
     assert_empty @github.dispatches
     assert @app.origin_has?('refs/tags/testflight/1.2.0-1')
+  end
+
+  def test_a_build_that_one_platform_lacks_is_neither_tagged_nor_built_again
+    @store.uploaded = ['MAC_OS']
+    refused(/build 1 for MAC_OS, but not for IOS/) { @train.upload }
+    assert_empty @github.dispatches
+    refute @app.origin_has?('refs/tags/testflight/1.2.0-1')
   end
 
   def test_upload_builds_the_release_branch_while_a_version_is_in_review
@@ -171,7 +178,7 @@ class ReleaseTrainTest < Minitest::Test
     @github.dispatches.clear
     fix = @app.git('rev-parse', 'origin/release/1.2.0')
     @github.run_commit_answer = fix
-    @store.uploaded = ['IOS']
+    @store.uploaded = TrainStore::PLATFORMS
     @train.upload
     @store.uploaded = []
     @train.upload
