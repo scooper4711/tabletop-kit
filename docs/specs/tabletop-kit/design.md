@@ -264,7 +264,8 @@ build on the same extraction.
   Mac (release build).
 - `picture(of:maxPixels:)` draws the first print that can be drawn: a token's kept picture, or the figure read from
   the PDF (a figure's picture by its index, or the largest picture inside a pawn's outline) turned upright with
-  `Figure.draw(in:rotation:)` on a transparent bitmap.
+  `Figure.draw(in:rotation:)` on a transparent bitmap. Which image that is, `Figure.printed(in:imageIndex:among:)` alone
+  decides, also for Pawn Shop's reader, which has a face and an index but no print of the library.
 
 ## Creature art store (`CreatureArt`)
 Moved from Turnkeeper. `CreatureArtStore` owns an `ArtLibrary` in the folder the app gives it.
