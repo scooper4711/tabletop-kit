@@ -16,6 +16,12 @@ final class CardFullScreenHost {
         self.owner = owner
     }
 
+    /// Draws the owner's card again; another page's card is left alone.
+    func redraw(_ card: some View, for owner: UUID) {
+        guard self.owner == owner else { return }
+        content = AnyView(card)
+    }
+
     /// Dismisses the owner's card; false when it isn't showing.
     @discardableResult
     func dismiss(for owner: UUID) -> Bool {

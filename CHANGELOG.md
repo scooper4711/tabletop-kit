@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `hasBack` on `InteractiveBattleCard(front:back:)` and `battleCardFullScreen(isPresented:front:back:)`: without a back, as for a creature without art, a card has no flip icon, and one that is turned over shows its front again
+
 ## [1.62.0] - 2026-12-24
 
 ### Added
