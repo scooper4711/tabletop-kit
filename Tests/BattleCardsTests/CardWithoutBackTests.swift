@@ -45,10 +45,10 @@ struct CardWithoutBackTests {
         let window = try await showInWindow(OpeningPage(model: model).environment(\.cardFullScreenHost, host))
         model.isOpen = true
         try await Task.sleep(for: .milliseconds(300))
-        #expect(model.drawings.count == 1)
+        #expect(model.drawings == [true])
         model.hasBack = false
         try await Task.sleep(for: .milliseconds(300))
-        #expect(model.drawings.count == 2 && host.content != nil)
+        #expect(model.drawings == [true, false] && host.content != nil)
         model.isOpen = false
         try await Task.sleep(for: .milliseconds(300))
         model.hasBack = true
@@ -90,10 +90,10 @@ private final class CardBackModel {
     var hasBack = true
     var isFlipped = false
     var isOpen = false
-    /// Whether the card had a back, each time a host drew it.
+    /// The `hasBack` that the page gave the card, each time a host drew it.
     @ObservationIgnored var drawings: [Bool] = []
 
-    func draw() -> Color {
+    func draw(hasBack: Bool) -> Color {
         drawings.append(hasBack)
         return .white
     }
@@ -112,8 +112,10 @@ private struct OpeningPage: View {
     @Bindable var model: CardBackModel
 
     var body: some View {
-        Color.white.battleCardFullScreen(isPresented: $model.isOpen, hasBack: model.hasBack) {
-            model.draw()
+        // Read here, so that a host drawing an outdated card would record the outdated value.
+        let hasBack = model.hasBack
+        Color.white.battleCardFullScreen(isPresented: $model.isOpen, hasBack: hasBack) {
+            model.draw(hasBack: hasBack)
         } back: {
             Color.black
         }
