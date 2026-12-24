@@ -7,12 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `SettingsStorage` in TablesideShared, with `UserDefaultsStorage` for an app and `InMemorySettingsStorage` for a demo and for tests, so that they leave no file in `~/Library/Preferences`. `PageSetupStore` also takes one, as `storage:`
+
 ## [1.60.0] - 2026-12-24
 
 ### Added
 
 - `EnricherScanner` and `EnricherMatch` in CreatureImport are public, for Field Guide's own importer
-- `SettingsStorage` in TablesideShared, with `UserDefaultsStorage` for an app and `InMemorySettingsStorage` for a demo and for tests, so that they leave no file in `~/Library/Preferences`. `PageSetupStore` also takes one, as `storage:`
 
 ### Fixed
 
