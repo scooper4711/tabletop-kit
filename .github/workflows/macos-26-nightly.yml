@@ -75,7 +75,11 @@ jobs:
             || run="" # When GitHub doesn't answer, test anyway.
           echo "Passing run of $workflow on $GITHUB_SHA: ${run:-none}"
           if [ -n "$run" ] && [ "$EVENT" = schedule ]; then
-            echo "Already passed on $GITHUB_SHA in run $run." | tee -a "$GITHUB_STEP_SUMMARY"
+            # The label of the job's Mac: macos-26-intel, or macos-26 for Apple silicon.
+            mac="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" --jq '[.jobs[]
+              | select(.conclusion == "success" and (.name | contains("Unit tests on macOS 26"))) | .labels[0]]
+              | join(", ")')" || mac=""
+            echo "Already passed on ${mac:-a Mac not named}, commit $GITHUB_SHA, run $run." | tee -a "$GITHUB_STEP_SUMMARY"
             echo "run=$run" >> "$GITHUB_OUTPUT"
           fi
 
@@ -98,3 +102,7 @@ jobs:
           read -r -a command <<< "$TEST_COMMAND"
           [ "${#command[@]}" -gt 0 ] || { echo "error: test-command is empty, so nothing would be tested." >&2; exit 1; }
           "${command[@]}"
+
+      - name: Say which Mac it was
+        run: |
+          echo "Passed on macOS $(sw_vers -productVersion), $(uname -m), commit $GITHUB_SHA." >> "$GITHUB_STEP_SUMMARY"
