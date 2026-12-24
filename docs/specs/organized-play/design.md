@@ -61,3 +61,14 @@ to what doesn't depend on Chronicle Keeper's models.
   build must copy the `*.bundle` folders beside its executable into
   `Contents/Resources` (Field Guide's and Chronicle Keeper's `build-app.sh`
   do): without them the shipped app finds no emblem, though a local build does.
+- **`PaizoQueue`** (R5.1, R5.2, R5.4; tabletop-kit#189, from Turnkeeper's
+  `PaizoCallQueue` and Chronicle Keeper's `RequestGate`).
+  `run(isolation:_:)` waits for the calls ahead and for what is left of the
+  pause, then runs the call. It is a final class with a `Mutex`, not an actor,
+  and takes the caller's isolation: a caller has its place in line before it
+  first suspends, so the order asked for is kept. The lock also settles a
+  cancellation that comes while a caller joins. `now` and `sleep` are passed
+  in, so tests wait for nothing. A holder of several steps, such as
+  Turnkeeper's sign-in, paces its own calls inside its one `run`.
+- **`PaizoRetries`** (R5.3) goes around `PaizoQueue.run`, never inside it, so a
+  retry's wait holds up nobody. It has no default policy or classifier.
