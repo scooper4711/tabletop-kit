@@ -53,6 +53,17 @@ public struct Figure {
         return art.max { $0.rect.width * $0.rect.height < $1.rect.width * $1.rect.height }.flatMap(Figure.init)
     }
 
+    /// The figure printed on a face: the image drawn `imageIndex`th on the page, cut to the face's `rect`, or without
+    /// an index, as on a pawn, the largest image inside `rect`, trimmed. Nil when the page has no such image, or it
+    /// can't be decoded. Keep the PDF open meanwhile: its images' streams are gone once it closes.
+    public static func printed(in rect: CGRect, imageIndex: Int?, among images: [ImagePlacement]) -> Figure? {
+        guard let imageIndex else { return largest(inside: rect, among: images) }
+        guard images.indices.contains(imageIndex) else { return nil }
+        let placement = images[imageIndex]
+        return placement.stream.flatMap(EmbeddedImage.maskedImage(of:))
+            .map { Figure(placement: placement, image: $0, bounds: rect) }
+    }
+
     /// The figure's size in the image's own pixels: how sharp the art is, whatever size it is printed.
     public var pixelArea: CGFloat {
         let transform = placement.transform

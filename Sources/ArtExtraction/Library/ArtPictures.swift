@@ -32,13 +32,9 @@ extension ArtLibrary {
         return found ?? nil
     }
 
-    /// The figure among a page's images: a figure's own picture cut to its face, or the largest picture inside a
-    /// pawn's outline, trimmed.
+    /// The figure a print shows, among its page's images (`Figure.printed`).
     public static func figure(of print: ArtPrint, among images: [ImagePlacement]) -> Figure? {
-        guard let index = print.imageIndex else { return Figure.largest(inside: print.face.rect, among: images) }
-        guard images.indices.contains(index), let image = images[index].stream.flatMap(EmbeddedImage.maskedImage(of:))
-        else { return nil }
-        return Figure(placement: images[index], image: image, bounds: print.face.rect)
+        Figure.printed(in: print.face.rect, imageIndex: print.imageIndex, among: images)
     }
 
     /// The colors of an entry's figure, measured once from its first print that can be drawn and kept with it.
