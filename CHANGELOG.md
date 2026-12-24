@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `SettingsStorage` in TablesideShared, with `UserDefaultsStorage` for an app and `InMemorySettingsStorage` for a demo and for tests, so that they leave no file in `~/Library/Preferences`. `PageSetupStore` also takes one, as `storage:`
+- `KeptPassword` in TablesideAccounts sends the password an app keeps for an account, and never again by itself once the service refused it, also not at the next launch. A password that iCloud Keychain brought after that is sent once, and one without an answer at most twice in a run. `SignInRefusals` remembers the refusal, and the new TablesideAccountsTestSupport counts what each launch sends
 
 ## [1.60.0] - 2026-12-24
 
