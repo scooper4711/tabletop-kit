@@ -33,6 +33,14 @@ struct AboutInfoTests {
         ])
     }
 
+    @Test func privacyPolicyIsNamedAfterTheContactAndKeptWithTheLicenses() {
+        let linked = AboutInfo(appName: "Sample App", tagline: "", credits: [], contactURL: info.contactURL,
+                               privacyURL: URL(fileURLWithPath: "/privacy"))
+        #expect(linked.panelText.hasSuffix("Contact: file:///contact\n\nPrivacy policy: file:///privacy"))
+        #expect(linked.licensed(by: URL(fileURLWithPath: "/missing")).privacyURL == linked.privacyURL)
+        #expect(info.privacyURL == nil)
+    }
+
     @Test func panelCreditsCarryThePanelText() {
         #expect(AboutPanel.credits(for: info).string == info.panelText)
     }
@@ -85,9 +93,22 @@ struct AboutInfoTests {
         #expect(ImageRenderer(content: page.frame(width: 400, height: 300)).cgImage != nil)
     }
 
+    /// A test's own bundle has no version, so it is handed in. The line takes room only when there is one.
+    @MainActor
+    @Test func aboutViewShowsTheVersionWhenThereIsOne() throws {
+        let heights = try ["Version 1.5.0 (627)", nil].map { version in
+            let view = NSHostingView(rootView: AboutView(info: info, version: version).formStyle(.grouped)
+                .frame(width: 500).fixedSize(horizontal: false, vertical: true))
+            view.layoutSubtreeIfNeeded()
+            return try #require(view.fittingSize.height > 0 ? view.fittingSize.height : nil)
+        }
+        #expect(heights[0] > heights[1])
+    }
+
     @Test(arguments: [info, AboutInfo(appName: "Bare", tagline: "", credits: [], contactURL: AboutInfo.paizoURL),
                       AboutInfo(appName: "Licensed", tagline: "", credits: [], contactURL: AboutInfo.paizoURL,
-                                licenses: [LicenseText(title: "MIT", text: "Permission")])])
+                                licenses: [LicenseText(title: "MIT", text: "Permission")],
+                                privacyURL: AboutInfo.paizoURL)])
     @MainActor
     func aboutSheetRenders(info: AboutInfo) {
         let sheet = AboutSheet(info: info).frame(width: 500, height: 700)
