@@ -125,7 +125,8 @@ Fists of the Ruby Phoenix, Alien Archive 1 & 2 and 3 & 4), 289 × 425 pt cards (
     paired back pages are not read as fronts;
   - gives each front outline its mirrored back (or none, in which case the back is the front mirrored);
   - names each pawn from the text inside the outline (`PDFKitLabelReader` reads runs with their font size):
-    only text at least 80% of the largest size, copyright removed, doubled chunks read once, title case;
+    only text at least 80% of the largest size, copyright removed, a line break read as a
+    space, doubled chunks read once, title case;
   - sets the rotation (0/90/180/270) that turns the head edge to the top;
   - fingerprints the art (`ArtFingerprint`): the digests of the images inside the outline (at least 20 pt
     across) plus the largest one's thumbnail. Pawns merge only when name and size are equal and the art

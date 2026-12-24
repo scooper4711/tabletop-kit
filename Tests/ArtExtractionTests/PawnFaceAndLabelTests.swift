@@ -71,6 +71,50 @@ import ArtExtractionTestSupport
     }
 }
 
+/// A name printed on two lines, which PDFKit reads with a line break in it (#282).
+@Suite("A pawn's name on two lines") struct TwoLineLabelTests {
+    private let large = CTFontCreateWithName("Helvetica" as CFString, 8, nil)
+
+    private func name(of label: String, picture: String = "") -> String {
+        let text = NSMutableAttributedString(string: label, attributes: [.font: large])
+        let pictureFont = CTFontCreateWithName("Helvetica" as CFString, 120, nil)
+        text.insert(NSAttributedString(string: picture, attributes: [.font: pictureFont]), at: 0)
+        return PawnLabel.name(from: PDFKitLabelReader.runs(in: text))
+    }
+
+    @Test("The lines are joined with one space", arguments: ["SMALL\nDRAGON", "SMALL\rDRAGON", "SMALL\r\nDRAGON",
+                                                             "SMALL \n DRAGON", "\nSMALL\nDRAGON\n",
+                                                             "SMALL\u{2028}DRAGON"])
+    func joinsLines(label: String) {
+        #expect(name(of: label) == "Small Dragon")
+    }
+
+    @Test("A name of one word stays one word", arguments: ["SMALLDRAGON", "SMALLDRAGON\n", "SMALL\u{7}DRAGON"])
+    func keepsOneWord(label: String) {
+        #expect(name(of: label) == "Smalldragon")
+    }
+
+    @Test("A label read twice gives its name once")
+    func readsADoubledLabelOnce() {
+        #expect(name(of: "SHADE\nSPIRALSHADE\nSPIRAL") == "Shade Spiral")
+    }
+
+    @Test("A picture and the break after it are no part of the name", arguments: ["\u{FFFC}\n", "\u{FFFC}", "\n"])
+    func leavesOutAPictureWithABreak(picture: String) {
+        #expect(name(of: "SMALL\nDRAGON", picture: picture) == "Small Dragon")
+    }
+
+    @Test("The art keeps its key, so libraries with the joined name know it")
+    func keepsTheKey() {
+        let keys = [name(of: "SMALL\nDRAGON"), "Smalldragon"].map { name in
+            ArtKey.keys(for: [ArtKeyInput(sourceID: "source", name: name, size: .medium,
+                                          fingerprint: ArtFingerprint(imageDigests: ["ab"]),
+                                          face: PawnFace(pageIndex: 0, rect: .zero, rotation: 0))])
+        }
+        #expect(keys[0] == keys[1])
+    }
+}
+
 @Suite struct PDFKitLabelReaderTests {
     @Test func readsALabelWhoseTextPDFKitCannotReadAsNoText() {
         #expect(PDFKitLabelReader.runs(of: RaisingSelection(document: PDFDocument())).isEmpty)

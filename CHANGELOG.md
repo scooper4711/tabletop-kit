@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A pawn's name printed on two lines keeps its words apart: "Small Dragon" came in as "Smalldragon". Pawns already in a library keep the name they have
+
 ## [1.63.0] - 2026-12-24
 
 ### Added
