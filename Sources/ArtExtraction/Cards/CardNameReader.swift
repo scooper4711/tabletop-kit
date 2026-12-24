@@ -18,6 +18,9 @@ enum CardNameReader {
     ///
     /// Read one deck at a time. This blocks its thread, and as many reads at once as Swift concurrency has threads
     /// never finish (#242). Importing is synchronous, so it can't wait for `PictureText`'s reader instead.
+    ///
+    /// PDF pages have the same limit: read or draw them a few at a time, never one for each of those threads, or they
+    /// can hang in the font service (#243).
     static func name(onFront url: URL) -> String {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
