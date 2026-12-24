@@ -27,8 +27,9 @@ public struct ActualSizePrinter {
         controller.printPageRenderer = ActualSizeRenderer(document: document)
         controller.delegate = delegate
         controller.present(animated: true) { _, _, _ in
-            // The controller holds its delegate weakly; this keeps it until the print panel is done.
-            withExtendedLifetime(delegate) {}
+            withExtendedLifetime(delegate) {
+                // The controller holds its delegate weakly; this keeps it until the print panel is done.
+            }
         }
     }
 
@@ -50,7 +51,7 @@ private final class PaperChooser: NSObject, UIPrintInteractionControllerDelegate
         self.paperSize = paperSize
     }
 
-    func printInteractionController(_ controller: UIPrintInteractionController,
+    func printInteractionController(_: UIPrintInteractionController,
                                     choosePaper paperList: [UIPrintPaper]) -> UIPrintPaper {
         UIPrintPaper.bestPaper(forPageSize: paperSize, withPapersFrom: paperList)
     }
@@ -66,7 +67,7 @@ final class ActualSizeRenderer: UIPrintPageRenderer {
 
     override var numberOfPages: Int { document.numberOfPages }
 
-    override func drawPage(at pageIndex: Int, in printableRect: CGRect) {
+    override func drawPage(at pageIndex: Int, in _: CGRect) {
         guard let page = document.page(at: pageIndex + 1), let context = UIGraphicsGetCurrentContext() else { return }
         ActualSizePage.draw(page, in: context, paper: paperRect)
     }
