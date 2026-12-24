@@ -20,6 +20,10 @@ extension View {
 
     /// The skin's background behind a page, with the scroll background hidden, and the bar over it. Flat is left as
     /// it is.
+    ///
+    /// Attach a sheet that the bar's button or menu opens to the page, not to the toolbar item: from there, the light
+    /// tint of the painted bar's items reaches the sheet, white on white (tabletop-kit#207). Where it has to stay on
+    /// the item, reset the tint on the sheet's content with `.tint(nil)` or `systemLook()`.
     @_disfavoredOverload
     public func skinnedPage(bar: SkinPageBar = .painted) -> some View {
         modifier(SkinnedPage(bar: bar))
