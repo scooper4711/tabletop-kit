@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `SettingsStorage` in TablesideShared, with `UserDefaultsStorage` for an app and `InMemorySettingsStorage` for a demo and for tests, so that they leave no file in `~/Library/Preferences`. `PageSetupStore` also takes one, as `storage:`
+- `ActualSizePrinter` in TablesideShared prints a PDF on the iPad and iPhone at 100%, asks for the paper it was laid out for, and can start on a chosen printer. Mapsmith and Pawn Shop each had their own; they can drop it
 
 ### Changed
 
