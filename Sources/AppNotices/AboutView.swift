@@ -4,16 +4,23 @@ import SwiftUI
 /// Paizo's notices, credits and links.
 public struct AboutView: View {
     private let info: AboutInfo
+    /// The app's version in words; nil in a bundle without one.
+    private let version: String?
 
     public init(info: AboutInfo) {
+        self.init(info: info, version: AppVersion.text(of: .main))
+    }
+
+    init(info: AboutInfo, version: String?) {
         self.info = info
+        self.version = version
     }
 
     public var body: some View {
         Form {
             Section {
                 Text(info.tagline)
-                if let version = AppVersion.text(of: .main) {
+                if let version {
                     Text(version)
                         .textSelection(.enabled)
                         .accessibilityIdentifier("aboutVersion")

@@ -93,6 +93,18 @@ struct AboutInfoTests {
         #expect(ImageRenderer(content: page.frame(width: 400, height: 300)).cgImage != nil)
     }
 
+    /// A test's own bundle has no version, so it is handed in. The line takes room only when there is one.
+    @MainActor
+    @Test func aboutViewShowsTheVersionWhenThereIsOne() throws {
+        let heights = try ["Version 1.5.0 (627)", nil].map { version in
+            let view = NSHostingView(rootView: AboutView(info: info, version: version).formStyle(.grouped)
+                .frame(width: 500).fixedSize(horizontal: false, vertical: true))
+            view.layoutSubtreeIfNeeded()
+            return try #require(view.fittingSize.height > 0 ? view.fittingSize.height : nil)
+        }
+        #expect(heights[0] > heights[1])
+    }
+
     @Test(arguments: [info, AboutInfo(appName: "Bare", tagline: "", credits: [], contactURL: AboutInfo.paizoURL),
                       AboutInfo(appName: "Licensed", tagline: "", credits: [], contactURL: AboutInfo.paizoURL,
                                 licenses: [LicenseText(title: "MIT", text: "Permission")],
