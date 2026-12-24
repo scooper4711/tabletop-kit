@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `PaizoQueue` in OrganizedPlay: the one line in which an app's calls to paizo.com's Organized Play pages wait, one at a time and half a second apart, in the order asked. A caller canceled before its turn makes no call. Turnkeeper and Chronicle Keeper each have their own; they can drop it
+
 ## [1.63.0] - 2026-12-24
 
 ### Added

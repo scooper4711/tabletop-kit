@@ -72,3 +72,14 @@ for reporting sessions to Paizo.
 - R4.3 An app that shows an emblem credits it in its About screen with the
   library's line: "The Pathfinder Society and Starfinder Society emblems are
   trademarks of Paizo Inc."
+
+## R5 Calls to paizo.com's Organized Play pages
+- R5.1 An app's calls go one at a time, in the order they were asked for, each
+  half a second after the one before ended (Stephen's rule for these servers).
+  A call that failed, or was canceled on its way, counts as one that ended.
+- R5.2 A caller canceled before its call makes none, starts no pause and holds
+  up nobody.
+- R5.3 A step is tried again at most five times, after 1 to 5 seconds, and only
+  for a failure the app says may pass. Each retry waits in line like a new
+  call.
+- R5.4 The line covers one app. Two apps side by side each have their own.
