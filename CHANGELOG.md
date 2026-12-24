@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Figure.printed(in:imageIndex:among:)` in ArtExtraction picks the figure on a face, by the rule the art library uses for its prints, for an app that has a face and no print
 - `hasBack` on `InteractiveBattleCard(front:back:)` and `battleCardFullScreen(isPresented:front:back:)`: without a back, as for a creature without art, a card has no flip icon, and one that is turned over shows its front again
 
+### Fixed
+
+- `scripts/run-ipad-uitests.sh` and `scripts/run-ipad-simulator.sh` take the iPhone 18 Pro among the iPhones on the newest iOS, as they take the iPad (A16) among the iPads. Before, it was the one listed last, which changed when somebody added a simulator. `IPAD_SIMULATOR` can still name another
+- `scripts/train <app> upload` and `beta` no longer take GitHub's silence, such as over its hourly limit, for a failed run: they keep asking the run itself, and once a minute instead of every 3 seconds
+- `scripts/train <app> upload` names the platform that lacks a build after an upload that stopped halfway, instead of tagging it
+
 ## [1.62.0] - 2026-12-24
 
 ### Added

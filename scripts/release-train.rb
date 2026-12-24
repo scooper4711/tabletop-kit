@@ -60,7 +60,7 @@ class ReleaseTrain
     commit = @repository.commit("origin/#{branch}")
     refuse_closed(@repository.version(commit))
     # A build that is already at Apple's is only tagged: this is the second run after a failed tag.
-    commit = build_in_ci(branch, commit, note) if @store.platforms_with_build(@repository.build_number(commit)).empty?
+    commit = build_in_ci(branch, commit, note) unless uploaded?(@repository.build_number(commit))
     tag_upload(commit)
   end
 
@@ -152,6 +152,18 @@ class ReleaseTrain
     return unless @repository.tag?("v#{version}")
 
     raise TrainError, "version #{version} is closed: v#{version} marks the accepted build, so raise VERSION first"
+  end
+
+  # Whether Apple has the build. One that only some platforms have is neither tagged nor built again: Apple refuses a
+  # build number it already has.
+  def uploaded?(build)
+    present = @store.platforms_with_build(build)
+    missing = TrainStore::PLATFORMS - present
+    return present.any? if present.empty? || missing.empty?
+
+    raise TrainError, "Apple has build #{build} for #{present.join(', ')}, but not for #{missing.join(', ')}. " \
+                      'If its run is still going or has just ended, try again when it is done. Otherwise the upload ' \
+                      "stopped halfway: the next one needs a new build number, so a new commit on the train's branch"
   end
 
   # Starts appstore.yml on the branch and gives the commit it built.

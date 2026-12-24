@@ -20,12 +20,14 @@ is in `docs/specs/app-store-pipeline`.
 
 ## R2 `release-train.rb upload [note]`
 - R2.1 Starts the app's `appstore.yml` on `main`, or on the release branch while a version is in review (R1.3), with
-  upload and delivery to the internal testers, and follows the run.
+  upload and delivery to the internal testers, and follows the run. Only the run itself says that it failed: while
+  GitHub gives no answer, the command keeps asking for over an hour, and then says that the run may have worked.
 - R2.2 The What to Test note is the one given, or else the changelog's Unreleased section (R6.2). Without either, or
   with a note over 4,000 characters, nothing is started.
 - R2.3 When the run succeeds, the commit it built gets its tag (R1.2), which is pushed.
 - R2.4 A build number Apple already has is not built again: the commit is only tagged. This finishes an upload whose
-  tagging failed.
+  tagging failed. When Apple has it for one platform only, nothing is tagged or built, and the message names the
+  platform that lacks it.
 
 ## R3 `release-train.rb status`
 - R3.1 Says the version and where it stands: open on `main`, in review on its branch, or closed.

@@ -91,10 +91,12 @@ class FakeGh
     @commands = []
   end
 
+  # An output that is an error is raised, as a command that fails is.
   def run(*command)
     @commands << command
     answer = @answers.find { |words, _output| (words - command).empty? } || raise("unexpected #{command.join(' ')}")
-    answer.last.respond_to?(:shift) ? answer.last.shift : answer.last
+    output = answer.last.respond_to?(:shift) ? answer.last.shift : answer.last
+    output.is_a?(StandardError) ? raise(output) : output
   end
 
   def ok?(*command)
@@ -105,10 +107,21 @@ class FakeGh
 end
 
 class TrainGitHubTest < Minitest::Test
+  WATCH = %w[gh run watch 42 --interval 60 --exit-status].freeze
+
   def github(answers)
     @gh = FakeGh.new(answers)
     @naps = []
-    TrainGitHub.new(@gh, sleeper: ->(seconds) { @naps << seconds })
+    @lines = []
+    TrainGitHub.new(@gh, sleeper: ->(seconds) { @naps << seconds }, log: ->(line) { @lines << line })
+  end
+
+  def stopped(what = 'gh run watch failed')
+    TrainError.new(what)
+  end
+
+  def refused
+    stopped('gh run view failed: HTTP 403: API rate limit exceeded')
   end
 
   def test_a_dispatch_passes_the_inputs_and_reads_the_run_from_gh
@@ -136,28 +149,55 @@ class TrainGitHubTest < Minitest::Test
 
   def test_reads_releases_pull_requests_and_runs
     hub = github([[%w[release view], 'yes'], [%w[pr list], "https://example.invalid/pull/3\n"],
-                  [%w[run view headSha], 'abc123'], [%w[run view status], 'yes'],
+                  [%w[run view headSha], 'abc123'],
                   [%w[repo view], 'https://github.com/o/r'], [%w[run watch], '']])
     assert hub.release?('v1.2.0')
     assert_equal ['https://example.invalid/pull/3'], hub.pull_requests('release/1.2.0')
     assert_equal 'abc123', hub.run_commit('42')
     assert_equal 'https://github.com/o/r', hub.url
     hub.watch('42')
-    assert_equal %w[gh run watch 42 --exit-status], @gh.commands.last
+    assert_equal WATCH, @gh.commands.last
+    assert_empty @naps
   end
 
-  def test_a_run_github_does_not_show_yet_is_waited_for
-    hub = github([[%w[run view status], %w[no no yes]], [%w[run watch], '']])
-    hub.watch('42')
-    assert_equal [TrainGitHub::POLL_SECONDS] * 2, @naps
-    assert_equal %w[gh run watch 42 --exit-status], @gh.commands.last
-  end
-
-  def test_a_run_github_never_shows_stops_the_train
-    hub = github([[%w[run view status], 'no']])
+  def test_a_run_that_failed_stops_the_train
+    hub = github([[%w[run watch], stopped], [%w[run view conclusion], 'failure']])
     error = assert_raises(TrainError) { hub.watch('42') }
-    assert_match(/run 42 was started/, error.message)
-    assert_empty(@gh.commands.select { |command| command.include?('watch') })
+    assert_match(/run 42 ended as failure/, error.message)
+  end
+
+  def test_a_run_that_worked_while_github_refused_to_answer_is_no_failure
+    hub = github([[%w[run watch], stopped], [%w[run view conclusion], [refused, refused, 'success']]])
+    hub.watch('42')
+    assert_equal [5, 10], @naps
+    assert_match(/no answer about run 42, asking again in 5 s: .*403/, @lines.first)
+  end
+
+  def test_a_run_that_failed_while_github_refused_to_answer_stops_the_train
+    hub = github([[%w[run watch], stopped], [%w[run view conclusion], [refused, 'failure']]])
+    error = assert_raises(TrainError) { hub.watch('42') }
+    assert_match(/run 42 ended as failure/, error.message)
+    assert_equal [5], @naps
+  end
+
+  def test_a_run_that_is_still_going_is_watched_again
+    hub = github([[%w[run watch], [stopped, '']], [%w[run view conclusion], '']])
+    hub.watch('42')
+    assert_equal [TrainGitHub::WATCH_SECONDS], @naps
+    assert_equal WATCH, @gh.commands.last
+  end
+
+  def test_without_an_answer_for_over_an_hour_the_train_says_that_the_run_may_have_worked
+    hub = github([[%w[run watch], stopped], [%w[run view conclusion], refused]])
+    error = assert_raises(TrainError) { hub.watch('42') }
+    assert_match(/isn't answering about run 42. It may still be running, or have worked: don't start/, error.message)
+    assert_operator @naps.sum, :>, 3600
+    assert_equal TrainGitHub::WATCH_SECONDS, @naps.max
+  end
+
+  def test_the_commit_to_tag_is_asked_for_again
+    hub = github([[%w[run view headSha], [refused, 'abc123']]])
+    assert_equal 'abc123', hub.run_commit('42')
   end
 
   def test_a_release_has_notes_and_no_files
