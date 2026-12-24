@@ -131,6 +131,23 @@ check "and the version printed is the iOS one" '[[ "$OUTPUT" == *"iPhone 17 on i
 IPAD_SIMULATOR="iPhone Duo" DEVICES="$DIR/duo.json" run
 check "IPAD_SIMULATOR can still name the device on its own runtime" 'called "xcrun simctl clone DUO-27 "'
 
+cat > "$DIR/iphones.json" <<'EOF'
+{"devices": {
+  "com.apple.CoreSimulator.SimRuntime.iOS-18-5": [{"name": "iPhone 18 Pro", "udid": "PRO-18"}],
+  "com.apple.CoreSimulator.SimRuntime.iOS-27-2": [
+    {"name": "iPhone 18 Pro", "udid": "PRO-27"},
+    {"name": "iPhone SE (3rd generation)", "udid": "SE-27"}]
+}}
+EOF
+SIMULATOR_FAMILY=iPhone DEVICES="$DIR/iphones.json" run
+check "the iPhone 18 Pro is taken before an iPhone SE listed last" 'called "xcrun simctl clone PRO-27 "'
+SIMULATOR_FAMILY=iPhone IPAD_SIMULATOR="iPhone SE (3rd generation)" DEVICES="$DIR/iphones.json" run
+check "IPAD_SIMULATOR can still name the iPhone SE" 'called "xcrun simctl clone SE-27 "'
+grep -v '"PRO-27"' "$DIR/iphones.json" > "$DIR/no-new-pro.json"
+SIMULATOR_FAMILY=iPhone DEVICES="$DIR/no-new-pro.json" run
+check "another iPhone on the newest iOS is taken before an iPhone 18 Pro on an older one" \
+    'called "xcrun simctl clone SE-27 "'
+
 echo '{"devices": {}}' > "$DIR/none.json"
 DEVICES="$DIR/none.json" run
 check "no simulator of the family is refused" '[[ $STATUS -eq 1 && "$OUTPUT" == *"no iPad simulator is installed."* ]]'
