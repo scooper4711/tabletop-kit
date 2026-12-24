@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `scripts/run-ipad-uitests.sh` shows each skipped UI test with its reason, and ends with how many passed, were skipped and failed. A test that always skips looked the same as one that isn't there
+
 ## [1.60.0] - 2026-12-24
 
 ### Added
