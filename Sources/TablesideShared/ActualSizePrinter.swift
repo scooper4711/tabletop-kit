@@ -53,7 +53,7 @@ private final class PaperChooser: NSObject, UIPrintInteractionControllerDelegate
 
     func printInteractionController(_: UIPrintInteractionController,
                                     choosePaper paperList: [UIPrintPaper]) -> UIPrintPaper {
-        UIPrintPaper.bestPaper(forPageSize: paperSize, withPapersFrom: paperList)
+        UIPrintPaper.bestPaper(forPageSize: ActualSizePage.uprightSize(paperSize), withPapersFrom: paperList)
     }
 }
 

@@ -27,6 +27,11 @@ enum ActualSizePage {
     /// what is right of the paper's short edge.
     static func isLandscape(_ paperSize: CGSize) -> Bool { paperSize.width > paperSize.height }
 
+    /// The paper to ask a printer for: printers list theirs upright, also for a job that is turned.
+    static func uprightSize(_ paperSize: CGSize) -> CGSize {
+        CGSize(width: min(paperSize.width, paperSize.height), height: max(paperSize.width, paperSize.height))
+    }
+
     /// Draws `page` with the top left corner of its media box at the top left corner of `paper`.
     ///
     /// The context has its origin at the top left, as UIKit's have. A `/Rotate` entry in the page is ignored: neither

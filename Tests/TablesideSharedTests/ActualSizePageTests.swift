@@ -48,6 +48,11 @@ import Testing
         #expect(StandardPaper.allCases.allSatisfy { !ActualSizePage.isLandscape($0.size) })
     }
 
+    @Test func thePrinterIsAskedForUprightPaper() {
+        #expect(ActualSizePage.uprightSize(CGSize(width: 792, height: 612)) == StandardPaper.letter.size)
+        #expect(StandardPaper.allCases.allSatisfy { ActualSizePage.uprightSize($0.size) == $0.size })
+    }
+
     @Test func aPDFIsReadWithAllItsPages() throws {
         let data = try makePDF(mediaBox: CGRect(x: 0, y: 0, width: 300, height: 400))
         #expect(try ActualSizePage.document(in: data, title: "Map").numberOfPages == 1)
