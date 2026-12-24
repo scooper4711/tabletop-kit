@@ -78,7 +78,8 @@ extension View {
     }
 
     /// A `Menu` with a text label, as accent text with a chevron and no bezel, on the Mac too. On iOS its label
-    /// brings the chevron (`MenuChevron`, or `PaintedMenuTitle`).
+    /// brings the chevron (`MenuChevron`, or `PaintedMenuTitle`). In a toolbar on iOS 27, a `Label` as the menu's
+    /// label draws nothing: give it an image and a text in an `HStack` (tabletop-kit#208).
     @_disfavoredOverload
     public func paintedMenu() -> some View {
         modifier(PaintedMenu())

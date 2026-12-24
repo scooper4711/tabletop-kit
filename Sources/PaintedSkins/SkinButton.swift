@@ -43,6 +43,8 @@ extension View {
     }
 
     /// Paints a menu. Painted, it measures what a bordered menu does, with the arrow a Mac's has.
+    /// In a toolbar on iOS 27, a `Label` as the menu's label draws nothing: give it an image and a text in an `HStack`
+    /// (tabletop-kit#208).
     public func skinMenu<Flat: View>(_ role: SkinButtonRole, @ViewBuilder flat: (Self) -> Flat) -> some View {
         SkinMenuFaced(role: role, content: self, flat: flat(self))
     }

@@ -41,7 +41,8 @@ enum PaintedPlatform {
 extension View {
     /// Paints a page's grouped `Form` (or, on iOS, its `List`) in the skin set above it: its ground, its sections as
     /// faces and, on iOS, its bar, with Starship's line under it. Helpers inside read the skin with `@PageSkin`.
-    /// Flat, and a `List` on the Mac, as it is.
+    /// Flat, and a `List` on the Mac, as it is. A sheet its bar opens is attached to the page, not to the toolbar item,
+    /// as `skinnedPage(bar:)` says.
     @_disfavoredOverload
     public func paintedPage(_ content: PaintedPageContent = .form) -> some View {
         modifier(PaintedScope(built: content, presentation: .page))
