@@ -1,9 +1,10 @@
 # The apps' unit tests on macOS 26 with Xcode 26.6, once a night on main. The store builds and CI's Macs use Xcode 27
 # on macOS 27, but the apps support older systems and many people run macOS 26 (tabletop-kit#140). They run on GitHub's
-# Intel Macs: what counts here is the system, not the chip, and its Apple silicon Macs with macOS 26 are often short. Our
-# own Macs, which test every pull request, have Apple silicon, and the store builds hold a part for Intel too. This runs
-# nightly rather than on every pull request, and a run that never got a runner simply tries again the next night. Before an upload, the app's owner checks that the test job passed on the very
-# commit being uploaded, and if the nightly tested another commit, runs it by hand on that one.
+# Intel Macs: what counts here is the system, not the chip, and GitHub is often short of Apple silicon ones with macOS
+# 26. Our own Macs, which test every pull request, have Apple silicon, and the store builds hold a part for Intel too.
+# This runs nightly rather than on every pull request, and a run that never got a runner simply tries again the next
+# night. Before an upload, the app's owner checks that the test job passed on the very commit being uploaded, and if
+# the nightly tested another commit, runs it by hand on that one.
 #
 # Each app calls it from a workflow of its own, pinned to a commit of this repository:
 #
