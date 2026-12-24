@@ -1,12 +1,9 @@
 # The apps' unit tests on macOS 26 with Xcode 26.6, once a night on main. The store builds and CI's Macs use Xcode 27
-# on macOS 27, but the apps support older systems and many people run macOS 26 (tabletop-kit#140). GitHub's macOS 26
-# runners are often short, so this runs nightly rather than on every pull request. Before an upload, the app's owner
-# checks that the test job passed on the very commit being uploaded, and if the nightly tested another commit, runs it
-# by hand on that one.
-#
-# When GitHub had no usual Mac, one with Apple silicon, the same tests run on its Intel Mac. The store builds hold a
-# part for Intel too. A failed or hung test on the usual Mac never leads there: scripts/macos-26-fallback.rb tells them
-# apart. A run whose tests passed on Intel only stays red as a whole, so the next night asks for a usual Mac again.
+# on macOS 27, but the apps support older systems and many people run macOS 26 (tabletop-kit#140). They run on GitHub's
+# Intel Macs: what counts here is the system, not the chip, and its Apple silicon Macs with macOS 26 are often short. Our
+# own Macs, which test every pull request, have Apple silicon, and the store builds hold a part for Intel too. This runs
+# nightly rather than on every pull request, and a run that never got a runner simply tries again the next night. Before an upload, the app's owner checks that the test job passed on the very
+# commit being uploaded, and if the nightly tested another commit, runs it by hand on that one.
 #
 # Each app calls it from a workflow of its own, pinned to a commit of this repository:
 #
@@ -15,8 +12,8 @@
 #       - cron: '41 3 * * *'
 #     workflow_dispatch:
 #       inputs:
-#         intel:
-#           description: Run the tests on an Intel Mac too, whatever the usual Mac says
+#         apple-silicon:
+#           description: Use an Apple silicon Mac, which GitHub is often short of, and not an Intel one
 #           type: boolean
 #           default: false
 #   permissions:
@@ -26,7 +23,7 @@
 #     nightly:
 #       uses: scooper4711/tabletop-kit/.github/workflows/macos-26-nightly.yml@<full commit> # main, <date>
 #       with:
-#         intel: ${{ inputs.intel || false }}
+#         apple-silicon: ${{ inputs.apple-silicon || false }}
 name: Unit tests on macOS 26
 
 on:
@@ -37,17 +34,13 @@ on:
         type: string
         default: swift test --parallel
       timeout-minutes:
-        description: How long the tests may take.
-        type: number
-        default: 20
-      intel:
-        description: Run the tests on the Intel Mac too, after the usual one and whatever that says.
-        type: boolean
-        default: false
-      intel-timeout-minutes:
-        description: How long the tests may take on the Intel Mac, which is several times slower.
+        description: How long the tests may take, the build included. An Intel Mac needs several times as long.
         type: number
         default: 45
+      apple-silicon:
+        description: Use an Apple silicon Mac and not an Intel one.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -86,10 +79,10 @@ jobs:
           fi
 
   test:
-    name: Unit tests on macOS 26
+    name: Unit tests on macOS 26 (${{ inputs.apple-silicon && 'Apple silicon' || 'Intel' }})
     needs: check
     if: needs.check.outputs.passed-in == ''
-    runs-on: macos-26
+    runs-on: ${{ inputs.apple-silicon && 'macos-26' || 'macos-26-intel' }}
     timeout-minutes: ${{ inputs.timeout-minutes }}
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
@@ -104,60 +97,3 @@ jobs:
           read -r -a command <<< "$TEST_COMMAND"
           [ "${#command[@]}" -gt 0 ] || { echo "error: test-command is empty, so nothing would be tested." >&2; exit 1; }
           "${command[@]}"
-
-  # Explains a red run in its summary, and says whether the Intel Mac takes over. Without an answer it doesn't.
-  # `!cancelled()` keeps a run that somebody canceled from starting it. A job that GitHub cancels for want of a Mac
-  # doesn't cancel its run. It is also what lets these two jobs run after one that didn't pass.
-  fallback:
-    name: Was there a usual Mac?
-    needs: [check, test]
-    if: >-
-      !cancelled() && needs.check.outputs.passed-in == ''
-      && (inputs.intel || needs.test.result == 'cancelled' || needs.test.result == 'failure')
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      actions: read # to read this run's jobs
-    outputs:
-      intel: ${{ steps.decide.outputs.intel }}
-    steps:
-      # The script at this workflow's own commit, not the app's.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: ${{ job.workflow_repository }}
-          ref: ${{ job.workflow_sha }}
-          sparse-checkout: scripts
-          persist-credentials: false
-
-      - name: Decide
-        id: decide
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ASKED_FOR: ${{ inputs.intel }}
-        run: ruby scripts/macos-26-fallback.rb "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
-
-  intel:
-    name: Unit tests on macOS 26 (Intel)
-    needs: fallback
-    if: ${{ !cancelled() && needs.fallback.outputs.intel == 'true' }}
-    runs-on: macos-26-intel
-    timeout-minutes: ${{ inputs.intel-timeout-minutes }}
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Test
-        env:
-          TEST_COMMAND: ${{ inputs.test-command }}
-        # As in the test job.
-        run: |
-          read -r -a command <<< "$TEST_COMMAND"
-          [ "${#command[@]}" -gt 0 ] || { echo "error: test-command is empty, so nothing would be tested." >&2; exit 1; }
-          "${command[@]}"
-
-      - name: Say what passed
-        run: |
-          echo "Passed on an Intel Mac ($(uname -m), macOS $(sw_vers -productVersion)), commit $GITHUB_SHA." \
-            "Before an upload this counts only when the same code also passed on our own Macs." \
-            >> "$GITHUB_STEP_SUMMARY"
