@@ -45,7 +45,8 @@ public final class PaizoQueue: Sendable {
         _ call: () async throws -> Value
     ) async throws -> Value {
         try await waitForTurn(isolation: isolation)
-        await waitForPause(isolation: isolation)
+        let pauseLeft = pauseLeft()
+        if pauseLeft > .zero { await sleep(pauseLeft) }
         guard !Task.isCancelled else {
             letNextIn()
             throw CancellationError()
@@ -73,11 +74,10 @@ public final class PaizoQueue: Sendable {
         }, isolation: isolation)
     }
 
-    /// Waits for what is left of the pause since the last call ended.
-    private func waitForPause(isolation: isolated (any Actor)?) async {
-        guard let lastEnded = line.withLock({ $0.lastEnded }) else { return }
-        let left = lastEnded + pause - now()
-        if left > .zero { await sleep(left) }
+    /// What is left of the pause since the last call ended.
+    private func pauseLeft() -> Duration {
+        guard let lastEnded = line.withLock({ $0.lastEnded }) else { return .zero }
+        return lastEnded + pause - now()
     }
 
     /// Takes a canceled caller out of the line, unless its turn has come already.
