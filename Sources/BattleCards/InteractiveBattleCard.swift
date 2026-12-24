@@ -10,9 +10,10 @@ public struct InteractiveBattleCard<Front: View, Back: View>: View {
     @State private var isFlipped = false
     @State private var isFullScreen: Bool
 
-    /// A card with a back to flip to, such as `CardBack` around the creature's `ArtPicture`.
-    public init(@ViewBuilder front: () -> Front, @ViewBuilder back: () -> Back) {
-        self.init(front: front(), back: back(), hasBack: true)
+    /// A card with a back to flip to, such as `CardBack` around the creature's `ArtPicture`. Pass `hasBack` as whether
+    /// the creature has art: without a back the card doesn't flip, and one that is turned over shows its front again.
+    public init(hasBack: Bool = true, @ViewBuilder front: () -> Front, @ViewBuilder back: () -> Back) {
+        self.init(front: front(), back: back(), hasBack: hasBack)
     }
 
     /// `isFullScreen` starts the card full screen, for tests.
@@ -29,7 +30,7 @@ public struct InteractiveBattleCard<Front: View, Back: View>: View {
             .simultaneousGesture(MagnifyGesture().onEnded { value in
                 if CardPinch.opens(value.magnification) { isFullScreen = true }
             })
-            .modifier(CardFullScreenPresenter(isPresented: $isFullScreen) {
+            .modifier(CardFullScreenPresenter(isPresented: $isFullScreen, hasBack: hasBack) {
                 FullScreenCard(front: front, back: back, hasBack: hasBack, isFlipped: $isFlipped) {
                     isFullScreen = false
                 }
@@ -118,14 +119,19 @@ struct CardFaces<Front: View, Back: View>: View {
         _controls = State(initialValue: controls)
     }
 
+    /// The front shows at once when the back goes away, before the flip is reset.
+    private var isShowingBack: Bool { hasBack && isFlipped }
+
     var body: some View {
         ZStack {
-            front.opacity(isFlipped ? 0 : 1)
-            if hasBack && isFlipped {
+            front.opacity(isShowingBack ? 0 : 1)
+            if isShowingBack {
                 back.rotation3DEffect(.degrees(180), axis: (x: 0, y: 1, z: 0))
             }
         }
-        .rotation3DEffect(.degrees(isFlipped ? 180 : 0), axis: (x: 0, y: 1, z: 0), perspective: 0.4)
+        .rotation3DEffect(.degrees(isShowingBack ? 180 : 0), axis: (x: 0, y: 1, z: 0), perspective: 0.4)
+        // Otherwise the card would turn over by itself when its back returns, as after a sync.
+        .onChange(of: hasBack, initial: true) { if !hasBack { isFlipped = false } }
         .contentShape(Rectangle())
         .onTapGesture { withAnimation(.easeOut(duration: 0.2)) { controls.showsIcons.toggle() } }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { controls.size = $0 }

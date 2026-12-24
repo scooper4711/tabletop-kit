@@ -116,6 +116,9 @@ share. It contains no Paizo art or text.
   largest card of a card's proportions that fits, with its text scaled up with it (on the Mac to at most 1.3
   times its size in a column, centered on black), and on the Mac nothing of the
   window, such as its toolbar, shows over it. A page that doesn't show the card can open it full screen too.
+  A creature without art has no back: its card shows no flip icon, and one that is turned over when its art goes
+  away shows the front again, and stays there when the art returns. Known: art that is chosen but not on this
+  device yet counts as art, so its back is empty until it arrives.
 - R5.6 The apps share one view that loads a creature's art at full size from a loader they supply, so a card
   back's art is drawn the same way in each.
 

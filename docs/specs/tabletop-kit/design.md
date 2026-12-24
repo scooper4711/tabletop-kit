@@ -387,11 +387,16 @@ everything about campaigns and fights stay in Turnkeeper.
   card instead of running in long lines at its column size. On the Mac the scale stops at 1.3
   (`FullScreenFit.maximumScale`): read from close by, a card filling the window had text twice its size. A pinch (`MagnifyGesture`, past 1.2 to
   open, under 0.8 to close) and Escape work too. Callers reset a card's flip with `.id(_:)`.
+  `hasBack` is the app's answer to whether the creature has art (tabletop-kit#36), from the same lookup that finds
+  the picture. The kit doesn't load the picture to find out: the flip icon would come late, and every card would
+  load a large picture nobody asked for. It is a value rather than an initializer without a back, since a change of
+  initializer is another view to SwiftUI, and a card open full screen would close when its art arrives.
 - `battleCardFullScreen(isPresented:front:back:)` opens a card from a page that doesn't show it. It and
   `InteractiveBattleCard` share `CardFullScreenPresenter`, which closes the card in its host when the page is left.
   The host records which presenter's card it holds, and only that one dismisses it: an arriving page presents its
   card before the leaving page disappears. The flag belongs in the page's own state (a cover doesn't reset it), and a
-  page whose card's content changes needs a new identity, since a host draws the card once.
+  page whose card's content changes needs a new identity, since a host draws the card when it opens, and again only
+  when `hasBack` changes.
 - `ArtPicture(path:)` draws a `CGImage` at full size from the `artPictureLoader` environment value, a closure the
   app sets (Turnkeeper reads its art store, Field Guide its art model), with a progress view while it loads.
 - `CardArtCopier.copy(from:to:)` copies the manifest with `ArtPieceCopier`; the `CardArtImport` executable runs it. The
@@ -476,8 +481,9 @@ everything about campaigns and fights stay in Turnkeeper.
   attached to a toolbar item inherits it: Cancel, Done, a link and a switch that is on are white on white. The color
   scheme itself doesn't reach the sheet, so resetting that doesn't help. A sheet attached to the page is fine; one on
   the item needs `.tint(nil)` or `systemLook()` on its content. The kit can't do it for the app, as a page's modifiers
-  don't reach what a toolbar item presents. Seen on an iPhone and an iPad with iOS 27.2 (tabletop-kit#207); a bar
-  without the scheme, and a clear one over a light page, didn't leak there.
+  don't reach what a toolbar item presents (by reasoning, not tried). Seen on an iPhone and an iPad with iOS 27.2
+  (tabletop-kit#207); a bar without the scheme, and a clear one over a light page, didn't leak there. iOS 18 and 26
+  weren't tried.
   `systemLook()` gives a sheet Flat, no skin ink, no foreground style, no tint, and the color scheme that
   `recordingDeviceColorScheme()` kept in `\.deviceColorScheme` above the face; with none kept, the one it is in.
   The face's ink is taken away with `foregroundColor(nil)`, the one call that removes a foreground style instead of
