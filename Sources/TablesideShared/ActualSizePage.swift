@@ -27,7 +27,11 @@ enum ActualSizePage {
     /// what is right of the paper's short edge.
     static func isLandscape(_ paperSize: CGSize) -> Bool { paperSize.width > paperSize.height }
 
-    /// The paper to ask a printer for: printers list theirs upright, also for a job that is turned.
+    /// The paper size to ask a printer for, with the short side first, also for a job that is turned.
+    ///
+    /// Asked for a turned Letter page (792 x 612), `UIPrintPaper.bestPaper` picks A4 from a list of A4 and Letter;
+    /// asked for 612 x 792 it picks Letter. Seen on iOS 27.2 with made-up papers, not with a real printer's list,
+    /// nor with A3, Legal or Tabloid.
     static func uprightSize(_ paperSize: CGSize) -> CGSize {
         CGSize(width: min(paperSize.width, paperSize.height), height: max(paperSize.width, paperSize.height))
     }

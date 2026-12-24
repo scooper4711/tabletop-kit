@@ -49,8 +49,11 @@ import Testing
     }
 
     @Test func thePrinterIsAskedForUprightPaper() {
-        #expect(ActualSizePage.uprightSize(CGSize(width: 792, height: 612)) == StandardPaper.letter.size)
-        #expect(StandardPaper.allCases.allSatisfy { ActualSizePage.uprightSize($0.size) == $0.size })
+        for paper in StandardPaper.allCases {
+            let turned = CGSize(width: paper.size.height, height: paper.size.width)
+            #expect(ActualSizePage.uprightSize(paper.size) == paper.size)
+            #expect(ActualSizePage.uprightSize(turned) == paper.size)
+        }
     }
 
     @Test func aPDFIsReadWithAllItsPages() throws {

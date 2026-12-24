@@ -44,7 +44,7 @@ public struct ActualSizePrinter {
 }
 
 /// Asks the printer for the paper the pages were laid out for, or the closest it has.
-private final class PaperChooser: NSObject, UIPrintInteractionControllerDelegate {
+final class PaperChooser: NSObject, UIPrintInteractionControllerDelegate {
     let paperSize: CGSize
 
     init(paperSize: CGSize) {
