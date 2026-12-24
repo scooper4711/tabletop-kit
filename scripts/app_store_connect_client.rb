@@ -10,15 +10,37 @@ require 'uri'
 
 class AppStoreConnectError < StandardError; end
 
+# What the client needs of the world outside: the network and the clock. Tests bring their own.
+class AppStoreConnection
+  def send_request(request, uri)
+    Net::HTTP.start(uri.host, uri.port, use_ssl: true) { |http| http.request(request) }
+  end
+
+  def now
+    Time.now.to_i
+  end
+
+  def wait(seconds, reason)
+    warn reason
+    sleep seconds
+  end
+end
+
 # Signs requests to the App Store Connect API.
 class AppStoreConnectClient
   BASE = 'https://api.appstoreconnect.apple.com'
   TOKEN_LIFETIME = 900
+  # How far ahead of Apple's this machine's clock may be: a token from the future could be refused.
+  CLOCK_TOLERANCE = 60
+  # Apple can refuse a good token between requests that it takes, as it did in Field Guide's build 693. A wrong key is
+  # refused every time.
+  PAUSES_AFTER_401 = [5, 15, 30].freeze
 
-  def initialize(key_id:, issuer_id:, key_file:)
+  def initialize(key_id:, issuer_id:, key_file:, connection: AppStoreConnection.new)
     @key_id = key_id
     @issuer_id = issuer_id
     @key = read_key(key_file)
+    @connection = connection
   end
 
   def get(path, params = {})
@@ -57,12 +79,28 @@ class AppStoreConnectClient
   end
 
   def send_request(request, uri)
-    request['Authorization'] = "Bearer #{token}"
-    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true) { |http| http.request(request) }
+    response = answer(request, uri)
     raise_unless_success(request, uri, response)
     response.body.to_s.empty? ? {} : JSON.parse(response.body)
   rescue JSON::ParserError
     raise AppStoreConnectError, "#{request.method} #{uri.path} gave a response that isn't JSON"
+  end
+
+  # Apple's answer, asked for again with a new token after a 401. Apple did nothing with a request it answers so,
+  # which makes sending it twice safe, for a submission too.
+  def answer(request, uri)
+    PAUSES_AFTER_401.each do |pause|
+      response = send_signed(request, uri)
+      return response unless response.is_a?(Net::HTTPUnauthorized)
+
+      @connection.wait(pause, "#{request.method} #{uri.path} got HTTP 401, trying again in #{pause} s")
+    end
+    send_signed(request, uri)
+  end
+
+  def send_signed(request, uri)
+    request['Authorization'] = "Bearer #{token}"
+    @connection.send_request(request, uri)
   end
 
   def raise_unless_success(request, uri, response)
@@ -91,9 +129,9 @@ class AppStoreConnectClient
   end
 
   def token
-    now = Time.now.to_i
+    now = @connection.now
     header = { alg: 'ES256', kid: @key_id, typ: 'JWT' }
-    claims = { iss: @issuer_id, iat: now, exp: now + TOKEN_LIFETIME, aud: 'appstoreconnect-v1' }
+    claims = { iss: @issuer_id, iat: now - CLOCK_TOLERANCE, exp: now + TOKEN_LIFETIME, aud: 'appstoreconnect-v1' }
     signed = [header, claims].map { |part| encode(JSON.generate(part)) }.join('.')
     "#{signed}.#{encode(raw_signature(signed))}"
   end

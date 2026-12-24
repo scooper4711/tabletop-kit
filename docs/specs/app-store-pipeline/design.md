@@ -16,3 +16,9 @@ the apps' `make ipad-archive` runs `archive-ios.sh` from `.build/checkouts/table
 - `testflight-internal.rb` and `ios-store-profiles.rb` talk to the App Store Connect API with Ruby's standard
   library, through `app_store_connect_client.rb`. A group is used only when its `isInternalGroup` attribute is true
   (R5). Groups with access to all builds get the build from Apple, so it adds the build only to the others.
+- The client signs a new token for every request, so none runs out while a script waits for Apple. A 401 is still tried
+  again three times, after 5, 15 and 30 seconds, whatever the request: on 2026-12-24 Apple refused one `PATCH` in the
+  middle of a delivery that took under three minutes, which left the Mac's build without its note and the upload
+  without its tag. The cause at Apple's end isn't known. Other refusals aren't tried again.
+  A token is also dated a minute back, in case the machine's clock runs ahead of one of Apple's servers (Maud's guess
+  at the cause, not proven). It lives 16 minutes by its own dates, under the 20 that Apple allows.
