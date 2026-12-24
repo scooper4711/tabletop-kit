@@ -1,4 +1,4 @@
-.PHONY: build build-ios test test-scripts lint lint-staged code-lines hooks coverage clean attribution-gaps
+.PHONY: build build-ios test test-scripts test-shell-scripts test-ruby-scripts lint lint-staged code-lines hooks coverage clean attribution-gaps
 
 build:
 	swift build
@@ -38,7 +38,10 @@ clean:
 # for xcrun and xcodebuild, the coverage gate against stand-ins for swift and xcrun, the Android bundle scripts
 # against a stand-in for gh, the package size check on made-up modules, and the release train in a made-up
 # repository.
-test-scripts:
+test-scripts: test-shell-scripts test-ruby-scripts
+	scripts/test-store-scripts.sh
+
+test-shell-scripts:
 	scripts/test-package-appstore.sh
 	scripts/test-lint-staged.sh
 	scripts/test-stamp-sdk.sh
@@ -46,11 +49,13 @@ test-scripts:
 	scripts/test-add-icloud-entitlements.sh
 	scripts/test-check-icloud-containers.sh
 	scripts/test-libraries-backup.sh
-	scripts/test-store-scripts.sh
 	scripts/test-run-ipad-uitests.sh
 	scripts/test-device-scripts.sh
 	scripts/test-coverage.sh
 	scripts/test-android-bundle.sh
+
+# The release train's need Ruby 3.2 or later; macOS brings 2.6.
+test-ruby-scripts:
 	ruby scripts/test-testflight-internal.rb
 	ruby scripts/test-ios-store-profiles.rb
 	ruby scripts/test-changelog.rb
