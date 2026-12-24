@@ -256,6 +256,13 @@ class TrainSubmissionTest < Minitest::Test
     assert_submitted
   end
 
+  def test_an_answer_of_an_unknown_shape_still_says_what_is_left_behind
+    fail_adding('MAC_OS', KeyError.new('key not found: "data"'))
+    assert_match(/key not found: "data"\nNothing was sent.*IOS waits at Apple, unsent/, stopped)
+    submit
+    assert_submitted
+  end
+
   def test_nothing_is_sent_when_the_branch_cannot_be_cut
     @branches.refusal = TrainError.new('git push failed')
     assert_match(/git push failed\nNothing was sent.*Both versions wait at Apple, unsent.*run submit 12/, stopped)

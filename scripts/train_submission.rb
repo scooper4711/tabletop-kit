@@ -2,16 +2,12 @@
 
 # What `release-train.rb submit` does with a tagged build. Specified in docs/specs/release-train (R5).
 
-require 'net/http'
-require 'openssl'
 require_relative 'train_repository'
 require_relative 'train_store'
 
 # Has Apple take both platforms' versions into submissions that aren't sent yet, cuts the release branch only then,
 # and sends them last. Whatever stops it, the message says what is left behind, and a second run goes on from there.
 class TrainSubmission
-  FAILURES = [AppStoreConnectError, TrainError, SystemCallError, SocketError, IOError, Timeout::Error,
-              OpenSSL::SSL::SSLError].freeze
   SEND_BY_HAND = 'in App Store Connect: the app > App Review > the draft submission > Submit for Review'
   APP_PRIVACY = "App Privacy can only be seen and set on the website, not through Apple's API: App Store Connect > " \
                 'the app > App Privacy. It counts once it is published.'
@@ -72,9 +68,10 @@ class TrainSubmission
     end
   end
 
+  # Rescues every error, not only a refusal: a lost connection or an answer of an unknown shape leaves as much behind.
   def stopping(note)
     yield
-  rescue *FAILURES => e
+  rescue StandardError => e
     privacy = e.message.include?('APP_DATA_USAGES') ? [APP_PRIVACY] : []
     raise TrainError, [e.message, *privacy, note.call].join("\n")
   end
