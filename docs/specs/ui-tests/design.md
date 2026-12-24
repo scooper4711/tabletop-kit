@@ -10,7 +10,8 @@ reaches an app with a kit release and a dependency update.
 - The simulator is looked up in `xcrun simctl list devices available --json`, as the apps' `*simulator-id.sh` do.
   A mini comes last because an app may lay itself out differently at its width, and the list's order isn't fixed:
   it changed on a CI Mac. The iOS version goes before the iPad (A16)'s name, so an old A16 never moves the tests to
-  an old iOS.
+  an old iOS. The iPhone 18 Pro is preferred in the same way, since a narrow iPhone SE, added for tests of its width,
+  came last in a Mac's list and took its place.
 - The CI slot hook is toolkit-ci-runner's `/usr/local/libexec/ci-slots/simulator.sh`: `checkout <udid>` prints the
   slot's simulator (nothing: no slot, so a copy is made) and `checkin <udid>` resets it. An EXIT trap gives back or
   deletes the simulator, and an INT/TERM trap turns a signal into an exit so that trap runs (R3.1). Both are set
