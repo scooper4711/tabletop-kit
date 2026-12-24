@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `PaizoQueue` in OrganizedPlay: the one line in which an app's calls to paizo.com's Organized Play pages wait, one at a time and half a second apart, in the order asked. A caller canceled before its turn makes no call. Turnkeeper and Chronicle Keeper each have their own; they can drop it
+
 ## [1.63.0] - 2026-12-24
 
 ### Added
@@ -15,7 +19,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The About screen on iPad and iPhone shows the app's version and build, such as "Version 1.5.0 (627)", as text that can be selected
 - `Figure.printed(in:imageIndex:among:)` in ArtExtraction picks the figure on a face, by the rule the art library uses for its prints, for an app that has a face and no print
 - `hasBack` on `InteractiveBattleCard(front:back:)` and `battleCardFullScreen(isPresented:front:back:)`: without a back, as for a creature without art, a card has no flip icon, and one that is turned over shows its front again
-- `PaizoQueue` in OrganizedPlay: the one line in which an app's calls to paizo.com's Organized Play pages wait, one at a time and half a second apart, in the order asked. A caller canceled before its turn makes no call. Turnkeeper and Chronicle Keeper each have their own; they can drop it
 
 ### Fixed
 
