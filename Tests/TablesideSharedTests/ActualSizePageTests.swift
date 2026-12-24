@@ -42,8 +42,23 @@ import Testing
         #expect(context.ctm == before)
     }
 
-    /// A page with a black square at `inch`, measured from the top left of its media box.
+    @Test func aPDFIsReadWithAllItsPages() throws {
+        let data = try makePDF(mediaBox: CGRect(x: 0, y: 0, width: 300, height: 400))
+        #expect(try ActualSizePage.document(in: data, title: "Map").numberOfPages == 1)
+    }
+
+    @Test(arguments: [Data(), Data("not a PDF".utf8)]) func whatIsNoPDFSaysWhichJobFailed(data: Data) {
+        let error = ActualSizePrintError.unreadablePDF(title: "Map")
+        #expect(throws: error) { try ActualSizePage.document(in: data, title: "Map") }
+        #expect(error.localizedDescription == "Printing “Map” failed: its PDF can't be read.")
+    }
+
     private func makePage(mediaBox: CGRect) throws -> CGPDFPage {
+        try #require(ActualSizePage.document(in: makePDF(mediaBox: mediaBox), title: "Test").page(at: 1))
+    }
+
+    /// One page with a black square at `inch`, measured from the top left of its media box.
+    private func makePDF(mediaBox: CGRect) throws -> Data {
         let data = NSMutableData()
         var box = mediaBox
         let consumer = try #require(CGDataConsumer(data: data as CFMutableData))
@@ -53,8 +68,7 @@ import Testing
                             width: Self.inch.width, height: Self.inch.height))
         context.endPDFPage()
         context.closePDF()
-        let provider = try #require(CGDataProvider(data: data as CFData))
-        return try #require(CGPDFDocument(provider)?.page(at: 1))
+        return data as Data
     }
 
     /// White paper, one pixel to the point, with its origin at the top left as in a UIKit print job.

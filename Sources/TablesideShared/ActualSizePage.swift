@@ -1,7 +1,28 @@
 import CoreGraphics
+import Foundation
+
+/// Why a PDF could not be printed.
+public enum ActualSizePrintError: Error, Equatable, LocalizedError {
+    /// The data for the job of this title isn't a PDF, or is one that needs a password.
+    case unreadablePDF(title: String)
+
+    public var errorDescription: String? {
+        switch self {
+        case .unreadablePDF(let title): "Printing “\(title)” failed: its PDF can't be read."
+        }
+    }
+}
 
 /// Draws a PDF page at 100%: one PDF point to one point of paper, whatever the printer's printable area is.
 enum ActualSizePage {
+    /// The PDF in `data`, for the print job of that title.
+    static func document(in data: Data, title: String) throws -> CGPDFDocument {
+        guard let provider = CGDataProvider(data: data as CFData), let document = CGPDFDocument(provider),
+              document.isUnlocked, document.numberOfPages > 0
+        else { throw ActualSizePrintError.unreadablePDF(title: title) }
+        return document
+    }
+
     /// Draws `page` with the top left corner of its media box at the top left corner of `paper`.
     ///
     /// The context has its origin at the top left, as UIKit's have. A `/Rotate` entry in the page is ignored: neither

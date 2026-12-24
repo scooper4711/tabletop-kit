@@ -17,11 +17,10 @@ public struct ActualSizePrinter {
         self.printerURL = printerURL
     }
 
-    /// Shows the print panel for the PDF in `data`. Data that isn't a PDF prints nothing.
-    public func print(_ data: Data, title: String) {
-        guard let provider = CGDataProvider(data: data as CFData), let document = CGPDFDocument(provider) else {
-            return
-        }
+    /// Shows the print panel for the PDF in `data`.
+    /// - Throws: `ActualSizePrintError` when that can't be read; the panel doesn't appear then.
+    public func print(_ data: Data, title: String) throws {
+        let document = try ActualSizePage.document(in: data, title: title)
         let controller = UIPrintInteractionController.shared
         let delegate = PaperChooser(paperSize: paperSize)
         controller.printInfo = printInfo(title: title)
