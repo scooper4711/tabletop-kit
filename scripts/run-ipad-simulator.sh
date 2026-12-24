@@ -13,7 +13,8 @@
 # It chooses the same simulator as run-ipad-uitests.sh (simulator-choice.sh), but uses it as it is, not a copy.
 #
 # IPAD_SIMULATOR    name of the simulator to use, of either family (default: a SIMULATOR_FAMILY device on the newest
-#                   iOS installed: the iPad (A16) if there is one, and an iPad mini only where there is no other iPad)
+#                   iOS installed: the iPad (A16) if there is one, and an iPad mini only where there is no other iPad;
+#                   one you gave a name of its own comes last of all)
 # SIMULATOR_FAMILY  iPad (the default) or iPhone; DEVICE_KIND, Turnkeeper's older name for it, is read too
 # DERIVED_DATA      xcodebuild's derived data folder (default: ios/build)
 set -eu

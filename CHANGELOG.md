@@ -9,13 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `EnricherScanner` and `EnricherMatch` in CreatureImport are public, for Field Guide's own importer
 - `SettingsStorage` in TablesideShared, with `UserDefaultsStorage` for an app and `InMemorySettingsStorage` for a demo and for tests, so that they leave no file in `~/Library/Preferences`. `PageSetupStore` also takes one, as `storage:`
+
+## [1.60.0] - 2026-12-24
+
+### Added
+
+- `EnricherScanner` and `EnricherMatch` in CreatureImport are public, for Field Guide's own importer
 
 ### Fixed
 
 - An enricher whose closing bracket is missing, as in one of pf2e's hazards, is read up to the first space or tag. It stayed in the text as it was before
 - In Parchment, the chosen row of a banner list, such as Field Guide's spells, has a deep red line inside its gold edge, so it stands out from its neighbors
+- `scripts/run-ipad-simulator.sh` and `scripts/run-ipad-uitests.sh` leave a simulator you gave a name of its own alone while there is another one, since it may be signed in to an account. `IPAD_SIMULATOR` can still name it
+
+[1.60.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.60.0
 
 ## [1.59.0] - 2026-12-23
 
