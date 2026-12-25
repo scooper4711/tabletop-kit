@@ -56,7 +56,7 @@ struct EnricherConverter {
             return Self.check(match).map { RulesRun.check($0).markup } ?? match.label ?? Self.checkText(match.argument)
         case "Damage": return damage(match)
         case "Template": return match.label ?? Self.template(match.argument)
-        case "Embed": return embed(match) ?? match.label ?? ""
+        case "Embed": return embeds == nil ? nil : embed(match) ?? match.label ?? ""
         case "Compendium": return match.label ?? ""
         default: return nil
         }
