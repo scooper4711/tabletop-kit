@@ -204,6 +204,14 @@ keeping its API so Turnkeeper and Field Guide change only how they create it. Pa
   the file, else draws it from a PDF this app can reach and saves it, so moved-in entries get theirs on first use.
   Pictures are drawn after the write, a page per core: the *Monster Core Pawn Box* (415 pawns) reads in about
   9 seconds and draws in 5.
+- **Drawing off Swift's shared threads** (#293). Apple's software HEIC encoder, which an Intel Mac can use, needs a
+  free thread of Swift's shared pool and waits forever when there is none. `commit`, `add` and `picture(of:)` hold
+  their caller's thread while they encode, so as many tasks as the pool has threads (one per core) hang, and a lock
+  or a serial queue with `sync` doesn't help, since whoever waits holds a thread too. The two actors that draw,
+  `CreatureArtStore` and `PictureCloud`, therefore run on a serial queue of their own (`unownedExecutor`). On GitHub's
+  Intel Mac with 4 cores, four `CreatureArtStore`s importing at once hung in 6 of 6 rounds on the pool, and in none of
+  12 on their own queues. The queues have no priority of their own: a fixed one made an import on the main thread take
+  twice as long beside them, and a caller's higher priority comes along anyway. PNG and JPEG don't hang.
 - **Watched folders, removing a PDF, missing PDFs** work as in `ArtLibrary`, per app: each app watches its own
   folders, and a PDF counts as missing for an app that can't reach it and has no picture.
 - **`CreatureArtStore`** keeps the app's own library (`init(folder:)`) or opens the shared one

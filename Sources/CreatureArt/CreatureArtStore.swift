@@ -60,7 +60,15 @@ private extension ArtImportReport {
 /// (`LibraryArtMatcher`): kept in the library the three apps share (`SharedLibrary`), or in an art library of the
 /// app's own (`ArtLibrary`) until the app moves into the shared one. Reading PDFs and drawing art take a while, so
 /// they happen here, off the main thread.
+///
+/// It runs on a queue of its own, not on Swift's shared threads: saving a picture needs one of those free
+/// (`SharedLibrary.commit`), and must not be what keeps the last one busy (#293).
 public actor CreatureArtStore {
+    /// No priority of its own, on purpose: a caller's higher one, such as a view's that waits for art, comes along by
+    /// itself. A fixed user-initiated one made an import on the main thread take twice as long beside it (#293).
+    private let queue = DispatchSerialQueue(label: "CreatureArtStore")
+    public nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
+
     /// Products whose art is the remastered art.
     public static let remasteredProducts = ["Monster Core", "NPC Core", "Alien Core", "Howl of the Wild",
                                             "Rage of Elements"]

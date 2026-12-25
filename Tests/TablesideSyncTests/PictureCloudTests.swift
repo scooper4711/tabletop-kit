@@ -146,4 +146,13 @@ import Testing
         await cloud.open()
         #expect(try library.picturesToUpload(limit: 100).isEmpty)
     }
+
+    /// Its drawing leaves Swift's shared threads free (#293).
+    @Test func worksOnAQueueOfItsOwn() async throws {
+        #expect(try await cloud().queueLabel() == "PictureCloud")
+    }
+}
+
+private extension PictureCloud {
+    func queueLabel() -> String { String(cString: __dispatch_queue_get_label(nil)) }
 }

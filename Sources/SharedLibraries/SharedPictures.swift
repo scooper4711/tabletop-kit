@@ -10,7 +10,8 @@ extension SharedLibrary {
     public static let pictureMaxPixels = 2048
 
     /// The art's picture, upright on a transparent background, at most `maxPixels` on its long side: the saved
-    /// picture, or else one drawn from a PDF this app can reach. Nil when neither is there.
+    /// picture, or else one drawn from a PDF this app can reach. Nil when neither is there. A picture drawn here is
+    /// usually saved too, so this holds its thread and mustn't run in one task per core, as told at `commit`.
     public func picture(of entry: SharedArtEntry, maxPixels: Int = pictureMaxPixels) -> CGImage? {
         if let name = entry.picture, let image = Self.image(at: pictureFile(name), maxPixels: maxPixels) {
             try? markPicturesShown([name])
