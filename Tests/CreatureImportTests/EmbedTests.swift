@@ -61,6 +61,13 @@ struct EmbedTests {
         #expect(converter.leftOutEmbeds == ["\(link("gone")) (not found)": 2])
     }
 
+    @Test("The label of a missing entry stays a line of its own")
+    func notFoundAlone() throws {
+        var converter = try EmbedRepository([]).converter()
+        let html = "<p>Before.</p><p>@Embed[\(link("gone")) inline]{A label}</p><p>After.</p>"
+        #expect(converter.convert(html).markup == "Before.\nA label\nAfter.")
+    }
+
     @Test("The books of embedded entries are told once per text, nested ones too")
     func books() throws {
         let repository = try EmbedRepository([
@@ -100,6 +107,22 @@ struct EmbedTests {
         #expect(report.sourceCounts == ["Book A": 1, "Book B": 1])
         #expect(report.leftOutEmbeds == ["\(link("gone")) (not found)": 1])
         #expect(report.markdown(creatures: []).contains("## Embedded entries left out\n\n- \(link("gone"))"))
+    }
+
+    @Test("A link inside an embedded text leads to a glossary entry")
+    func linksInsideAnEmbed() throws {
+        let repository = try EmbedRepository([
+            .init("outer", "<p>@Embed[\(link("inner")) inline]</p>"),
+            .init("inner", "<p>You can @UUID[\(link("target"))]{leap}.</p>"), .init("target", "<p>You leap.</p>")
+        ], linkedFrom: "outer")
+        let output = repository.folder.appendingPathComponent("Generated")
+        try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+        _ = try BestiaryImporter(configuration: ImportConfiguration(
+            repository: repository.folder, outputDirectory: output, configurationDirectory: repository.folder)).run()
+        let bestiary = try BestiaryStore(generatedDirectory: output)
+        let outer = try #require(bestiary.glossaryEntry("pf2e.test-items.outer"))
+        #expect(outer.text.markup == "You can {{link:pf2e.test-items.target|leap}}.")
+        #expect(bestiary.glossaryEntry("pf2e.test-items.target")?.text.markup == "You leap.")
     }
 
     @Test("A creature counts once under each book its texts embed")
