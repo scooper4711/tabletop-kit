@@ -132,8 +132,13 @@ class SlowStepReportTest < Minitest::Test
     [{}, { 'testNodes' => nil }, [], tests({ 'nodeType' => 'Test Case', 'durationInSeconds' => 'long' })].each do |json|
       assert_match(/\AThe slow steps couldn't be read \(\w+\)\.\n\z/, report(Bundle.new(json, {})))
     end
-    broken = Bundle.new(tests(test_case('A/one()', 90)), { 'A/one()' => ResultBundle::Unreadable })
-    assert_equal "The slow steps couldn't be read (ResultBundle::Unreadable).\n", report(broken)
+  end
+
+  def test_an_unreadable_test_leaves_what_was_found_before_it
+    bundle = Bundle.new(tests(test_case('A/one()', 90), test_case('A/two()', 60)),
+                        { 'A/one()' => activities(step(0, 'Tap')), 'A/two()' => ResultBundle::Unreadable })
+    assert_equal "Steps that took 20 s or longer:\n    90 s  A/one(): Tap\n" \
+                 "The slow steps couldn't all be read (ResultBundle::Unreadable).\n", report(bundle)
   end
 
   def test_the_threshold_is_a_number_of_seconds_or_the_default

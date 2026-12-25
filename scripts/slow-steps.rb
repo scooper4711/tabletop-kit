@@ -130,6 +130,8 @@ end
 # Prints the list. Its bundle answers `tests` and `activities(test)` as ResultBundle does.
 class SlowStepReport
   LINE_LIMIT = 20
+  # Seconds in all. A CI job has a time limit too, and a list isn't worth a good run; 28 tests take 1 to 4 seconds.
+  TIME_LIMIT = 30
   DEFAULT_THRESHOLD = 20.0
 
   def initialize(bundle, threshold: DEFAULT_THRESHOLD, output: $stdout)
@@ -155,8 +157,9 @@ class SlowStepReport
     print_steps if @steps.any?
     @output.puts "The slow steps took too long to read: #{@read || 0} of #{tests&.size || 'the'} long tests were read."
   rescue StandardError => e
+    print_steps if @steps.any?
     # The class only: a message can hold a path or a piece of the JSON.
-    @output.puts "The slow steps couldn't be read (#{e.class})."
+    @output.puts "The slow steps couldn't #{'all ' if @steps.any?}be read (#{e.class})."
   end
 
   private
@@ -177,6 +180,6 @@ class SlowStepReport
 end
 
 if $PROGRAM_NAME == __FILE__
-  bundle = ResultBundle.new(ARGV.fetch(0) { abort 'Usage: slow-steps.rb <result bundle>' }, 90)
+  bundle = ResultBundle.new(ARGV.fetch(0) { abort 'Usage: slow-steps.rb <result bundle>' }, SlowStepReport::TIME_LIMIT)
   SlowStepReport.new(bundle, threshold: SlowStepReport.threshold(ENV['SLOW_STEP_SECONDS'])).print
 end

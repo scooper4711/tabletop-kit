@@ -38,4 +38,4 @@ Shared by the Tableside apps' iPad and iPhone UI-test runs, on a developer's Mac
   - R7.2 The log is public: no attachments, no failure's text, no paths and nothing about the Mac. A step's title is cut
     to 100 characters. It can hold what a test types, so tests type made-up text only.
   - R7.3 The list never changes the run's status. A bundle or JSON it can't read is one line, and so is running out of
-    its own 90 seconds, after the steps found until then.
+    its own 30 seconds, after the steps found until then.
