@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `RulesTextConverter(localizer:embedsFrom:)` prints the entries a text embeds (`@Embed`), which were dropped before.
   `takeEmbeddedBooks()` names their books, which need a credit too, and `leftOutEmbeds` what couldn't be printed
 - `EmbedRequest` reads an embed's link and options, and takes an embed out of the paragraph it is alone in
+- When some of the photos or files chosen for a document can't be read, such as a photo that is still in iCloud,
+  `documentCapture` asks whether to keep the other pages, and says so when none can be read. It used to leave them out
+  without a word (#185)
 
 ### Changed
 
@@ -25,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An item deck sold as pictures whose card names can't be read is no longer recorded as read without any items. Reading
   such a deck again no longer takes away the items the library has, with their notes. `PawnExtractor.extract(from:)` now
   throws `PawnExtractionError.namesUnreadable`, nothing is changed, and the deck can be added again (#168)
+- One book was named twice in the Open Game License notice, in two spellings
 - Field Guide and Turnkeeper show the kit's own text when a PDF can't be opened, not the system's general one
 - `NoticeWriter` lists a credit once when a book has it itself and a collection holds the very same one. An app's OGL
   notice gets shorter at its next import; no credit is lost

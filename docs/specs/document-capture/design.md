@@ -26,6 +26,10 @@ dependencies. The scanner and the PDF maker were moved from Chronicle Keeper (`D
   scanner as a full-screen cover, `PhotosPicker` with no selection limit, or `fileImporter` with several files
   allowed (R2.3). Canceling clears the request and calls nothing (R2.6). Turning the chosen items into a document
   happens off the main thread.
+- A capture is read into a `CaptureReading`, which counts what adds no page. With a count above zero the modifier's own
+  alert asks first (`IncompleteCapture`, R2.7), so no app has to. Both the alert and the document wait until the picker
+  has gone, and the document the user keeps waits until the alert has gone: an app may present its own alert next, and
+  one presented over another that is still closing is dropped (#186).
 - **`DocumentScanner`** (iOS only). `VNDocumentCameraViewController` wrapped for SwiftUI, as in Chronicle Keeper.
   `isAvailable` is false on the Simulator and devices without a camera.
 - **`.documentDropTarget(sources:isTargeted:onDrop:)`.** `dropDestination(for: URL.self)`: refuses the drop when

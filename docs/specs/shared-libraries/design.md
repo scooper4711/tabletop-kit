@@ -49,7 +49,7 @@ listed here exactly.
   iPad. Its key is the picture alone, `image:<digest>|`, as for nameless art: each back file is one card, and the
   name, read off the front by text recognition, differs between devices too ("Flail" and "Plail"). The entry keeps
   the name read for display. When no name can be read, `PawnExtractor.extract(from:)` throws `namesUnreadable` before
-  the library stores anything (R2.3b). Image decks are read by `PawnExtractor.imageDeckVersion` (7), PDFs by
+  the library stores anything (R2.3b). Image decks are read by `PawnExtractor.imageDeckVersion` (8), PDFs by
   `PawnExtractor.version` (6); `PawnExtractor.version(of:)` picks, so raising one doesn't read the other again
   (pawn-shop#61).
 - **Fallback** (R2.4). Art without digests: `place:`, the PDF's SHA-256 (`ArtSource.id`), `|`, the zero-based page,

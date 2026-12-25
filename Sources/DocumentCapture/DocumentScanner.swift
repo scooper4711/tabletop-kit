@@ -38,7 +38,10 @@ public struct DocumentScanner: UIViewControllerRepresentable {
         public func documentCameraViewController(
             _: VNDocumentCameraViewController, didFinishWith scan: VNDocumentCameraScan
         ) {
-            let pages = (0..<scan.pageCount).compactMap { scan.imageOfPage(at: $0).uprightJPEG }
+            // Each page takes tens of megabytes while it's drawn: let go of it before the next.
+            let pages = (0..<scan.pageCount).compactMap { index in
+                autoreleasepool { scan.imageOfPage(at: index).uprightJPEG }
+            }
             if let pdf = DocumentPDF.data(jpegPages: pages), let document = DocumentPDF.capturedDocument(pdf: pdf) {
                 parent.scanned(document)
             }
