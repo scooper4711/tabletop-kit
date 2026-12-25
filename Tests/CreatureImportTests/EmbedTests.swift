@@ -89,6 +89,7 @@ struct EmbedTests {
         #expect(plain.convert("<p>A @Embed[\(link("ward")) inline]{ward}.</p>").markup == "A ward.")
         #expect(plain.convert("<p>@Embed[\(link("ward")) inline]</p>").markup.isEmpty)
         #expect(plain.leftOutEmbeds.isEmpty && plain.takeEmbeddedBooks().isEmpty)
+        #expect(plain.unparsedEnrichers == ["Embed", "Embed"])
         let repository = try EmbedRepository([.init("ward", "@UUID[\(link("ward"))]{A ward}")])
         #expect(try repository.convert("ward") == "A ward", "links stay plain text for an app without a glossary")
     }
