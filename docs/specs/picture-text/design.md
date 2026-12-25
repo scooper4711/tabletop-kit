@@ -26,5 +26,5 @@ no queue of the kit's own.
   limit needs, and a timer on a global dispatch queue gets none either, so a thread of its own ends the process.
 - To find other calls that hold a shared thread, run the tests with one:
   `LIBDISPATCH_COOPERATIVE_POOL_STRICT=1 swift test`. The suites that read picture decks (`ImageDeckTests`,
-  `ImageDeckKeyTests`, `LookalikeRereadTests`) hang there and have to be skipped.
+  `ImageDeckKeyTests`, `LookalikeRereadTests`, `UnreadableDeckTests`) hang there and have to be skipped.
 - The probe asks Vision itself, not `TextReader`, so a broken reader fails its tests instead of skipping them.
