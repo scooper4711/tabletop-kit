@@ -210,7 +210,7 @@ keeping its API so Turnkeeper and Field Guide change only how they create it. Pa
   or a serial queue with `sync` doesn't help, since whoever waits holds a thread too. The two actors that draw,
   `CreatureArtStore` and `PictureCloud`, therefore run on a serial queue of their own (`unownedExecutor`). On GitHub's
   Intel Mac with 4 cores, four `CreatureArtStore`s importing at once hung in 6 of 6 rounds on the pool, and in none of
-  6 on their own queues. The queues have no priority of their own: a fixed one made an import on the main thread take
+  12 on their own queues. The queues have no priority of their own: a fixed one made an import on the main thread take
   twice as long beside them, and a caller's higher priority comes along anyway. PNG and JPEG don't hang.
 - **Watched folders, removing a PDF, missing PDFs** work as in `ArtLibrary`, per app: each app watches its own
   folders, and a PDF counts as missing for an app that can't reach it and has no picture.
