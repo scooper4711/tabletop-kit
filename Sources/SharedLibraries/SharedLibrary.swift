@@ -65,6 +65,9 @@ public final class SharedLibrary {
         database = nil
     }
 
+    /// Whether the database is open now.
+    var isOpen: Bool { database != nil }
+
     /// The change counter now.
     public func changeCounter() throws -> Int64 {
         try Self.counter(in: try connection())

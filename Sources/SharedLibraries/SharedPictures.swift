@@ -57,7 +57,8 @@ extension SharedLibrary {
     }
 
     /// Draws the pictures a PDF's art needs from the PDF at `file`, a page per core, and records them. A picture
-    /// that can't be drawn doesn't cost the others theirs: it is told of in the answer's `failure`.
+    /// that can't be drawn doesn't cost the others theirs: it is told of in the answer's `failure`. One whose print
+    /// left the library meanwhile, as when another app removed the PDF, is deleted again.
     func drawPictures(_ jobs: [PictureJob], from file: URL) throws -> PictureDrawing {
         let pages = Array(Dictionary(grouping: jobs) { $0.print.print.face.pageIndex })
         let drawn = DrawnPictures()
@@ -72,9 +73,11 @@ extension SharedLibrary {
         let pictures = drawn.pictures
         let new = pictures.filter { !$0.job.isRedraw }
         if !new.isEmpty {
-            try write { writer in
+            let unprinted = try write { writer in
                 for drawn in new { try writer.setPicture(drawn.picture, ofArtPrinting: drawn.job.print.key) }
+                return try new.filter { try !writer.hasPrint($0.job.print.key) }.map(\.picture.name)
             }
+            removePictures(noLongerNamedAmong: unprinted)
         }
         return PictureDrawing(drawn: pictures.count, failure: drawn.failure)
     }
@@ -139,6 +142,11 @@ extension SharedLibrary {
 }
 
 extension LibraryWriter {
+    /// Whether a PDF in the library still prints the art with this key.
+    func hasPrint(_ key: UUID) throws -> Bool {
+        try !database.rows("SELECT key FROM prints WHERE key = ? LIMIT 1", [.text(key.uuidString)]).isEmpty
+    }
+
     /// Records the picture of the art that has the print `key`, wherever merging has put it since. Art whose own
     /// picture stays over it keeps that (`ArtPicture.stays`), as syncing would settle the two: taking the new one
     /// would have the sharper one deleted from iCloud and then named again.

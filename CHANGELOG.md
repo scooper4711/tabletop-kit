@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `SharedLibrary.record(_:location:)` and `draw(_:)`, the two halves of `commit`: an app can add a PDF's art on its
+  main thread, which is quick, and draw the pictures elsewhere, which takes seconds. `commit` works as before
+
+### Changed
+
+- `SharedLibrary.commit` and `add` close the library's database while they draw pictures and open it again to name
+  them, so that an app suspended meanwhile holds no lock on it
+
 ## [1.66.0] - 2026-12-25
 
 ### Added
