@@ -35,6 +35,9 @@ Pawn Shop #63. What each app shows stays in its own spec.
   product prints with a name gives it that name: when the nameless product is read, or when the named one is read
   later. A name the user gives it (R3.3) names it in every app. Nameless items are left out, since an item card
   needs a name.
+- R2.3b An image deck in which not one item's name can be read isn't imported: the app says so, the library stays as
+  it was, and adding the deck again reads it again (#168). With at least one name read, the nameless items are left
+  out, also when a deck is read again.
 - R2.4 Art without a picture of its own (a page printed as one flattened image) gets an ID from its PDF, its page
   and its place on the page.
 - R2.5 Art printed by several products is one piece of art that answers to the ID of each print. It shows one of
