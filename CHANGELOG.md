@@ -11,6 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `run-ipad-uitests.sh` lists the steps that took a UI test 20 seconds or longer, after every run: test, step and seconds. `SLOW_STEP_SECONDS` sets another limit. It never changes the run's result. The list goes to the job's log, and a step can name the text a test types, so type made-up text only
 
+## [1.64.2] - 2026-12-25
+
+### Fixed
+
+- Attribution notices hold only the credit line.
+
+[1.64.2]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.64.2
+
 ## [1.64.1] - 2026-12-25
 
 ### Fixed
