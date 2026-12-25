@@ -61,6 +61,7 @@ test-train-scripts:
 	ruby scripts/test-testflight-internal.rb
 	ruby scripts/test-changelog.rb
 	ruby scripts/test-code-lines.rb
+	ruby scripts/test-slow-steps.rb
 	ruby scripts/test-train-repository.rb
 	ruby scripts/test-train-store.rb
 	ruby scripts/test-train-submission.rb

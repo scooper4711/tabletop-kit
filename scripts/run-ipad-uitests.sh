@@ -14,7 +14,8 @@
 # slot's simulator, which stays booted between jobs and is reset rather than erased: booting one costs minutes of CPU.
 #
 # The run's result bundle keeps each test's screen recording and screenshots. When the run fails, xcodebuild's own
-# reasons are printed: a test that never reports, because the app or the runner died, is named only there.
+# reasons are printed: a test that never reports, because the app or the runner died, is named only there. After every
+# run, passed or not, the steps that took long are listed (slow-steps.rb).
 #
 # IPAD_SIMULATOR    name of the simulator to copy, of either family (default: a SIMULATOR_FAMILY device on the newest
 #                   iOS installed: the iPad (A16) if there is one, and an iPad mini only where there is no other iPad)
@@ -25,6 +26,7 @@
 # CI_SIMULATOR      the CI slot hook (default: toolkit-ci-runner's)
 # DERIVED_DATA      xcodebuild's derived data folder (default: ios/build)
 # RESULT_BUNDLE     where the result bundle is kept (default: $DERIVED_DATA/UITests.xcresult)
+# SLOW_STEP_SECONDS how long a step takes at least to be listed as slow (default: 20)
 set -eu
 # shellcheck source=scripts/simulator-choice.sh
 . "$(dirname "$0")/simulator-choice.sh"
@@ -116,8 +118,15 @@ run_tests() {
         echo "Why the run failed, as xcodebuild tells it:"
         reasons | head -n 60
     fi
+    print_slow_steps
     echo "The result bundle is $RESULT."
     exit "$STATUS"
+}
+
+# Only informs, so nothing that goes wrong in it changes the run's status. A failed build leaves no bundle to read.
+print_slow_steps() {
+    [ -e "$RESULT" ] || return 0
+    ruby "$(dirname "$0")/slow-steps.rb" "$RESULT" 2>/dev/null || echo "The slow steps couldn't be read."
 }
 
 # xcodebuild's own account of a failed run. A failed build, the likeliest first failure, has no "Failing tests:" or

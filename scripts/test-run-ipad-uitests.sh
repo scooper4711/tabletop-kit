@@ -17,12 +17,14 @@ echo "xcrun $*" >> "$CALLS"
 case "$2" in
     list) cat "$DEVICES" ;;
     clone) [ -z "${CLONE_FAILS:-}" ] || exit 1; echo COPY-1 ;;
+    get) if [ "$4" = tests ]; then cat "$TESTS"; else cat "$ACTIVITIES"; fi ;;
 esac
 EOF
 cat > "$DIR/bin/xcodebuild" <<'EOF'
 #!/bin/sh
 echo "xcodebuild $*" >> "$CALLS"
 cat "$XCODEBUILD_OUTPUT"
+[ -z "${MAKES_BUNDLE:-}" ] || mkdir -p ios/build/UITests.xcresult
 exit "${XCODEBUILD_STATUS:-0}"
 EOF
 cat > "$DIR/ci-hook" <<'EOF'
@@ -230,4 +232,31 @@ check "a compile error out of the log end's reach is found after the heading" \
     '[[ "$OUTPUT" == *"Why the run failed"*"cannot find '"'"'foo'"'"' in scope"* ]]'
 check "a quoted source line keeps its backslashes, and what follows them" \
     '[[ "${OUTPUT#*Why the run failed}" == *"$QUOTED"* && "$OUTPUT" == *"The result bundle is"* ]]'
+
+# The slow steps (R7). What they are is checked in test-slow-steps.rb.
+echo '{"testNodes": [{"nodeType": "Test Case", "nodeIdentifier": "A/testOne()", "durationInSeconds": 61}]}' \
+    > "$DIR/tests.json"
+echo '{"testRuns": [{"activities": [{"activityType": "internal", "startTime": 1, "title": "Tap"}]}]}' \
+    > "$DIR/activities.json"
+export TESTS="$DIR/tests.json" ACTIVITIES="$DIR/activities.json"
+run
+check "without a result bundle, no slow steps are looked for" '! called xcresulttool && [[ "$OUTPUT" != *"slow step"* ]]'
+export MAKES_BUNDLE=1
+run
+check "a passed run lists its slow steps" \
+    '[[ $STATUS -eq 0 && "$OUTPUT" == *"Steps that took 20 s or longer:"*"61 s  A/testOne(): Tap"* ]]'
+XCODEBUILD_OUTPUT="$DIR/failed.log" XCODEBUILD_STATUS=65 run
+check "a failed run does too, and keeps its status" '[[ $STATUS -eq 65 && "$OUTPUT" == *"61 s  A/testOne(): Tap"* ]]'
+SLOW_STEP_SECONDS=62 run
+check "SLOW_STEP_SECONDS says what is slow" '[[ "$OUTPUT" == *"No step of a UI test took 62 s or longer."* ]]'
+echo "not JSON" > "$DIR/tests.json"
+run
+check "a bundle that can't be read is one line, and the run still passes" \
+    '[[ $STATUS -eq 0 && "$OUTPUT" == *"The slow steps couldn'"'"'t be read"* ]]'
+XCODEBUILD_OUTPUT="$DIR/failed.log" XCODEBUILD_STATUS=65 run
+check "or still fails with its own status" '[[ $STATUS -eq 65 && "$OUTPUT" == *"The result bundle is"* ]]'
+printf '#!/bin/sh\nexit 3\n' > "$DIR/bin/ruby"; chmod +x "$DIR/bin/ruby"
+run
+check "nor does a Ruby that fails change the status" \
+    '[[ $STATUS -eq 0 && "$OUTPUT" == *"The slow steps couldn'"'"'t be read."* ]]'
 echo "run-ipad-uitests: all checks passed"
