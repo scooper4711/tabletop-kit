@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.67.0] - 2026-12-25
+
 ### Added
 
 - `SharedLibrary.record(_:location:)` and `draw(_:)`, the two halves of `commit`: an app can add a PDF's art on its
@@ -23,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Inside a painted edge, a list that turns out shorter than it first reported no longer moves its title into the
   frame's top
+
+[1.67.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.67.0
 
 ## [1.66.0] - 2026-12-25
 
