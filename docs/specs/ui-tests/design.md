@@ -19,3 +19,7 @@ reaches an app with a kit release and a dependency update.
 - `ONLY`'s names are split on spaces with globbing off, so `Layout*` reaches xcodebuild as written.
 - `scripts/test-run-ipad-uitests.sh` (`make test-scripts`) checks it against stand-ins for `xcrun`, `xcodebuild` and
   the hook on `PATH`; it never creates or boots a simulator.
+- `slow-steps.rb` reads the result bundle with `xcrun xcresulttool get test-results`, the tests first and then the steps
+  of each that took as long as a slow step, the longest first, so that little is missed when the time runs out. Its
+  JSON has a step's start but no end. Reading it (`SlowSteps`) is apart from asking for it (`ResultBundle`), so
+  `scripts/test-slow-steps.rb` (`make test-train-scripts`) needs no Xcode. It keeps to macOS's own Ruby 2.6.

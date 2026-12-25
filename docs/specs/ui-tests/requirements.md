@@ -31,3 +31,11 @@ Shared by the Tableside apps' iPad and iPhone UI-test runs, on a developer's Mac
     never nothing. The log's text is printed as it is, backslashes included.
   - R6.2 A skipped test is printed with its reason, and one line counts the passed, skipped and failed tests. A skip
     never fails the run: some tests are for the iPhone or the iPad only.
+- R7 After every run that left a result bundle, passed or not, the run lists the steps that took a test
+  `SLOW_STEP_SECONDS` or longer (20 by default), the slowest first: test, step, seconds.
+  - R7.1 A step lasts until the next one starts, so only the innermost of nested steps is listed. At most 20 are; a line
+    counts the rest. When none was slow, a line says so.
+  - R7.2 The log is public: no attachments, no failure's text, no paths and nothing about the Mac. A step's title is cut
+    to 100 characters. It can hold what a test types, so tests type made-up text only.
+  - R7.3 The list never changes the run's status. A bundle or JSON it can't read is one line, and so is running out of
+    its own 30 seconds, after the steps found until then.
