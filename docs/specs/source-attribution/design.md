@@ -20,6 +20,11 @@
 only the notices need it. The counts are plain data, so `CreatureImport` doesn't carry the catalog: the app's import
 tool makes a `SourceTally` of them for `NoticeWriter`.
 
+A text can embed another entry (`@Embed`), whose text is then printed in place and may come from another book.
+`EmbedResolver` finds the entry, stops when one embeds itself, and remembers the books and what was left out. The
+importer counts a record under each of those books too (`takeEmbeddedBooks`). An app that converts texts itself with
+`RulesTextConverter(localizer:embedsFrom:)` does the same.
+
 ## Tool `SourceAttributionTool`
 - `write SOURCES OUTPUT_FOLDER` for the importers that are shell scripts.
 - `gaps USAGE_FOLDER REPORT` (`make attribution-gaps`).

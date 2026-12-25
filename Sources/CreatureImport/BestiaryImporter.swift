@@ -27,26 +27,16 @@ public struct BestiaryImporter {
     }
 
     public func run() throws -> ImportReport {
-        let languages = configuration.repository.appendingPathComponent("static/lang")
-        let localizer = try Localizer(languageDirectory: languages)
         let scanner = PackScanner(repository: configuration.repository)
-        let links = LinkResolver(
-            compendium: try CompendiumIndex(scanner: scanner),
-            traits: TraitGlossary(repository: configuration.repository, localizer: localizer)
-        )
-        var glossaryIndex = try PlayerCompendium.link(scanner: scanner, links: links)
-        var text = RulesTextConverter(localizer: localizer, links: links)
+        var text = try makeConverter(scanner: scanner)
+        var glossaryIndex = try PlayerCompendium.link(scanner: scanner, links: text.links)
         var report = ImportReport()
         let creatures = try readCreatures(scanner: scanner, text: &text, report: &report)
         let conditions = try ConditionImporter.conditions(scanner: scanner, text: &text)
-        var glossaryParser = GlossaryEntryParser(text: text)
-        let glossary = GlossaryBuilder.entries(parser: &glossaryParser)
-        report.glossaryCount = glossary.count
-        for entry in glossary { report.count(source: links.bookTitle(of: entry.id)) }
+        for book in text.takeEmbeddedBooks() { report.count(source: book) }
+        let glossary = readGlossary(text: text, report: &report)
         PlayerCompendium.addTraits(of: glossary, to: &glossaryIndex)
         report.glossaryNameCount = glossaryIndex.count
-        let unparsed = glossaryParser.text.unparsedEnrichers
-        report.unparsedEnrichers = Dictionary(unparsed.map { ($0, 1) }, uniquingKeysWith: +)
         let writer = BestiaryWriter(outputDirectory: configuration.outputDirectory)
         let bestiary = ImportedBestiary(
             creatures: creatures, conditions: conditions, glossary: glossary, glossaryIndex: glossaryIndex
@@ -55,6 +45,16 @@ public struct BestiaryImporter {
         try copyArtOverrides()
         try writer.writeReport(report.markdown(creatures: creatures))
         return report
+    }
+
+    /// A converter that links and embeds the entries of both systems' Item packs.
+    private func makeConverter(scanner: PackScanner) throws -> RulesTextConverter {
+        let languages = configuration.repository.appendingPathComponent("static/lang")
+        let localizer = try Localizer(languageDirectory: languages)
+        let compendium = try CompendiumIndex(scanner: scanner)
+        let traits = TraitGlossary(repository: configuration.repository, localizer: localizer)
+        return RulesTextConverter(localizer: localizer, links: LinkResolver(compendium: compendium, traits: traits),
+                                  embeds: EmbedResolver(compendium: compendium))
     }
 
     private func readCreatures(
@@ -69,13 +69,27 @@ public struct BestiaryImporter {
                 // from its folder: The Fall of Plaguestone's is `fall-of-plaguestone-bestiary`.
                 if let creature = parser.creature(from: document, game: pack.game, pack: pack.compendiumName) {
                     creatures.append(creature)
-                    report.count(creature, from: document)
+                    report.count(creature, from: document, embedding: parser.text.takeEmbeddedBooks())
                 }
             }
         }
         text = parser.text
         report.creatureCount = creatures.count
         return creatures.sorted { $0.key < $1.key }
+    }
+
+    /// Every entry linked from what was read before, counted in the report under its books.
+    private func readGlossary(text: RulesTextConverter, report: inout ImportReport) -> [GlossaryEntry] {
+        var parser = GlossaryEntryParser(text: text)
+        let glossary = GlossaryBuilder.entries(parser: &parser)
+        report.glossaryCount = glossary.count
+        for entry in glossary {
+            report.count(source: text.links.bookTitle(of: entry.id),
+                         embedding: parser.embeddedBooks[entry.id, default: []])
+        }
+        report.unparsedEnrichers = Dictionary(parser.text.unparsedEnrichers.map { ($0, 1) }, uniquingKeysWith: +)
+        report.leftOutEmbeds = parser.text.leftOutEmbeds
+        return glossary
     }
 
     /// Creature names whose art has another name in the PDFs, for matching art on the device.
