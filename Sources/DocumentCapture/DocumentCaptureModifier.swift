@@ -62,9 +62,10 @@ struct DocumentCaptureModifier: ViewModifier {
         guard !chosen.isEmpty else { return }
         photos = []
         Task {
-            var pictures: [Data?] = []
-            for item in chosen { pictures.append(try? await item.loadTransferable(type: Data.self)) }
-            capture { [pictures] in DocumentPDF.read(photos: pictures) }
+            let pictures = await DocumentCaptureDelivery.contents(of: chosen) {
+                try await $0.loadTransferable(type: Data.self)
+            }
+            capture { DocumentPDF.read(photos: pictures) }
         }
     }
 
@@ -105,6 +106,16 @@ enum DocumentCaptureDelivery {
         _ request: DocumentCaptureRequest?, presenting kind: DocumentCaptureRequest, isPresented: Bool
     ) -> DocumentCaptureRequest? {
         !isPresented && request == kind ? nil : request
+    }
+
+    /// What each chosen item holds, in order; nil for one that can't be loaded, so that it counts as unread.
+    @MainActor
+    static func contents<Item>(of items: [Item], load: @MainActor (Item) async throws -> Data?) async -> [Data?] {
+        var contents: [Data?] = []
+        for item in items {
+            contents.append(try? await load(item))
+        }
+        return contents
     }
 
     /// Reads what was chosen off the main thread and hands it over once `host` presents nothing more: the picker

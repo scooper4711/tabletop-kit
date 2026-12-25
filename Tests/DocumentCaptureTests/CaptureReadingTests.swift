@@ -35,4 +35,14 @@ struct CaptureReadingTests {
         let rest = try #require(DocumentPDF.read(photos: [page, nil]).incomplete)
         #expect(rest.title == "1 of 2 photos could not be read" && rest.keepTitle == "Keep 1 Page")
     }
+
+    @MainActor @Test func aPhotoThatCantBeLoadedCountsAsUnread() async throws {
+        let page = try TestPictures.picture(width: 850, height: 1100)
+        let photos = await DocumentCaptureDelivery.contents(of: ["first", "in iCloud", "empty", "last"]) { name in
+            if name == "in iCloud" { throw URLError(.notConnectedToInternet) }
+            return name == "empty" ? nil : page
+        }
+        #expect(photos == [page, nil, nil, page])
+        #expect(DocumentPDF.read(photos: photos).incomplete?.title == "2 of 4 photos could not be read")
+    }
 }
