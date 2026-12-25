@@ -38,14 +38,7 @@ struct DocumentCaptureModifier: ViewModifier {
                           allowsMultipleSelection: true) { result in
                 if case .success(let files) = result { capture { DocumentPDF.read(files) } }
             }
-            .alert(incomplete?.title ?? "", isPresented: isAsking, presenting: incomplete) { incomplete in
-                if let document = incomplete.document {
-                    Button(incomplete.keepTitle) { keep(document) }.accessibilityIdentifier("captureKeep")
-                    Button("Cancel", role: .cancel) {}.accessibilityIdentifier("captureCancel")
-                } else {
-                    Button("OK", role: .cancel) {}.accessibilityIdentifier("captureOK")
-                }
-            } message: { Text($0.advice) }
+            .modifier(IncompleteCaptureAlert(incomplete: $incomplete, onKeep: keep))
         #if os(iOS)
             .fullScreenCover(isPresented: isPresenting(.camera)) {
                 if let scanned { onCapture(scanned) }
@@ -81,17 +74,10 @@ struct DocumentCaptureModifier: ViewModifier {
         Task { await DocumentCaptureDelivery.deliver(to: receiver, after: anchor, read) }
     }
 
-    private var isAsking: Binding<Bool> {
-        Binding { incomplete != nil } set: { isShown in if !isShown { incomplete = nil } }
-    }
-
     /// Hands over what could be read once the alert has gone, as after a picker.
     private func keep(_ document: CapturedDocument) {
         let onCapture = onCapture, anchor = anchor
-        Task {
-            await PresentationWait().untilClosed(anchor)
-            onCapture(document)
-        }
+        Task { await DocumentCaptureDelivery.hand(document, to: onCapture, after: anchor) }
     }
 }
 
@@ -136,5 +122,15 @@ enum DocumentCaptureDelivery {
         } else if let document = reading.document {
             receiver.onCapture(document)
         }
+    }
+
+    /// Hands the app a document the user keeps, once `host` presents nothing more: the alert that asked has gone.
+    @MainActor
+    static func hand(
+        _ document: CapturedDocument, to onCapture: @MainActor (CapturedDocument) -> Void,
+        after host: PresentationHost, waiting wait: PresentationWait = PresentationWait()
+    ) async {
+        await wait.untilClosed(host)
+        onCapture(document)
     }
 }

@@ -1,5 +1,6 @@
 import Foundation
 import PDFKit
+import SwiftUI
 import Testing
 @testable import DocumentCapture
 
@@ -160,6 +161,27 @@ struct DocumentCaptureDeliveryTests {
         #expect(looksAtQuestion == [4])
     }
 
+    /// An app may ask something of its own about the document, which the closing alert would swallow.
+    @Test func aKeptDocumentWaitsUntilTheAlertHasGone() async throws {
+        let alert = ClosingPicker(closesAfter: 3)
+        let page = try TestPictures.picture(width: 850, height: 1100)
+        let kept = try #require(DocumentPDF.read(photos: [page, nil]).incomplete?.document)
+        var looksAtDelivery: [Int] = []
+        await DocumentCaptureDelivery.hand(kept, to: { _ in looksAtDelivery.append(alert.looks) }, after: alert,
+                                           waiting: quickWait)
+        #expect(looksAtDelivery == [4])
+    }
+
+    @Test func closingTheAlertEndsTheQuestion() throws {
+        var incomplete = DocumentPDF.read(photos: [nil]).incomplete
+        let alert = IncompleteCaptureAlert(incomplete: Binding { incomplete } set: { incomplete = $0 }) { _ in }
+        #expect(alert.isAsking.wrappedValue)
+        alert.isAsking.wrappedValue = true
+        #expect(incomplete != nil)
+        alert.isAsking.wrappedValue = false
+        #expect(incomplete == nil && !alert.isAsking.wrappedValue)
+    }
+
     @Test func choosingNothingSaysNothing() async {
         let received = Received()
         let picker = ClosingPicker(closesAfter: .max)
@@ -200,7 +222,6 @@ struct DocumentCaptureDeliveryTests {
 
 #if os(macOS)
 import AppKit
-import SwiftUI
 
 /// The views laid out in a test host. Their buttons aren't pressed: SwiftUI builds no accessibility elements in a
 /// test host. What they lay out is checked instead.
@@ -223,6 +244,30 @@ struct DocumentCaptureHostedTests {
 
     @Test func theScannerIsNoItemOnTheMac() {
         #expect(itemsSize([.camera, .files]).height == itemsSize(.files).height)
+    }
+
+    @Test func theAlertHasKeepOnlyWhenThereIsSomethingToKeep() throws {
+        let page = try TestPictures.picture(width: 850, height: 1100)
+        let some = try #require(DocumentPDF.read(photos: [page, nil]).incomplete)
+        let none = try #require(DocumentPDF.read(photos: [nil]).incomplete)
+        let height = { (incomplete: IncompleteCapture) in
+            let buttons = VStack { IncompleteCaptureAlert.buttons(for: incomplete) { _ in } }
+            return NSHostingView(rootView: buttons.fixedSize()).fittingSize.height
+        }
+        #expect(height(none) > 0)
+        #expect(height(some) > height(none))
+    }
+
+    @Test func aViewInAWindowKeepsItsSizeWithNoCaptureUp() {
+        let plain = NSHostingView(rootView: Text("Form").fixedSize())
+        let capturing = NSHostingView(rootView: Text("Form").fixedSize()
+            .documentCapture(request: .constant(nil), sources: .all) { _ in })
+        let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 300, height: 200), styleMask: .borderless,
+                              backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        window.contentView = capturing
+        capturing.layoutSubtreeIfNeeded()
+        #expect(capturing.fittingSize == plain.fittingSize)
     }
 
     @Test func aPickerUpLaysOutLikeNone() {
