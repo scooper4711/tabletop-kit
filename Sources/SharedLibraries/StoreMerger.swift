@@ -5,7 +5,7 @@ import Foundation
 /// A picture to draw from one of the art's prints, under the name that print gives it
 /// (`SharedLibrary.pictureName(drawnFrom:)`), which the art then takes unless its own picture is sharper
 /// (`ArtPicture.stays`).
-struct PictureJob: Equatable {
+struct PictureJob: Equatable, Sendable {
     var print: SharedPrint
     /// True when the art names this picture already and only its file is missing: its row is then left alone.
     var isRedraw = false

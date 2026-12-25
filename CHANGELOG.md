@@ -7,8 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `SharedLibrary.record(_:location:)` and `draw(_:)`, the two halves of `commit`: an app can add a PDF's art on its
+  main thread, which is quick, and draw the pictures elsewhere, which takes seconds. `commit` works as before
+
 ### Changed
 
+- `SharedLibrary.commit`, `add` and `drawMissingPictures`, which syncing calls, close the library's database while
+  they draw pictures and open it again to name them, so that an app suspended meanwhile holds no lock on it
 - `skinnedPage(bar: .clear)` gives the page the color scheme of the skin's background, so that the large title reads in
   light mode too. An app that sets it itself can drop its line
 

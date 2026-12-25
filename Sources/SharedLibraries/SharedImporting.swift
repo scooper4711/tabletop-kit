@@ -16,9 +16,7 @@ extension SharedLibrary {
         return try commit(prepared, location: keeping ? .kept : .referenced(FileReference(prepared.file)))
     }
 
-    /// Adds a prepared PDF's art, merging art the library has already (`StoreMerger`), then draws the new art's
-    /// pictures. A PDF the current reader has read only gains this app's access to it; one read by an older
-    /// reader is read afresh. A PDF another app is reading is skipped (`isReadByAnotherApp`).
+    /// Adds a prepared PDF's art and draws its pictures: `record` and `draw` in one.
     ///
     /// This holds its thread until the pictures are saved, and saving one needs a free thread of Swift's shared
     /// pool: without one, Apple's software HEIC encoder waits forever, as seen on an Intel Mac (#293). That holds
@@ -27,15 +25,30 @@ extension SharedLibrary {
     /// fine, as for an actor with a queue of its own (`CreatureArtStore`).
     @discardableResult
     public func commit(_ prepared: PreparedArt, location: SourceLocation) throws -> ArtImportReport {
+        let recorded = try record(prepared, location: location)
+        try draw(recorded.pictures)
+        return recorded.report
+    }
+
+    /// Adds a prepared PDF's art, merging art the library has already (`StoreMerger`), and leaves its pictures to
+    /// `draw`. A PDF the current reader has read only gains this app's access to it; one read by an older reader is
+    /// read afresh. A PDF another app is reading is skipped (`isReadByAnotherApp`).
+    ///
+    /// This is the quick part, for an app that must not wait for the pictures. The library is whole after it, even
+    /// when `draw` never comes: `picture(of:)` draws a picture still missing from the PDF, as long as the app can
+    /// reach it, and saves it.
+    public func record(_ prepared: PreparedArt, location: SourceLocation) throws -> RecordedArt {
         var report = ArtImportReport(sourceTitle: prepared.title, unreadablePages: prepared.extraction.unreadablePages)
         let known = try knownSource(digest: prepared.digest)
         let readerVersion = PawnExtractor.version(of: prepared.file)
+        let nothing = PicturesToDraw(jobs: [], file: prepared.file)
         if let known, known.readerVersion >= readerVersion {
-            return try recordAccess(to: known, file: prepared.file, keeping: location == .kept)
+            let report = try recordAccess(to: known, file: prepared.file, keeping: location == .kept)
+            return RecordedArt(report: report, pictures: nothing)
         }
         guard try claim(sourceID: prepared.digest) else {
             report.isReadByAnotherApp = true
-            return report
+            return RecordedArt(report: report, pictures: nothing)
         }
         defer { try? releaseClaim(sourceID: prepared.digest) }
         if location == .kept { try keep(prepared.file, digest: prepared.digest) }
@@ -51,8 +64,18 @@ extension SharedLibrary {
             if isImageDeck { try writer.retireImageDeck(older, app: app) } else { try writer.retire(older, app: app) }
             return merger.pictures
         }
-        if let failure = try drawPictures(pictures, from: prepared.file).failure { throw failure }
-        return report
+        return RecordedArt(report: report, pictures: PicturesToDraw(jobs: pictures, file: prepared.file))
+    }
+
+    /// Draws the pictures `record` left, saves them and names them in the library. Another `SharedLibrary` on the
+    /// same folder can do it, so that an app records on its main thread and draws elsewhere. The app's access to the
+    /// PDF must last until this returns, and it holds its thread as `commit` does.
+    ///
+    /// The database is closed while the pictures are drawn (`drawPictures`), and naming them opens it again. A
+    /// picture that can't be drawn or saved is thrown once the others are done.
+    public func draw(_ pictures: PicturesToDraw) throws {
+        guard !pictures.isEmpty else { return }
+        if let failure = try drawPictures(pictures.jobs, from: pictures.file).failure { throw failure }
     }
 
     /// True when the PDF at `url` is in the library: recognized by its size and this app's path to it, or else
@@ -120,4 +143,20 @@ extension SharedLibrary {
         case .kept, nil: nil
         }
     }
+}
+
+/// What `SharedLibrary.record` did, and what it left to do.
+public struct RecordedArt: Sendable {
+    public var report: ArtImportReport
+    /// For `SharedLibrary.draw`.
+    public var pictures: PicturesToDraw
+}
+
+/// The pictures an import still has to draw, and the PDF they are drawn from.
+public struct PicturesToDraw: Sendable {
+    let jobs: [PictureJob]
+    let file: URL
+
+    public var count: Int { jobs.count }
+    public var isEmpty: Bool { jobs.isEmpty }
 }
