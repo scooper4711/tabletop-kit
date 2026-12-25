@@ -53,7 +53,9 @@ moved out of `OrganizedPlay/Credentials.swift` keep working where apps already u
   the whole app. The app gives it the `CredentialStore` and keeps no other reference; it shows the `email` and
   `isRefused`, and hands the credentials out only to the closure of `signIn(with:)`. The closure sends them and returns
   `.accepted` or `.refused(saying:)`; whatever it throws counts as sent without an answer. So an app loads the sign-in
-  page before it calls `signIn(with:)`. An actor lets another call in while one awaits, so callers that come during a
+  page before it calls `signIn(with:)`. The one exception is `PasswordNotSent` (#295), with which the app says that the
+  password never left the device; the caller then gets the reason in it. The kit doesn't infer that from an error code,
+  since an attempt of several requests may have sent the password before a later one found no connection (Maud). An actor lets another call in while one awaits, so callers that come during a
   sign-in wait for its answer: accepted ends theirs too, refused throws, and no answer lets the next one try, within
   the limit. `keep(_:)` and `forget()` are the user signing in and out. An answer that arrives after one of those is
   about the account before and is dropped.

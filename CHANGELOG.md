@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `PasswordNotSent`: an attempt of `KeptPassword.signIn(with:)` throws it when the password never left the device, as when it is offline. Such a try no longer uses up one of the two an app has before the user must press a button. An app that doesn't throw it keeps the count it had (#295)
 - `run-ipad-uitests.sh` lists the steps that took a UI test 20 seconds or longer, after every run: test, step and seconds. `SLOW_STEP_SECONDS` sets another limit. It never changes the run's result. The list goes to the job's log, and a step can name the text a test types, so type made-up text only
 
 ## [1.64.2] - 2026-12-25
