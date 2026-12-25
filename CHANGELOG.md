@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Attribution notices hold only the credit line.
+
 ## [1.64.1] - 2026-12-25
 
 ### Fixed

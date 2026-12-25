@@ -27,7 +27,8 @@
 - `--licenses` also makes the Pathfinder Blog a collection of the posts under "Paizo Blog" in pf2e's OGL file.
 - `--books`: Scrollkeeper's download folder. An ORC book prints the notice it wants to be credited with ("please
   credit us in your product as follows: …"); a gap whose book is there gets that notice, quoted and verified. A
-  notice cut short by a column or page break is left for hand filling.
+  notice cut short by a column or page break, or longer than a credit line, is left for hand filling. Run
+  `swift test --filter SourceAttributionTests` before every push that changes the catalog.
 - `--scrollkeeper`: Scrollkeeper's scraped `metadata.json` (account data, kept in `tmp/`) fills the year and authors
   of the gaps left, unverified, and the ORC license for sf2e and for books from 2024 on (Paizo's books are ORC from
   the Remaster).
