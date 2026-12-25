@@ -59,9 +59,13 @@ extension SharedLibrary {
     /// Draws the pictures a PDF's art needs from the PDF at `file`, a page per core, and records them. A picture
     /// that can't be drawn doesn't cost the others theirs: it is told of in the answer's `failure`. One whose print
     /// left the library meanwhile, as when another app removed the PDF, is deleted again.
+    ///
+    /// Drawing takes seconds, so the database is closed meanwhile: an app suspended then holds no lock on its file
+    /// (R5.4). Naming the pictures opens it again.
     func drawPictures(_ jobs: [PictureJob], from file: URL) throws -> PictureDrawing {
         let pages = Array(Dictionary(grouping: jobs) { $0.print.print.face.pageIndex })
         let drawn = DrawnPictures()
+        close()
         DispatchQueue.concurrentPerform(iterations: pages.count) { index in
             guard let page = CGPDFDocument(file as CFURL)?.page(at: pages[index].key + 1) else { return }
             let images = PageScanner.images(on: page)

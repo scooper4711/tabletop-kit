@@ -87,6 +87,14 @@ import Testing
         #expect(try library.artEntries().count == 2)
     }
 
+    @Test func holdsNoConnectionWhileSyncingDraws() throws {
+        let library = try library()
+        _ = try library.record(prepared(), location: .kept)
+        try FileManager.default.removeItem(at: library.picturesFolder)
+        #expect(throws: SharedLibraryError.self) { try library.drawMissingPictures(limit: 10) }
+        #expect(!library.isOpen)
+    }
+
     @Test func deletesThePicturesOfAPDFAnotherAppRemovedMeanwhile() throws {
         let main = try library(), art = try prepared()
         let recorded = try main.record(art, location: .kept)

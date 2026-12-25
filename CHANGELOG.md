@@ -14,8 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- `SharedLibrary.commit` and `add` close the library's database while they draw pictures and open it again to name
-  them, so that an app suspended meanwhile holds no lock on it
+- `SharedLibrary.commit`, `add` and `drawMissingPictures`, which syncing calls, close the library's database while
+  they draw pictures and open it again to name them, so that an app suspended meanwhile holds no lock on it
 
 ## [1.66.0] - 2026-12-25
 

@@ -71,12 +71,10 @@ extension SharedLibrary {
     /// same folder can do it, so that an app records on its main thread and draws elsewhere. The app's access to the
     /// PDF must last until this returns, and it holds its thread as `commit` does.
     ///
-    /// The database is closed while the pictures are drawn, which takes seconds, so that an app suspended meanwhile
-    /// holds no lock on its file (R5.4); naming the pictures opens it again. A picture that can't be drawn or saved
-    /// is thrown once the others are done.
+    /// The database is closed while the pictures are drawn (`drawPictures`), and naming them opens it again. A
+    /// picture that can't be drawn or saved is thrown once the others are done.
     public func draw(_ pictures: PicturesToDraw) throws {
         guard !pictures.isEmpty else { return }
-        close()
         if let failure = try drawPictures(pictures.jobs, from: pictures.file).failure { throw failure }
     }
 
