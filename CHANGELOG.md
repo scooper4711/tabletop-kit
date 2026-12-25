@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   such a deck again no longer takes away the items the library has, with their notes. `PawnExtractor.extract(from:)` now
   throws `PawnExtractionError.namesUnreadable`, nothing is changed, and the deck can be added again (#168)
 - Field Guide and Turnkeeper show the kit's own text when a PDF can't be opened, not the system's general one
+- `NoticeWriter` lists a credit once when a book has it itself and a collection holds the very same one. An app's OGL
+  notice gets shorter at its next import; no credit is lost
 
 ## [1.65.0] - 2026-12-25
 
