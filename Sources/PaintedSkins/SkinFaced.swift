@@ -119,6 +119,7 @@ struct SkinContentShape: InsettableShape {
             let point = min(rect.height * 0.3, rect.width * 0.4) / max(rect.width, 1)
             return polygon([(0, 0.5), (point, 0), (1 - point, 0), (1, 0.5), (1 - point, 1), (point, 1)], in: rect)
         case .banner:
+            // Turnkeeper's `StripOutline` draws its edge on this same cut: change both together (tabletop-kit#188).
             let slope = min(rect.height * 0.2, rect.width * 0.4) / max(rect.width, 1)
             return polygon([(0, 0), (1, 0), (1 - slope, 1), (slope, 1)], in: rect)
         }

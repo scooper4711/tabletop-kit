@@ -40,6 +40,14 @@ struct SkinRuleTests {
         }
     }
 
+    @Test("A disabled button on a painted bar reads: it takes the background's quiet ink, not the bar's",
+          arguments: tables)
+    func quietInkOnTheBar(table: SkinTable) throws {
+        let ink = try #require(table.faces[.background]).ink.secondary
+        let bar = try #require(table.faces[.bar]).ground
+        #expect(Contrast.ratio(ink, bar) >= Contrast.readable, "\(table.id): \(Contrast.ratio(ink, bar))")
+    }
+
     @Test("A tintable face is judged on its tint, another on its own color")
     func tintedContrast() throws {
         let chip = try #require(SkinTable.parchment.faces[.chip])

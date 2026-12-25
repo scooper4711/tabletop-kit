@@ -27,6 +27,19 @@ struct SkinPageTests {
         }
     }
 
+    @Test("A page under a clear bar has the background's color scheme, whatever the device's; a flat one the device's",
+          arguments: [ColorScheme.light, .dark])
+    func clearBarScheme(device: ColorScheme) throws {
+        try components.withSkins { (skin: Skin) throws in
+            let face = try #require(skin.face(.background))
+            let seen = try look { $0.skinnedPage(bar: .clear).environment(\.skin, skin)
+                .environment(\.colorScheme, device) }
+            #expect(!seen.isEmpty && seen.allSatisfy { $0.scheme == face.colorScheme })
+        }
+        let flat = try look { $0.skinnedPage(bar: .clear).environment(\.colorScheme, device) }
+        #expect(!flat.isEmpty && flat.allSatisfy { $0.scheme == device })
+    }
+
     @Test("A flat page is left as it is")
     func flatPage() throws {
         let page = Color.clear.skinnedPage().background(HexColor(0xFF00FF).color)

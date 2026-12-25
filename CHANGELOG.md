@@ -16,6 +16,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `SharedLibrary.commit`, `add` and `drawMissingPictures`, which syncing calls, close the library's database while
   they draw pictures and open it again to name them, so that an app suspended meanwhile holds no lock on it
+- `skinnedPage(bar: .clear)` gives the page the color scheme of the skin's background, so that the large title reads in
+  light mode too. An app that sets it itself can drop its line
+
+### Fixed
+
+- Inside a painted edge, a list that turns out shorter than it first reported no longer moves its title into the
+  frame's top
 
 ## [1.66.0] - 2026-12-25
 
