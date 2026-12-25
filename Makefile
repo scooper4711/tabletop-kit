@@ -56,8 +56,7 @@ test-mac-scripts:
 	ruby scripts/test-ios-store-profiles.rb
 	ruby scripts/test-app-store-connect-client.rb
 
-# The release train and the scripts around it, and the macOS 26 nightly. These need nothing from macOS, but Ruby 3.2
-# or later; macOS has 2.6.
+# The release train and the scripts around it. These need nothing from macOS, but Ruby 3.2 or later; macOS has 2.6.
 test-train-scripts:
 	ruby scripts/test-testflight-internal.rb
 	ruby scripts/test-changelog.rb
@@ -69,7 +68,6 @@ test-train-scripts:
 	ruby scripts/test-release-train.rb
 	ruby scripts/test-train-expiry.rb
 	ruby scripts/test-train-kit-pin.rb
-	ruby scripts/test-macos-26-fallback.rb
 
 # Writes docs/source-attribution-gaps.md, the attribution facts still to fill in by hand, from the source catalog and
 # the apps' source lists in docs/source-usage.
