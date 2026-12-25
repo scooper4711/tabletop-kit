@@ -170,6 +170,53 @@ struct KeptPasswordTests {
         await #expect(throws: KeptPasswordError.unanswered) { try await password.signIn { _ in .accepted } }
     }
 
+    // MARK: - Not sent (#295)
+
+    private func failUnsent(_ password: KeptPassword) async {
+        await #expect(throws: URLError(.notConnectedToInternet)) {
+            try await password.signIn { _ in throw PasswordNotSent(because: URLError(.notConnectedToInternet)) }
+        }
+    }
+
+    @Test func aPasswordThatNeverLeftTheDeviceIsNotCounted() async throws {
+        let password = launched(DatedCredentialStore(account))
+        for _ in 0..<3 { await failUnsent(password) }
+        let service = CountingService(.accepts)
+        try await signIn(password, to: service)
+        #expect(await service.signIns == 1)
+    }
+
+    /// The kit doesn't guess from the error: without `PasswordNotSent`, each of these may have come after the send.
+    @Test(arguments: [URLError.Code.timedOut, .networkConnectionLost, .notConnectedToInternet])
+    func anErrorByItselfCountsAsSent(code: URLError.Code) async throws {
+        let password = launched(DatedCredentialStore(account))
+        for _ in 0..<2 {
+            await #expect(throws: URLError(code)) { try await password.signIn { _ in throw URLError(code) } }
+        }
+        await #expect(throws: KeptPasswordError.unanswered) { try await password.signIn { _ in .accepted } }
+    }
+
+    @Test func anUnsentPasswordKeepsTheLostAnswersCounted() async throws {
+        let password = launched(DatedCredentialStore(account))
+        let service = CountingService(.losesAnswer)
+        try? await signIn(password, to: service)
+        await failUnsent(password)
+        for _ in 0..<3 { try? await signIn(password, to: service) }
+        #expect(await service.signIns == 2)
+    }
+
+    @Test func aButtonDuringAnUnsentTryAddsNoSend() async throws {
+        let password = launched(DatedCredentialStore(account))
+        let service = CountingService(.losesAnswer)
+        try? await signIn(password, to: service)
+        try? await password.signIn { _ in
+            await password.userAsked()
+            throw PasswordNotSent(because: URLError(.notConnectedToInternet))
+        }
+        for _ in 0..<3 { try? await signIn(password, to: service) }
+        #expect(await service.signIns == 2)
+    }
+
     // MARK: - Two at once
 
     /// The service answers only once the other four wait in the fence, so all five are there at once on any machine.

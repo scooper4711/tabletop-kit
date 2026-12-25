@@ -59,7 +59,8 @@ with. Each app keeps its own way of checking a password with its service, and it
   the app can't tell are not.
 - R4.7 Without an answer, the kept password is sent at most twice in one run of the app, whatever retries it, as the
   service may have refused it unheard. After that, a button the user presses may send it once more. The next launch
-  starts anew: the service may just have been down.
+  starts anew: the service may just have been down. A try of which the app says that the password never left the device,
+  as when it is offline, isn't one of the two (#295).
 - R4.8 One sign-in with the kept password runs at a time. Whoever else needs one waits for its answer.
 - R4.9 What is remembered is in the app's settings, and holds neither the password nor anything made from it.
 
