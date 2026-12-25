@@ -11,8 +11,14 @@
 - `SourceTally`: titles and counts, read and written as `title<TAB>count` lines.
 - `NoticeWriter`: fills `Resources/orc-notice.md` and `Resources/open-game-license.md` (taken from pf2e's files,
   without their notices) and writes them to a folder; throws `AttributionError.unattributedSources` with every
-  problem (R3.1).
+  problem (R3.1), a credit above `longestCredit` (R1.8) among them, before any file is touched.
 - `GapReport`: the markdown of R3.2.
+
+## The bestiary's books (`CreatureImport`)
+`BestiaryImporter` fills `ImportReport.sourceCounts` and `unsourcedCount` (R1.1) from `Creature.source` and
+`LinkResolver.bookTitle(of:)`, which reads the document behind a glossary ID. A `GlossaryEntry` itself holds no book:
+only the notices need it. The counts are plain data, so `CreatureImport` doesn't carry the catalog: the app's import
+tool makes a `SourceTally` of them for `NoticeWriter`.
 
 ## Tool `SourceAttributionTool`
 - `write SOURCES OUTPUT_FOLDER` for the importers that are shell scripts.

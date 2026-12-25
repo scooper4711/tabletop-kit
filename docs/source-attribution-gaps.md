@@ -26,7 +26,7 @@ None.
   - We print: It's Foolish To Go Alone © 2024, Paizo Inc.; Authors: Maryssa Mari, Felix Dritz, Dustin Knight, and Shay Snow.
   - From: https://paizo.com/community/blog/v5748dyo6skux
   - Note: A blog post without a credit line; authors as signed in it
-- [ ] Pathfinder #223: Hell's Destiny (pf2e) — used by field-guide
+- [ ] Pathfinder #223: Hell's Destiny (pf2e) — used by field-guide, turnkeeper
   - We print: Pathfinder #223: Hell's Destiny © 2026, Paizo Inc.; Authors: Rigby Bendele, Michael Bramnik, Jason Keeley, Cole Kronewitter, John Compton, John Curtin, Joshua Foster, and Collette Quach.
   - From: https://store.paizo.com/pathfinder-hell-s-destiny-adventure-path-pdf/
 - [ ] Pathfinder Abomination Vaults Hardcover Compilation (pf2e) — used by chronicle-keeper, field-guide, pawn-shop, turnkeeper
@@ -35,7 +35,7 @@ None.
   - We print: Pathfinder Adventure Path #165: Eyes of Empty Death © 2021, Paizo Inc.; Authors: Stephen Radney-MacFarland
   - From: Its volumes' notices, from pf2e
   - Note: A compilation, credited by its volumes; check against the hardcover's own notice.
-- [ ] Pathfinder Adventure Path #225: Vaultlines (pf2e) — used by chronicle-keeper, field-guide
+- [ ] Pathfinder Adventure Path #225: Vaultlines (pf2e) — used by chronicle-keeper, field-guide, turnkeeper
   - We print: Pathfinder Adventure Path #225: Vaultlines © 2026, Paizo Inc.; Authors: Sen H.H.S., Jacob W. Michaels, Andrew White, Bill Fischer, Paul Hughes, James Jacobs, and Matthew Taber-Hanson.
   - From: https://www.drivethrurpg.com/en/product/592599/pathfinder-vaultlines-adventure-path
   - Note: From the DriveThruRPG product page; check against the book's notice.
@@ -70,11 +70,11 @@ None.
   - We print: Oops, We Did It Again: Foolish Monsters 2021: A Rope of Sand © 2021, Paizo Inc.; Authors: James Case, Jason Keeley, Avi Kool, Sara Marie, and Alex Speidel.
   - From: https://paizo.com/community/blog/v5748dyo6shme
   - Note: The posts of 2020 and 2021, without a credit line; authors as signed in them
-- [ ] Pathfinder Blog: April Fools (pf2e) — used by field-guide, pawn-shop
+- [ ] Pathfinder Blog: April Fools (pf2e) — used by field-guide, pawn-shop, turnkeeper
   - We print: (You Look) Fly, You Fools © 2022, Paizo Inc.; Authors: James Case, Jason Keeley, Mike Kimmel, and Alex Speidel.
   - From: https://paizo.com/community/blog/v5748dyo6si0c
   - Note: A blog post without a credit line; authors as signed in it
-- [ ] Pathfinder Feybound (pf2e) — used by chronicle-keeper, field-guide
+- [ ] Pathfinder Feybound (pf2e) — used by chronicle-keeper, field-guide, turnkeeper
   - We print: Pathfinder Feybound © 2026, Paizo Inc.; Authors: Alexander Augunas, Rigby Bendele, Logan Bonner, Matt Byrd, Felix Dritz, Eleanor Ferron, Ivis K. Flanagan, Josh Foster, Stephen Glicker, Steven Hammond, Logan Harper, BJ Hensley, Vanessa Hoskins, Patrick Hurley, James Jacobs, Michelle Jones, Virginia Jordan, Jason Keeley, Priscilla N. Lagares, Luis Loza, Ron Lundeen, Jacob W. Michaels, Ianara Natividad, K. Tessa Newton, Randy Price, Danita Rambo, Jessica Redekop, Mikhail Rekun, Alistair Rigg, Alex Riggs, David N. Ross, Solomon St. John, Simone D. Sallé, David Schwartz, Mark Seifter, Shay Snow, Kendra Leigh Speedling, Tan Shao Han, Jason Tondro, Andrew White, Costin Wilken-Schelling, Scott D. Young, and Linda Zayas-Palmer.
   - From: https://www.drivethrurpg.com/en/product/592607/pathfinder-feybound
   - Note: From the DriveThruRPG product page; check against the book's notice.
@@ -248,10 +248,10 @@ None.
 - [ ] Starfinder Alien Core (sf2e) — used by field-guide, turnkeeper
   - We print: Starfinder Alien Core © 2025, Paizo Inc.; Authors: Kate Baker, Lau Bannenberg, Rigby Bendele, Vishesh Bhartiya, Joseph Blomquist, Jeremy Blum, Tineke Bolleman, Brent Bowser, Michael Bramnik, Patrick Brennan, Charlie Brooks, Jessica Catalan, Brite Cheney, Jeremy Corff, Caryn DiMarco, Anthony Dollinger, Steve Fidler, Kim Frandsen, Basheer Ghouse, Sen H.H.S., Katrina Hennessy, Thurston Hillman, Joan Hong, Jenny Jarzabski, Sara Jeffers, Mikko Kallio, Lysle Kapp, Mike Kimmel, Dustin Knight, Cole Kronewitter, Letterio Mammoliti, Randal Meyer, Jacob W. Michaels, Matt Morris, Dennis Muldoon, Quinn Murphy, Elizabeth V Nold, Chesley Oxendine, Emily Parks, Glen Parnell, Randy Price, Kyle T. Raes, Jessica Redekop, Erin Roberts, James Rodehaver, David N. Ross, Pidj Sorensen, Joel Southall, Kendra Leigh Speedling, Drew Taylor, Sam W Tennyson, Jalen Todd, Ruvaid Virk, Viditya Voleti, Christopher Wasko, Nicholas Wasko, Jackson Wery, Shan Wolf, Basil Wright, Andrew Geels, and Skylar-James Wall.
   - From: https://starfinderwiki.com/wiki/Alien_Core
-- [ ] Starfinder Galactic Ancestries (sf2e) — used by field-guide, pawn-shop
+- [ ] Starfinder Galactic Ancestries (sf2e) — used by field-guide, pawn-shop, turnkeeper
   - We print: Starfinder Galactic Ancestries © 2026, Paizo Inc.; Authors: Kate Baker, Rigby Bendele, Brent Bowser, Michael Bramnik, Jessica Catalan, John Compton, John Curtin, Anthony Dollinger, Ivis K. Flanagan, John Godek III, Thurston Hillman, Mike Kimmel, Dustin Knight, Derry Lutrell, Jenny Jarzabski, Linda Zayas-Palmer, Jessica Redekop, Tony Saunders, Abbey Schnell, and Sam W Tennyson.
   - From: https://store.paizo.com/starfinder-galactic-ancestries-pdf/
-- [ ] Starfinder Galaxy Guide (sf2e) — used by field-guide
+- [ ] Starfinder Galaxy Guide (sf2e) — used by field-guide, turnkeeper
   - We print: Starfinder Galaxy Guide © 2025, Paizo Inc.; Authors: Kate Baker, Rigby Bendele, Joseph Blomquist, Jessica Catalan, John Compton, Anthony Dollinger, Alexi Greer, Sen H.H.S., Thurston Hillman, Jenny Jarzabski, Mike Kimmel, Dustin Knight, Dennis Muldoon, Quinn Murphy, Emily Parks, Letterio Mammoliti, and Kendra Leigh Speedling.
   - From: https://store.paizo.com/starfinder-2e-galaxy-guide-pdf/
 - [ ] Starfinder GM Core (sf2e) — used by field-guide, turnkeeper

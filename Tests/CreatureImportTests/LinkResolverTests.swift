@@ -48,11 +48,30 @@ struct LinkResolverTests {
         #expect(links.traits.description(of: "unknown", game: .pathfinder).isEmpty)
     }
 
+    @Test("An entry's book is its own, else its creature's, and a trait has none")
+    func bookTitles() throws {
+        let links = try Fixtures.links()
+        var goblin = Creature(key: "pf2e.pack.goblin", name: "Goblin", game: .pathfinder)
+        goblin.source.title = "Monster Core"
+        func title(ofOwnItem id: String, publication: String) -> String {
+            let system = JSONValue.object(["publication": .object(["title": .string(publication)])])
+            let item = JSONValue.object(["_id": .string(id), "system": system])
+            return links.bookTitle(of: links.link(embedded: item, owner: goblin))
+        }
+        #expect(title(ofOwnItem: "item1", publication: "Player Core") == "Player Core")
+        #expect(title(ofOwnItem: "item2", publication: " ") == "Monster Core")
+        let feat = try #require(links.link(pack: "pf2e.feats-srd", name: "Toughness"))
+        #expect(links.bookTitle(of: feat).hasPrefix("Pathfinder "))
+        #expect(links.bookTitle(of: "trait.pf2e.reach").isEmpty)
+        #expect(links.bookTitle(of: "pf2e.spells-srd.nothing").isEmpty)
+    }
+
     @Test("Each ID leads to its document, trait or embedded item")
     func sources() throws {
         let links = try Fixtures.links()
         let item = JSONValue.object(["_id": .string("item1"), "name": .string("Sword")])
-        let embedded = links.link(embedded: item, owner: "pf2e.pack.goblin")
+        let goblin = Creature(key: "pf2e.pack.goblin", name: "Goblin", game: .pathfinder)
+        let embedded = links.link(embedded: item, owner: goblin)
         #expect(embedded == "pf2e.pack.goblin.item1")
         guard case let .document(document, game) = links.source(of: embedded) else {
             Issue.record("No embedded item")

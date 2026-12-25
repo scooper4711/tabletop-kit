@@ -12,6 +12,8 @@ public struct NoticeFile: Hashable, Sendable {
 public enum NoticeWriter {
     public static let orcFileName = "ORC License.md"
     public static let oglFileName = "Open Game License.md"
+    /// The most characters one credit may have. The longest real one has about 1,300; more than this is something else.
+    static let longestCredit = 2_000
     static let oglOwnNotice = "Open Game License v 1.0 Copyright 2000, Wizards of the Coast, Inc."
 
     /// The notices the sources need: only the licenses at least one of them is under.
@@ -71,9 +73,13 @@ public enum NoticeWriter {
     private static func problem(with entry: CatalogEntry) -> String? {
         let missing = entry.missingFacts
         if !missing.isEmpty { return "the catalog lacks its \(missing.joined(separator: ", "))" }
-        guard entry.license == SourceLicense.none else { return nil }
-        let basis = entry.note.map { " (\($0))" } ?? ""
-        return "covered by neither the ORC License nor the OGL\(basis)"
+        if entry.license == SourceLicense.none {
+            let basis = entry.note.map { " (\($0))" } ?? ""
+            return "covered by neither the ORC License nor the OGL\(basis)"
+        }
+        let longest = ([entry.noticeLine] + entry.includes).map(\.count).max() ?? 0
+        guard longest > longestCredit else { return nil }
+        return "the catalog holds a credit of \(longest) characters for it, more than \(longestCredit)"
     }
 
     /// Each source's notice, then once each the notices its sources include (a collection's parts, earlier works).

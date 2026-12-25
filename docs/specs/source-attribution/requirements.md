@@ -8,7 +8,10 @@ book. This spec builds the notices from the sources each import actually used.
 Issue: tabletop-kit#94. The apps adopt it in chronicle-keeper#31, pawn-shop#93, field-guide#97 and turnkeeper#118.
 
 ## R1 Notices
-- R1.1 An import reports every source title it used, with a count of records per title.
+- R1.1 An import reports every source title it used, with a count of records per title. For the bestiary these are the
+  creatures and the glossary's spells, feats, items and abilities. A creature whose own items name other books counts
+  under each of them too, and an item that names none counts under the creature's. Records without any book ship and are
+  counted.
 - R1.2 It writes `ORC License.md` (the ORC notice, an attribution notice listing every ORC source used, the reserved
   material and expressly designated material sections) and `Open Game License.md` (the OGL 1.0a text and a
   Section 15 with the OGL's own notice and every OGL source used).
@@ -19,6 +22,8 @@ Issue: tabletop-kit#94. The apps adopt it in chronicle-keeper#31, pawn-shop#93, 
   once each.
 - R1.7 A source made of many works, such as the Pathfinder Blog, is credited work by work, as pf2e credits it.
 - R1.5 Neither file starts with pf2e's stray `/static/licenses/…` line.
+- R1.8 A credit of more than 2,000 characters fails the import (R3.1): the longest real one has about 1,300, so a longer
+  one is something else. A failed import leaves the earlier notices.
 - R1.6 The Community Use notice stays with AppNotices.
 
 ## R2 Catalog
