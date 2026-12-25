@@ -39,7 +39,7 @@ struct IncompleteCapture: Sendable {
     var advice: String {
         switch reading.kind {
         case .photos: "A photo kept in iCloud needs an internet connection. You can choose it again later."
-        case .files: "A file has to be a PDF or a picture, and may be damaged."
+        case .files: "Only PDFs and pictures can be added, and a damaged file can't be read."
         }
     }
 
