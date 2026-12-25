@@ -204,7 +204,11 @@ keeping its API so Turnkeeper and Field Guide change only how they create it. Pa
   the sharper one (library sync design, "Pictures"). `picture(of:)` reads
   the file, else draws it from a PDF this app can reach and saves it, so moved-in entries get theirs on first use.
   Pictures are drawn after the write, a page per core: the *Monster Core Pawn Box* (415 pawns) reads in about
-  9 seconds and draws in 5.
+  9 seconds and draws in 5. `commit` is `record` (the write) and `draw` (the pictures). An app that must not stand
+  still records on its main thread and draws with a second `SharedLibrary` elsewhere (pawn-shop#185). Between the two
+  the library is whole: art without a picture is drawn on demand, as moved-in art is. The claim ends with `record`,
+  since the PDF is then known to every app. Whatever draws, syncing too, closes the database meanwhile, so an app
+  suspended then holds no lock (R5.4), and deletes a picture whose print is gone by then, as when another app removed the PDF.
 - **Drawing off Swift's shared threads** (#293). Apple's software HEIC encoder, which an Intel Mac can use, needs a
   free thread of Swift's shared pool and waits forever when there is none. `commit`, `add` and `picture(of:)` hold
   their caller's thread while they encode, so as many tasks as the pool has threads (one per core) hang, and a lock
