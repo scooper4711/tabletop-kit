@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- `CreatureArtStore` and syncing draw and save pictures on queues of their own instead of Swift's shared threads. With all of those busy, saving a picture could hang on an Intel Mac, or take minutes when only one was left (#293). An app that calls `SharedLibrary` itself shouldn't do so from many tasks at once: see `commit`
+- `CreatureArtStore` and syncing draw and save pictures on queues of their own instead of Swift's shared threads. With all of those busy, saving a picture hung on a virtual Intel Mac with four cores; no app is known to have reached that, and a real Intel Mac is untried (#293). Calls to one store now run in the order they arrive, also when a later one is more urgent. An app that calls `SharedLibrary` itself shouldn't do so from many tasks at once: see `commit`
 
 ## [1.64.0] - 2026-12-24
 
