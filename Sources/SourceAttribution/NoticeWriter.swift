@@ -82,11 +82,13 @@ public enum NoticeWriter {
         return "the catalog holds a credit of \(longest) characters for it, more than \(longestCredit)"
     }
 
-    /// Each source's notice, then once each the notices its sources include (a collection's parts, earlier works).
+    /// Each source's notice, then the notices the sources include (a collection's parts, earlier works): once each, and
+    /// only when no source's own notice is the same, letter for letter. Credits that merely look alike all stay.
     private static func noticeLines(_ entries: [CatalogEntry]) -> [String] {
-        let included = Set(entries.flatMap(\.includes))
+        let own = entries.filter { !$0.isCollection }.map(\.noticeLine)
+        let included = Set(entries.flatMap(\.includes)).subtracting(own)
             .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
-        return entries.filter { !$0.isCollection }.map(\.noticeLine) + included
+        return own + included
     }
 
     /// The template with `marker` replaced by the lines as a bulleted list.

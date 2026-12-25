@@ -19,7 +19,7 @@ Issue: tabletop-kit#94. The apps adopt it in chronicle-keeper#31, pawn-shop#93, 
   data doesn't say which printing it used; a notice no source needs isn't written, and a stale one is
   removed.
 - R1.4 An OGL source's own Section 15 entries for earlier works (such as Tome of Horrors creatures) are repeated,
-  once each.
+  once each. One that is word for word a used source's own credit isn't repeated; one that differs in anything is.
 - R1.7 A source made of many works, such as the Pathfinder Blog, is credited work by work, as pf2e credits it.
 - R1.5 Neither file starts with pf2e's stray `/static/licenses/…` line.
 - R1.8 A credit of more than 2,000 characters fails the import (R3.1): the longest real one has about 1,300, so a longer

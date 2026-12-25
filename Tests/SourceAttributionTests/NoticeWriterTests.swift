@@ -159,4 +159,48 @@ struct CollectionTests {
             """))
         #expect(!text.contains("Pathfinder Blog"))
     }
+
+    @Test func aBookThatIsAlsoInACollectionIsCreditedOnce() throws {
+        let book = quoted("Origin", .ogl)
+        let own = try #require(book.notice)
+        let lookalike = "Origin © 2024, Paizo Inc.; Author: Someone"
+        var year = CatalogEntry(title: "Season 1")
+        year.license = .ogl
+        year.includes = ["Escape © 2024, Paizo Inc.; Author: Someone.", lookalike, own]
+        let catalog = try SourceCatalog(entries: [book, year])
+        let files = try NoticeWriter.notices(for: tally("Origin", "Season 1"), catalog: catalog)
+        let credits = try #require(files.first).credits
+        #expect(credits.filter { $0 == own }.count == 1)
+        #expect(credits.contains(lookalike) && credits.contains("Escape © 2024, Paizo Inc.; Author: Someone."))
+        #expect(credits.count == 4, "the OGL's own notice and three credits")
+    }
+
+    @Test func theWholeCatalogIsCreditedOnceEachAndNothingIsLost() throws {
+        let catalog = try SourceCatalog.bundled()
+        let licensed = catalog.entries.filter { $0.missingFacts.isEmpty && [.orc, .ogl].contains($0.license) }
+        var used = SourceTally()
+        for entry in licensed { used.add(entry.title) }
+        let expected = licensed.flatMap { ($0.isCollection ? [] : [$0.noticeLine]) + $0.includes }
+        for file in try NoticeWriter.notices(for: used, catalog: catalog) {
+            #expect(Set(file.credits).count == file.credits.count, "\(file.name) repeats a credit")
+        }
+        let credits = try NoticeWriter.notices(for: used, catalog: catalog).flatMap(\.credits)
+        #expect(Set(credits).subtracting([NoticeWriter.oglOwnNotice]) == Set(expected))
+    }
+
+    @Test func aCollectionAloneStillCreditsEveryPart() throws {
+        var year = CatalogEntry(title: "Season 1")
+        year.license = .ogl
+        year.includes = [try #require(quoted("Origin", .ogl).notice)]
+        let catalog = try SourceCatalog(entries: [quoted("Origin", .ogl), year])
+        let files = try NoticeWriter.notices(for: tally("Season 1"), catalog: catalog)
+        #expect(files.first?.credits.dropFirst() == year.includes[...])
+    }
+}
+
+private extension NoticeFile {
+    /// The lines of its bulleted list.
+    var credits: [String] {
+        text.split(separator: "\n").filter { $0.hasPrefix("* ") }.map { String($0.dropFirst(2)) }
+    }
 }
