@@ -118,4 +118,13 @@ struct SharedCreatureArtStoreTests {
         try await store.unwatch(files.path)
         #expect(await store.catalog().watchedFolders.isEmpty)
     }
+
+    @Test("Works on a queue of its own, which leaves Swift's shared threads free (#293)")
+    func hasItsOwnQueue() async throws {
+        #expect(try await store().queueLabel() == "CreatureArtStore")
+    }
+}
+
+private extension CreatureArtStore {
+    func queueLabel() -> String { String(cString: __dispatch_queue_get_label(nil)) }
 }

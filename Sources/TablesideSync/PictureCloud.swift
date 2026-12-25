@@ -24,8 +24,14 @@ enum PictureRunOutcome: Equatable, Sendable {
 
 /// Keeps the library's pictures in step with iCloud (library sync design, "Pictures in iCloud"): uploads those this
 /// device has, downloads them when they are shown or, for a device that keeps everything, ahead of time, and deletes
-/// those no art uses any more. It has a library of its own, so that drawing and transfers keep nothing else waiting.
+/// those no art uses any more. It has a library of its own, so that drawing and transfers keep nothing else waiting,
+/// and runs on a queue of its own, so that drawing leaves Swift's shared threads free (`SharedLibrary.commit`, #293).
 actor PictureCloud {
+    /// Utility, because most of it is upkeep nobody waits for. A caller with a higher priority, such as a view that
+    /// shows a picture only iCloud has, still brings that along.
+    private let queue = DispatchSerialQueue(label: "PictureCloud", qos: .utility)
+    nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
+
     /// How many pictures go in one request.
     static let batchSize = 25
     /// How many pictures are drawn at a time.

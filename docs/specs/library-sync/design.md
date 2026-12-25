@@ -320,7 +320,8 @@ share), and the store makes every decision: this only hands records between the 
 
 `PictureCloud` keeps the pictures in step through a `PictureStore`: `CloudPictureStore` over the zone `Pictures` of
 the private database, or a stand-in in tests. It has a library of its own, so that drawing and transfers keep
-nothing else waiting. The store's bookkeeping is in "Pictures" above.
+nothing else waiting, and runs on a queue of its own, so that drawing leaves Swift's shared threads free (shared
+libraries design, "Drawing off Swift's shared threads"). The store's bookkeeping is in "Pictures" above.
 
 - **Drawing comes first** (R4.8). At the start the pictures the art lacks are drawn, 100 at a time, until none is
   left that this app can draw; a library moved in from an app's old one has about 10,000 to draw, once. Nothing

@@ -3,7 +3,8 @@ import Foundation
 
 /// Reading PDFs into the shared art library (R1.3): each PDF once, by whichever app sees it first.
 extension SharedLibrary {
-    /// Adds a PDF this app has access to: a copy kept in the library, or else a reference to it where it is.
+    /// Adds a PDF this app has access to: a copy kept in the library, or else a reference to it where it is. It
+    /// holds its thread while it saves the pictures, as `commit` does.
     @discardableResult
     public func add(_ url: URL, keeping: Bool) throws -> ArtImportReport {
         let file = ArtLibrary.libraryFile(for: url)
@@ -18,6 +19,12 @@ extension SharedLibrary {
     /// Adds a prepared PDF's art, merging art the library has already (`StoreMerger`), then draws the new art's
     /// pictures. A PDF the current reader has read only gains this app's access to it; one read by an older
     /// reader is read afresh. A PDF another app is reading is skipped (`isReadByAnotherApp`).
+    ///
+    /// This holds its thread until the pictures are saved, and saving one needs a free thread of Swift's shared
+    /// pool: without one, Apple's software HEIC encoder waits forever, as seen on an Intel Mac (#293). That holds
+    /// wherever this is called from, the main thread included. So never call it from one task per core, and never
+    /// let other tasks wait for it with a lock or `sync`, since they hold their threads too. Waiting with `await` is
+    /// fine, as for an actor with a queue of its own (`CreatureArtStore`).
     @discardableResult
     public func commit(_ prepared: PreparedArt, location: SourceLocation) throws -> ArtImportReport {
         var report = ArtImportReport(sourceTitle: prepared.title, unreadablePages: prepared.extraction.unreadablePages)
