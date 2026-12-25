@@ -31,6 +31,21 @@ struct SourceCatalogTests {
         }
     }
 
+    @Test func aTitlePrintedUnderBothLicensesHasAnEntryForEach() throws {
+        var remastered = quoted("Treasure Vault (Remastered)", .orc)
+        remastered.aliases = ["Treasure Vault"]
+        let catalog = try SourceCatalog(entries: [quoted("Treasure Vault", .ogl), remastered])
+        #expect(catalog.entries(for: "treasure vault").map(\.license) == [.ogl, .orc])
+        #expect(catalog.entry(for: "Treasure Vault")?.license == .ogl)
+        #expect(catalog.entries(for: "Treasure Vault (Remastered)") == [remastered])
+        #expect(catalog.entries(for: "Guns & Gears").isEmpty)
+    }
+
+    @Test func aThirdEntryOfATitleIsRefused() {
+        let entries = [quoted("Guns & Gears", .ogl), quoted("Guns & Gears", .orc), quoted("Guns and Gears", .orc)]
+        #expect(throws: AttributionError.duplicateTitles(["Guns and Gears"])) { try SourceCatalog(entries: entries) }
+    }
+
     @Test func anUnreadableCatalogSaysWhich() throws {
         let folder = temporaryFolder()
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
