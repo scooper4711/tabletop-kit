@@ -4,6 +4,7 @@ import ImageIO
 import PDFKit
 import Testing
 import UniformTypeIdentifiers
+@testable import DocumentCapture
 
 /// Pictures and files made in the test, as a scan, a photo or a chosen file would arrive.
 enum TestPictures {
@@ -95,4 +96,9 @@ final class TestFolder {
         try data.write(to: file)
         return file
     }
+}
+
+extension DocumentPDF {
+    /// The document of pictures alone, as the photo library's choices give it.
+    static func document(ofPictures pictures: [Data]) -> CapturedDocument? { read(photos: pictures).document }
 }

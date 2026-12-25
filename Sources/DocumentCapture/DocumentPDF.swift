@@ -30,7 +30,7 @@ public enum DocumentPDF {
     /// One document of the files, their pages in the order given: a PDF's own pages, and a page for each picture.
     /// Files that are neither, or can't be read, add nothing; nil when no file adds a page.
     public static func document(from files: [URL]) -> CapturedDocument? {
-        document(of: files.map(FileContents.init(url:)))
+        read(files).document
     }
 
     /// The document's pages after the existing PDF's own; nil when `existing` isn't a PDF that can be read.
@@ -42,9 +42,14 @@ public enum DocumentPDF {
         return capturedDocument(of: combined)
     }
 
-    /// One document of the pictures, in order (the photo library's choices); nil when none can be read.
-    static func document(ofPictures pictures: [Data]) -> CapturedDocument? {
-        document(of: pictures.map(FileContents.picture))
+    /// Reads the files into one document, as `document(from:)`, counting those that add nothing.
+    static func read(_ files: [URL]) -> CaptureReading {
+        read(files.map(FileContents.init(url:)), kind: .files)
+    }
+
+    /// Reads the photo library's choices into one document, in order; nil stands for one that couldn't be loaded.
+    static func read(photos: [Data?]) -> CaptureReading {
+        read(photos.map { $0.map(FileContents.picture) ?? .unreadable }, kind: .photos)
     }
 
     /// The page a picture fills, its longer side `longerSide` long.
@@ -60,13 +65,14 @@ public enum DocumentPDF {
         PDFDocument(data: pdf).flatMap(capturedDocument(of:))
     }
 
-    private static func document(of contents: [FileContents]) -> CapturedDocument? {
+    private static func read(_ contents: [FileContents], kind: CaptureReading.Kind) -> CaptureReading {
         let combined = PDFDocument()
+        var unread = 0
         for content in contents {
-            guard let pages = content.pages else { continue }
-            append(pages, to: combined)
+            if let pages = content.pages { append(pages, to: combined) } else { unread += 1 }
         }
-        return capturedDocument(of: combined)
+        return CaptureReading(kind: kind, document: capturedDocument(of: combined), chosen: contents.count,
+                              unread: unread)
     }
 
     private static func append(_ pages: PDFDocument, to document: PDFDocument) {

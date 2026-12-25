@@ -58,9 +58,15 @@ struct DocumentPageViewTests {
 
 @MainActor
 struct DocumentCaptureDeliveryTests {
-    /// The documents handed to the app.
+    /// What was handed to the app, and what the user is asked about.
+    @MainActor
     final class Received {
         var documents: [CapturedDocument] = []
+        var incomplete: [IncompleteCapture] = []
+
+        var receiver: CaptureReceiver {
+            CaptureReceiver { self.documents.append($0) } onIncomplete: { self.incomplete.append($0) }
+        }
     }
 
     @Test func closingThePickerClearsItsRequest() {
@@ -76,15 +82,36 @@ struct DocumentCaptureDeliveryTests {
     @Test func aDocumentIsHandedToTheApp() async throws {
         let received = Received()
         let page = try TestPictures.picture(width: 850, height: 1100)
-        let make: @Sendable () -> CapturedDocument? = { DocumentPDF.document(ofPictures: [page]) }
-        await DocumentCaptureDelivery.deliver(to: { received.documents.append($0) }, after: NothingPresented(), make)
+        let read: @Sendable () -> CaptureReading = { DocumentPDF.read(photos: [page]) }
+        await DocumentCaptureDelivery.deliver(to: received.receiver, after: NothingPresented(), read)
         #expect(received.documents.map(\.pageCount) == [1])
     }
 
-    @Test func nothingReadableHandsTheAppNothing() async {
+    @Test func aCaptureThatLacksAPhotoAsksBeforeTheAppGetsIt() async throws {
         let received = Received()
-        await DocumentCaptureDelivery.deliver(to: { received.documents.append($0) }, after: NothingPresented(), nothing)
+        let page = try TestPictures.picture(width: 850, height: 1100)
+        await DocumentCaptureDelivery.deliver(to: received.receiver, after: NothingPresented()) {
+            DocumentPDF.read(photos: [page, nil, page])
+        }
         #expect(received.documents.isEmpty)
+        #expect(received.incomplete.map(\.title) == ["1 of 3 photos could not be read"])
+        #expect(received.incomplete.first?.document?.pageCount == 2)
+    }
+
+    @Test func nothingReadableHandsTheAppNothingAndSaysSo() async {
+        let received = Received()
+        await DocumentCaptureDelivery.deliver(to: received.receiver, after: NothingPresented()) {
+            DocumentPDF.read(photos: [nil, Data("no picture".utf8)])
+        }
+        #expect(received.documents.isEmpty)
+        #expect(received.incomplete.count == 1 && received.incomplete.first?.document == nil)
+    }
+
+    @Test func theScannerIsPresentedOnlyWhereTheDeviceCanScan() {
+        #expect(DocumentCaptureDelivery.isPresenting(.camera, for: .camera, canScan: true))
+        #expect(!DocumentCaptureDelivery.isPresenting(.camera, for: .camera, canScan: false))
+        #expect(DocumentCaptureDelivery.isPresenting(.photos, for: .photos, canScan: false))
+        #expect(!DocumentCaptureDelivery.isPresenting(.photos, for: .files, canScan: true))
     }
 
     /// A picker that closes after `closesAfter` looks, as UIKit keeps it presented until its dismissal has ended.
@@ -100,17 +127,15 @@ struct DocumentCaptureDeliveryTests {
         }
     }
 
-    /// Makes no document, as when nothing chosen is readable.
-    private let nothing: @Sendable () -> CapturedDocument? = { nil }
     private let quickWait = PresentationWait(interval: .milliseconds(1), limit: .seconds(5))
 
     @Test func theDocumentWaitsUntilThePickerHasGone() async throws {
         let picker = ClosingPicker(closesAfter: 3)
         var looksAtDelivery: [Int] = []
+        let receiver = CaptureReceiver { _ in looksAtDelivery.append(picker.looks) } onIncomplete: { _ in }
         let page = try TestPictures.picture(width: 850, height: 1100)
-        let make: @Sendable () -> CapturedDocument? = { DocumentPDF.document(ofPictures: [page]) }
-        await DocumentCaptureDelivery.deliver(to: { _ in looksAtDelivery.append(picker.looks) }, after: picker,
-                                              waiting: quickWait, make)
+        let read: @Sendable () -> CaptureReading = { DocumentPDF.read(photos: [page]) }
+        await DocumentCaptureDelivery.deliver(to: receiver, after: picker, waiting: quickWait, read)
         #expect(looksAtDelivery == [4])
     }
 
@@ -119,16 +144,38 @@ struct DocumentCaptureDeliveryTests {
         let picker = ClosingPicker(closesAfter: .max)
         let page = try TestPictures.picture(width: 850, height: 1100)
         let wait = PresentationWait(interval: .milliseconds(1), limit: .milliseconds(30))
-        let make: @Sendable () -> CapturedDocument? = { DocumentPDF.document(ofPictures: [page]) }
-        await DocumentCaptureDelivery.deliver(to: { received.documents.append($0) }, after: picker, waiting: wait, make)
+        let read: @Sendable () -> CaptureReading = { DocumentPDF.read(photos: [page]) }
+        await DocumentCaptureDelivery.deliver(to: received.receiver, after: picker, waiting: wait, read)
         #expect(received.documents.count == 1)
     }
 
-    @Test func nothingReadableDoesNotWaitForThePicker() async {
+    /// An alert presented over a picker that is still closing is dropped without a word.
+    @Test func theQuestionWaitsUntilThePickerHasGone() async {
+        let picker = ClosingPicker(closesAfter: 3)
+        var looksAtQuestion: [Int] = []
+        let receiver = CaptureReceiver { _ in } onIncomplete: { _ in looksAtQuestion.append(picker.looks) }
+        await DocumentCaptureDelivery.deliver(to: receiver, after: picker, waiting: quickWait) {
+            DocumentPDF.read(photos: [nil])
+        }
+        #expect(looksAtQuestion == [4])
+    }
+
+    @Test func choosingNothingSaysNothing() async {
+        let received = Received()
         let picker = ClosingPicker(closesAfter: .max)
-        await DocumentCaptureDelivery.deliver(to: { _ in Issue.record("delivered nothing readable") }, after: picker,
-                                              nothing)
-        #expect(picker.looks == 0)
+        await DocumentCaptureDelivery.deliver(to: received.receiver, after: picker) { DocumentPDF.read(photos: []) }
+        #expect(received.documents.isEmpty && received.incomplete.isEmpty && picker.looks == 0)
+    }
+
+    @Test func aDropGivesTheFilesThatCouldBeRead() async throws {
+        let folder = try TestFolder()
+        let files = [
+            try folder.file("front.pdf", TestPictures.pdf(pages: 1)),
+            try folder.file("back.jpg", Data("damaged".utf8))
+        ]
+        let received = Received()
+        await DocumentCaptureSources.files.takeDrop(of: files) { received.documents.append($0) }?.value
+        #expect(received.documents.map(\.pageCount) == [1])
     }
 
     @Test func aDropMakesOneDocumentOfTheAcceptedFiles() async throws {

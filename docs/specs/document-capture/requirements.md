@@ -28,6 +28,9 @@ an app, moved from Chronicle Keeper (tabletop-kit#180). Chronicle Keeper switche
 - R2.5 PDFs and pictures can be dropped on a view: from Finder on the Mac, from Files beside the app on an iPad.
   A drop of nothing the app accepts is refused.
 - R2.6 Canceling a capture gives no document and changes nothing.
+- R2.7 When some of the chosen photos or files can't be read, the user is asked, once the picker has gone, whether to
+  keep the pages that could be; when none can, the user is told. The app gets a document only when it is complete or
+  the user keeps it (#185). A drop can't ask: it gives what could be read.
 
 ## R3 Showing a document
 - R3.1 A document is shown in a view that fits the page to its width and can be zoomed by pinching or scrolling,

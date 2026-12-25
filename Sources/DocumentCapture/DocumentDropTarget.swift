@@ -25,8 +25,10 @@ extension DocumentCaptureSources {
         let accepted = acceptedFiles(urls)
         guard !accepted.isEmpty else { return nil }
         return Task {
-            await DocumentCaptureDelivery.deliver(to: onDrop, after: NothingPresented()) {
-                DocumentPDF.document(from: accepted)
+            // A drop has nowhere to ask, so it gives the files that could be read (#185).
+            let receiver = CaptureReceiver(onCapture: onDrop) { $0.document.map(onDrop) }
+            await DocumentCaptureDelivery.deliver(to: receiver, after: NothingPresented()) {
+                DocumentPDF.read(accepted)
             }
         }
     }
