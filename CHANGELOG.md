@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `RulesTextConverter(localizer:embedsFrom:)` prints the entries a text embeds (`@Embed`), which were dropped before.
+  `takeEmbeddedBooks()` names their books, which need a credit too, and `leftOutEmbeds` what couldn't be printed
+- `EmbedRequest` reads an embed's link and options, and takes an embed out of the paragraph it is alone in
+
+### Changed
+
+- `BestiaryImporter` prints embedded entries as well, so some glossary entries have text they lacked: an app's import,
+  and a fingerprint made of it, changes with this version. Their books count in `ImportReport.sourceCounts`, and
+  `import-report.md` lists the embeds left out
+
 ## [1.65.0] - 2026-12-25
 
 ### Added

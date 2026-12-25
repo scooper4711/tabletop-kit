@@ -1,24 +1,30 @@
 import Bestiary
 import Foundation
 
-/// Replaces Foundry text enrichers (`@UUID`, `@Check`, `@Damage`, `@Template`, `@Localize`, `[[/r …]]`)
+/// Replaces Foundry text enrichers (`@UUID`, `@Check`, `@Damage`, `@Template`, `@Localize`, `@Embed`, `[[/r …]]`)
 /// with plain text or `RulesText` tokens. HTML is left in place for `HTMLFlattener`.
 struct EnricherConverter {
     var localizer: Localizer
     let links: LinkResolver
+    /// Where embedded entries come from; without it, an embed leaves only its label.
+    let embeds: EmbedResolver?
     /// Enricher names that could not be converted, for the import report.
     private(set) var unparsed: [String] = []
     /// What the formulas' references are worth in the text being converted.
     private var values = FormulaValues()
 
-    init(localizer: Localizer, links: LinkResolver) {
+    init(localizer: Localizer, links: LinkResolver, embeds: EmbedResolver? = nil) {
         self.localizer = localizer
         self.links = links
+        self.embeds = embeds
     }
 
     mutating func convert(_ html: String, values: FormulaValues = FormulaValues()) -> String {
+        let outerValues = self.values
         self.values = values
+        defer { self.values = outerValues }
         var text = expandLocalizations(html, depth: 0)
+        if embeds != nil { text = EmbedRequest.unwrappingParagraphs(in: text) }
         text = replaceInlineRolls(in: text)
         return replaceEnrichers(in: text)
     }
@@ -43,15 +49,26 @@ struct EnricherConverter {
         return result
     }
 
-    private func convert(_ match: EnricherMatch) -> String? {
+    private mutating func convert(_ match: EnricherMatch) -> String? {
         switch match.name {
         case "UUID": return link(match)
         case "Check":
             return Self.check(match).map { RulesRun.check($0).markup } ?? match.label ?? Self.checkText(match.argument)
         case "Damage": return damage(match)
         case "Template": return match.label ?? Self.template(match.argument)
-        case "Embed", "Compendium": return match.label ?? ""
+        case "Embed": return embed(match) ?? match.label ?? ""
+        case "Compendium": return match.label ?? ""
         default: return nil
+        }
+    }
+
+    /// The text of the entry an embed shows, with formulas worked out from that entry's own level. Only journals ask
+    /// for the entry's name and traits above it (`header=true`), and no journal is converted here.
+    private mutating func embed(_ match: EnricherMatch) -> String? {
+        embeds?.text(of: EmbedRequest(argument: match.argument)) { document in
+            let system = document["system"]
+            return convert(system[path: "description.value"].string,
+                           values: .level(system[path: "level.value"].int))
         }
     }
 
