@@ -49,6 +49,22 @@ struct SourceCatalogTests {
         #expect(try SourceCatalog.bundled().entries.count > 300)
     }
 
+    /// A notice is one credit line, and no other field is long either.
+    @Test func everyBundledNoticeIsOnlyACreditLine() throws {
+        for entry in try SourceCatalog.bundled().entries {
+            for line in entry.includes + [entry.notice].compactMap(\.self) {
+                let title = line.components(separatedBy: "©")[0].components(separatedBy: "Copyright")[0]
+                #expect(title.count < 200 && line.count < 2_000 && !line.contains("\n"),
+                        "\(entry.title): \(line.count) characters aren't a credit line")
+            }
+            let names = entry.credits.flatMap { [$0.role] + $0.names }
+            let texts = [entry.title, entry.publisher, entry.reference, entry.note].compactMap(\.self)
+            for text in texts + entry.aliases + names {
+                #expect(text.count < 500, "\(entry.title): a field of \(text.count) characters")
+            }
+        }
+    }
+
     @Test func everyBundledEntryIsWellFormed() throws {
         for entry in try SourceCatalog.bundled().entries {
             #expect(["pf2e", "sf2e", ""].contains(entry.game), "\(entry.title): unknown game \(entry.game)")

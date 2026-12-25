@@ -36,7 +36,7 @@ import sys
 CATALOG = pathlib.Path(__file__).resolve().parent.parent / "Sources/SourceAttribution/Resources/source-catalog.json"
 NOTICE = re.compile(r"^\s*\*\s+(?P<notice>(?P<title>.+?) © (?P<year>\d{4}), (?P<holder>.+?)(;.*)?)\s*$")
 GROUP = re.compile(r"^\*\s+(?P<group>\S.*?)\s*$")
-CREDIT_REQUEST = re.compile(r"as follows:\s*(?P<notice>[^\n].+?©.+?)(?=\n\s*\n|$)", re.S)
+CREDIT_REQUEST = re.compile(r"as follows:\s*(?P<notice>[^\n][^©]{1,200}©.{1,1800}?)(?=\n\s*\n|$)", re.S)
 NOTICE_END = re.compile(
     r"\s+(Reserved Material|Expressly Designated|Paizo, the Paizo golem|All rights reserved|Produced using|Printed in)"
     r"\b.*",
