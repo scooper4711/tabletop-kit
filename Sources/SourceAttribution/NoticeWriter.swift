@@ -47,23 +47,25 @@ public enum NoticeWriter {
         }
     }
 
-    /// The catalog entry of every source, sorted by title, or every problem at once.
+    /// The catalog entries of every source, each printing of it, sorted by title, or every problem at once.
     static func attributedEntries(for tally: SourceTally, in catalog: SourceCatalog) throws -> [CatalogEntry] {
-        var entries: [String: CatalogEntry] = [:]
+        var entries: Set<CatalogEntry> = []
         var problems: [AttributionError.Problem] = []
         for source in tally.sources {
-            guard let entry = catalog.entry(for: source.title) else {
-                problems.append(.init(title: source.title, reason: "not in the catalog"))
-                continue
+            let printings = catalog.entries(for: source.title)
+            if printings.isEmpty {
+                problems.append(.init(title: source.title, reason: AttributionError.Problem.unknown))
             }
-            if let reason = problem(with: entry) {
-                problems.append(.init(title: source.title, reason: reason))
-            } else {
-                entries[entry.title] = entry
+            for entry in printings {
+                if let reason = problem(with: entry) {
+                    problems.append(.init(title: source.title, reason: reason))
+                } else {
+                    entries.insert(entry)
+                }
             }
         }
         guard problems.isEmpty else { throw AttributionError.unattributedSources(problems) }
-        return entries.values.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+        return entries.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
     }
 
     private static func problem(with entry: CatalogEntry) -> String? {

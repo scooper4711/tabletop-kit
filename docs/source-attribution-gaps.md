@@ -12,64 +12,271 @@ None.
 
 None.
 
-## To check against the book's notice (13)
+## To check against the book's notice (67)
 
-- [ ] Pathfinder Abomination Vaults Hardcover Compilation (pf2e) — used by chronicle-keeper
+- [ ] Organized Play Foundation (pf2e) — used by field-guide
+  - We print: Pathfinder Society Guide to Play (Second Edition) © 2020, The Organized Play Foundation
+  - From: pf2e static/licenses/OpenGameLicense.md
+  - Note: The guide's backgrounds
+- [ ] Paizo Blog: Foolish Housekeeping and Other Articles (pf2e) — used by field-guide, turnkeeper
+  - We print: Foolish Housekeeping and Other Articles © 2025, Paizo Inc.; Authors: Maryssa Mari, Eleanor Ferron, and Ivis K. Flanagan.
+  - From: https://paizo.com/blog/foolish-housekeeping-and-other-articles
+  - Note: A blog post without a credit line; authors as named in it
+- [ ] Paizo Blog: It's Foolish To Go Alone (pf2e) — used by field-guide, turnkeeper
+  - We print: It's Foolish To Go Alone © 2024, Paizo Inc.; Authors: Maryssa Mari, Felix Dritz, Dustin Knight, and Shay Snow.
+  - From: https://paizo.com/community/blog/v5748dyo6skux
+  - Note: A blog post without a credit line; authors as signed in it
+- [ ] Pathfinder #223: Hell's Destiny (pf2e) — used by field-guide
+  - We print: Pathfinder #223: Hell's Destiny © 2026, Paizo Inc.; Authors: Rigby Bendele, Michael Bramnik, Jason Keeley, Cole Kronewitter, John Compton, John Curtin, Joshua Foster, and Collette Quach.
+  - From: https://store.paizo.com/pathfinder-hell-s-destiny-adventure-path-pdf/
+- [ ] Pathfinder Abomination Vaults Hardcover Compilation (pf2e) — used by chronicle-keeper, field-guide, pawn-shop, turnkeeper
   - We print: Pathfinder Adventure Path #163: Ruins of Gauntlight © 2021, Paizo Inc.; Authors: James Jacobs
   - We print: Pathfinder Adventure Path #164: Hands of the Devil © 2021, Paizo Inc.; Authors: Vanessa Hoskins
   - We print: Pathfinder Adventure Path #165: Eyes of Empty Death © 2021, Paizo Inc.; Authors: Stephen Radney-MacFarland
   - From: Its volumes' notices, from pf2e
   - Note: A compilation, credited by its volumes; check against the hardcover's own notice.
-- [ ] Pathfinder Adventure Path #225: Vaultlines (pf2e) — used by chronicle-keeper
+- [ ] Pathfinder Adventure Path #225: Vaultlines (pf2e) — used by chronicle-keeper, field-guide
   - We print: Pathfinder Adventure Path #225: Vaultlines © 2026, Paizo Inc.; Authors: Sen H.H.S., Jacob W. Michaels, Andrew White, Bill Fischer, Paul Hughes, James Jacobs, and Matthew Taber-Hanson.
   - From: https://www.drivethrurpg.com/en/product/592599/pathfinder-vaultlines-adventure-path
   - Note: From the DriveThruRPG product page; check against the book's notice.
-- [ ] Pathfinder Adventure Path: Bastion of Blasphemies (pf2e) — used by chronicle-keeper
+- [ ] Pathfinder Adventure Path: Bastion of Blasphemies (pf2e) — used by chronicle-keeper, field-guide, pawn-shop, turnkeeper
   - We print: Pathfinder Adventure Path: Bastion of Blasphemies © 2026, Paizo Inc.; Authors: James Jacobs and Adam Daigle.
   - From: https://www.drivethrurpg.com/en/product/582488/pathfinder-bastion-of-blasphemies-adventure-path
   - Note: From the DriveThruRPG product page, year from its catalog date; check against the book's notice.
-- [ ] Pathfinder Adventure Path: Gatewalkers (pf2e) — used by chronicle-keeper
+- [ ] Pathfinder Adventure Path: Gatewalkers (pf2e) — used by chronicle-keeper, field-guide, pawn-shop, turnkeeper
   - We print: Pathfinder Adventure Path #187: The Seventh Arch © 2023, Paizo Inc.; Author: James L. Sutter.
   - We print: Pathfinder Adventure Path #188: They Watched The Stars © 2023, Paizo Inc.; Author: Jason Keeley.
   - We print: Pathfinder Adventure Path #189: Dreamers Of The Nameless Spires © 2023, Paizo Inc.; Author: James Jacobs.
   - From: Its volumes' notices, from pf2e
-  - Note: A compilation, credited by its volumes; check against the hardcover's own notice.
-- [ ] Pathfinder Beginner Box: Secrets of the Unlit Star (pf2e) — used by chronicle-keeper
+  - Note: A compilation, credited by its volumes; check against the hardcover's own notice. The license is the one all its records in pf2e name.
+- [ ] Pathfinder Adventure: Claws of the Tyrant () — used by field-guide, pawn-shop, turnkeeper
+  - We print: Pathfinder Adventure: Claws of the Tyrant © 2025, Paizo Inc.; Author: Alexander Augunas, Rigby Bendele, and Erin Roberts with Joseph Blomquist and Sasha Laranoa Harving.
+  - From: pf2e 397f125a: static/licenses/OpenGameLicense.md
+  - Note: The license is the one all its records in pf2e name.
+- [ ] Pathfinder Adventure: Prey for Death () — used by chronicle-keeper, field-guide, pawn-shop, turnkeeper
+  - We print: Pathfinder Adventure: Prey for Death © 2024, Paizo Inc.; Author: Vanessa Hoskins.
+  - From: pf2e 397f125a: static/licenses/OpenGameLicense.md
+  - Note: The license is the one all its records in pf2e name.
+- [ ] Pathfinder Adventure: The Dead God's Hand () — used by chronicle-keeper, field-guide, pawn-shop, turnkeeper
+  - We print: Pathfinder Adventure: The Dead God's Hand © 2022, Paizo Inc.; Author: Erik Mona
+  - From: pf2e 397f125a: static/licenses/OpenGameLicense.md
+  - Note: The license is the one all its records in pf2e name.
+- [ ] Pathfinder Beginner Box: Secrets of the Unlit Star (pf2e) — used by chronicle-keeper, field-guide, pawn-shop, turnkeeper
   - We print: Pathfinder Beginner Box: Secrets of the Unlit Star © 2026, Paizo Inc.; Authors: Logan Bonner, Jason Bulmahn, Lyz Liddell, Luis Loza, Mark Seifter, James Case, Adam Daigle, Ivis K. Flanagan, Jason Keeley, Stephen Radney-MacFarland, and Landon Winkler.
   - From: PZO12013E GM Guide.pdf, credits page
   - Note: Authors and additional writing from the GM Guide's credits page (it prints no notice); year from Scrollkeeper's metadata.
-- [ ] Pathfinder Feybound (pf2e) — used by chronicle-keeper
+- [ ] Pathfinder Blog: April Fool's Bestiary (pf2e) — used by field-guide, turnkeeper
+  - We print: Foolish Monsters, In April © 2020, Paizo Inc.; Authors: James Case, Lyz Liddell, Joan Hong, Avi Kool, John Compton, Michael Sayre, Patrick Renie.
+  - We print: Oops, We Did It Again: Foolish Monsters 2021: A Rope of Sand © 2021, Paizo Inc.; Authors: James Case, Jason Keeley, Avi Kool, Sara Marie, and Alex Speidel.
+  - From: https://paizo.com/community/blog/v5748dyo6shme
+  - Note: The posts of 2020 and 2021, without a credit line; authors as signed in them
+- [ ] Pathfinder Blog: April Fools (pf2e) — used by field-guide, pawn-shop
+  - We print: (You Look) Fly, You Fools © 2022, Paizo Inc.; Authors: James Case, Jason Keeley, Mike Kimmel, and Alex Speidel.
+  - From: https://paizo.com/community/blog/v5748dyo6si0c
+  - Note: A blog post without a credit line; authors as signed in it
+- [ ] Pathfinder Feybound (pf2e) — used by chronicle-keeper, field-guide
   - We print: Pathfinder Feybound © 2026, Paizo Inc.; Authors: Alexander Augunas, Rigby Bendele, Logan Bonner, Matt Byrd, Felix Dritz, Eleanor Ferron, Ivis K. Flanagan, Josh Foster, Stephen Glicker, Steven Hammond, Logan Harper, BJ Hensley, Vanessa Hoskins, Patrick Hurley, James Jacobs, Michelle Jones, Virginia Jordan, Jason Keeley, Priscilla N. Lagares, Luis Loza, Ron Lundeen, Jacob W. Michaels, Ianara Natividad, K. Tessa Newton, Randy Price, Danita Rambo, Jessica Redekop, Mikhail Rekun, Alistair Rigg, Alex Riggs, David N. Ross, Solomon St. John, Simone D. Sallé, David Schwartz, Mark Seifter, Shay Snow, Kendra Leigh Speedling, Tan Shao Han, Jason Tondro, Andrew White, Costin Wilken-Schelling, Scott D. Young, and Linda Zayas-Palmer.
   - From: https://www.drivethrurpg.com/en/product/592607/pathfinder-feybound
   - Note: From the DriveThruRPG product page; check against the book's notice.
-- [ ] Pathfinder Lost Omens Cheliax, Infernal Inheritance (pf2e) — used by chronicle-keeper
+- [ ] Pathfinder Game Night: Dawn of the Frogs (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Game Night: Dawn of the Frogs © 2025, Paizo Inc.; Author: Jason Bulmahn.
+  - From: https://store.paizo.com/pathfinder-game-night-dawn-of-the-frogs-pdf/
+- [ ] Pathfinder Game Night: The Dragon's Crown (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Game Night: The Dragon's Crown © 2026, Paizo Inc.; Author: Jason Keeley.
+  - From: https://pathfinderwiki.com/wiki/The_Dragon%27s_Crown
+- [ ] Pathfinder Guns & Gears Remastered () — not used by any app yet
+  - We print: Pathfinder Guns & Gears Remastered © 2025, Paizo Inc.; Authors: Michael Sayre, Mark Seifter, Logan Bonner, Jessica Catalan, John Compton, Andrew D. Geels, Steven Hammond, Sen H.H.S., Brent Holtsberry, Jason Keeley, Dustin Knight, Luis Loza, Ron Lundeen, Chris Mastey, Will McCardell, Sydney Meeker, Liane Merciel, Jacob W. Michaels, Dave Nelson, Samantha Phelan, Mikhail Rekun, Stephen Radney-MacFarland, Kendra Leigh Speedling, Andrew Stoeckle, Calliope Lee Taylor, Sara Thompson, Andrew White, and Scott D. Young.
+  - From: https://store.paizo.com/pathfinder-guns-gears-remastered-pdf/
+- [ ] Pathfinder Lost Omens Cheliax, Infernal Inheritance (pf2e) — used by chronicle-keeper, field-guide, pawn-shop, turnkeeper
   - We print: Pathfinder Lost Omens Cheliax, Infernal Inheritance © 2026, Paizo Inc.; Authors: John Joseph Adams, Dan Cascone, Hiromi Cota, Felix Dritz, Matthew Fu, Laura Lynn Horst, Jason Keeley, Stephanie Lundeen, Derry Luttrell, Letterio Mammoliti, Liane Merciel, Jaime Reyes Mondragon, Andrew Mullen, AJ Neuro, Samantha Phelan, Collette Quach, Erin Roberts, Gina Susanna, and Brian Yaksha.
   - From: https://www.drivethrurpg.com/en/product/587993/pathfinder-lost-omens-cheliax-infernal-inheritance
   - Note: From the DriveThruRPG product page; check against the book's notice.
-- [ ] Pathfinder Season of Ghosts Hardcover Compilation (pf2e) — used by chronicle-keeper
+- [ ] Pathfinder NPC Core () — used by chronicle-keeper, field-guide, pawn-shop, turnkeeper
+  - We print: Pathfinder NPC Core © 2025, Paizo Inc.; Authors: Raychael Allor, Rigby Bendele, Joshua Birdsong, Chris Bissette, Jeremy Blum, Logan Bonner, Dan Cascone, James Case, Jessica Catalan, Katina Davis, Rue Dickey, Chris Eng, Eleanor Ferron, Josh Foster, Matthew Fu, Andrew D. Geels, Sen H.H.S., Katrina Hennessy, Vanessa Hoskins, Patrick Hurley, Sara Jeffers, Michelle Jones, Erik Keith, Jason Keeley, Michelle Y. Kim, Maryssa Lagervall, Christiana Lewis, Luis Loza, Jacob W. Michaels, Zac Moran, Matt Morris, Patchen Mortimer, K. Tessa Newton, Mikhail Rekun, David N. Ross, Tony Saunders, Michael Sayre, Shay Snow, Joel Southall, Kendra Leigh Speedling, Levi Steadman, Kyle Tam, Jamie Trollope, Ruvaid Virk, Grady Wang, Andrew White, Landon Winkler, Jackson Wood, Isis Wozniakowska, and Basil Wright.
+  - From: https://store.paizo.com/pathfinder-npc-core-pdf/
+- [ ] Pathfinder Rage of Elements () — used by chronicle-keeper, field-guide, pawn-shop, turnkeeper
+  - We print: Pathfinder Rage of Elements © 2023, Paizo Inc.; Authors: Logan Bonner, Jason Bulmahn, James Case, Jessica Catalan, Andrew D. Geels, Sen H.H.S., Patrick Hurley, Jason Keeley, Luis Loza, Mark Moreland, Jonathan Morgantini, AJ Neuro, Jessica Redekop, Solomon St. John, Michael Sayre, Mark Seifter, Shahreena Shahrani, Shay Snow, Levi Steadman, Mari Tokuda, Ruvaid Virk, Andrew White, and Linda Zayas-Palmer.
+  - From: pf2e 397f125a: static/licenses/ORCLicense.md
+  - Note: The license is the one all its records in pf2e name.
+- [ ] Pathfinder Season of Ghosts Hardcover Compilation (pf2e) — used by chronicle-keeper, field-guide, pawn-shop, turnkeeper
   - We print: Pathfinder Adventure Path #196: The Summer that Never Was © 2023, Paizo Inc.; Authors: Sen H.H.S. and James Jacobs.
   - We print: Pathfinder Adventure Path #197: Let the Leaves Fall © 2023, Paizo Inc.; Author: Joan Hong.
   - We print: Pathfinder Adventure Path #198: With No Breath to Cry © 2023, Paizo Inc.; Authors: Dan Cascone and Eleanor Ferron.
   - We print: Pathfinder Adventure Path #199: To Bloom below the Web © 2024, Paizo Inc.; Author: Liane Merciel.
   - From: Its volumes' notices, from pf2e
-  - Note: A compilation, credited by its volumes; check against the hardcover's own notice.
-- [ ] Starfinder Absalom Station (sf2e) — used by chronicle-keeper
+  - Note: A compilation, credited by its volumes; check against the hardcover's own notice. The license is the one all its records in pf2e name.
+- [ ] Pathfinder Society Quest #24: Tanuki Trouble (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Quest #24: Tanuki Trouble © 2025, Paizo Inc.; Author: Hiromi Cota.
+  - From: https://store.paizo.com/pathfinder-quest-2-24-tanuki-trouble/
+  - Note: The game data has it under the ORC License and the OGL; ORC like the quests around it
+- [ ] Pathfinder Society Quest #25: The Greengold Dilemma (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Quest #25: The Greengold Dilemma © 2025, Paizo Inc.; Author: Glen Parnell.
+  - From: https://store.paizo.com/pathfinder-quest-2-25-the-greengold-dilemma/
+- [ ] Pathfinder Society Quest #27: Within the Glacier (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Quest #27: Within the Glacier © 2025, Paizo Inc.; Author: Kate Tremaine.
+  - From: https://store.paizo.com/pathfinder-quest-series-2-27/
+- [ ] Pathfinder Society Scenario #4-16: Dacilane Academy's First Great Prank War (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #4-16: Dacilane Academy's First Great Prank War © 2023, Paizo Inc.; Author: John Curtin.
+  - From: https://store.paizo.com/pfs-scenario-4-16-dacilane-academys-first-great-prank-war/
+- [ ] Pathfinder Society Scenario #4-17: Trapping the Hag's Claw (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #4-17: Trapping the Hag's Claw © 2023, Paizo Inc.; Author: Lysle Kapp.
+  - From: https://store.paizo.com/pfs-scenario-4-17-trapping-the-hags-claw/
+- [ ] Pathfinder Society Scenario #6-14: Twice in Steel (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #6-14: Twice in Steel © 2025, Paizo Inc.; Author: Alex Speidel.
+  - From: https://store.paizo.com/pfs-scenario-6-14/
+- [ ] Pathfinder Society Scenario #6-15: Lost and Forgotten (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #6-15: Lost and Forgotten © 2025, Paizo Inc.; Author: Alison Cybe.
+  - From: https://store.paizo.com/pfs-scenario-6-15/
+- [ ] Pathfinder Society Scenario #6-16: The Heart of the City (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #6-16: The Heart of the City © 2025, Paizo Inc.; Author: Rue Dickey.
+  - From: https://store.paizo.com/pathfinder-society-scenario-6-16-the-heart-of-the-city/
+- [ ] Pathfinder Society Scenario #6-17: The Devil in the Details (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #6-17: The Devil in the Details © 2025, Paizo Inc.; Author: Sen H.H.S..
+  - From: https://store.paizo.com/pathfinder-society-scenario-6-17-the-devil-in-the-details/
+- [ ] Pathfinder Society Scenario #6-18: Symposium on a Fallen God (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #6-18: Symposium on a Fallen God © 2025, Paizo Inc.; Author: Shan Wolf.
+  - From: https://store.paizo.com/pathfinder-society-scenario-6-18-symposium-on-a-fallen-god/
+- [ ] Pathfinder Society Scenario #6-19: What Walks Again (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #6-19: What Walks Again © 2025, Paizo Inc.; Author: Scott D. Young.
+  - From: https://store.paizo.com/pathfinder-society-scenario-6-19-what-walks-again/
+- [ ] Pathfinder Society Scenario #6-20: The Overthrow of Ambition (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #6-20: The Overthrow of Ambition © 2025, Paizo Inc.; Author: Ivis K. Flanagan.
+  - From: https://store.paizo.com/pathfinder-society-scenario-6-20-the-overthrow-of-ambition/
+- [ ] Pathfinder Society Scenario #6-99: Under the Eye of the Mantis (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #6-99: Under the Eye of the Mantis © 2025, Paizo Inc.; Authors: Joseph Blomquist and Michael Bramnik.
+  - From: https://store.paizo.com/pfs-special-under-the-eye-of-the-mantis/
+- [ ] Pathfinder Society Scenario #7-01: Intro to the Year of Battle's Spark: Enough is Enough (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #7-01: Intro to the Year of Battle's Spark: Enough is Enough © 2025, Paizo Inc.; Author: Matt Duval.
+  - From: https://store.paizo.com/pathfinder-society-scenario-7-01-enough-is-enough/
+- [ ] Pathfinder Society Scenario #7-02: Shipyard Sabotage (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #7-02: Shipyard Sabotage © 2025, Paizo Inc.; Author: Hilary Moon Murphy.
+  - From: https://store.paizo.com/pathfinder-society-scenario-7-02-shipyard-sabotage/
+- [ ] Pathfinder Society Scenario #7-03: A Foot in the Door (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #7-03: A Foot in the Door © 2025, Paizo Inc.; Author: Jay Scott.
+  - From: https://store.paizo.com/pathfinder-society-scenario-7-03-a-foot-in-the-door/
+- [ ] Pathfinder Society Scenario #7-04: Sulfuric Negotiations (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #7-04: Sulfuric Negotiations © 2025, Paizo Inc.; Author: Matt Morris.
+  - From: https://store.paizo.com/pathfinder-society-scenario-7-04-sulfuric-negotiations/
+- [ ] Pathfinder Society Scenario #7-05: Battle of the Thorns (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #7-05: Battle of the Thorns © 2025, Paizo Inc.; Author: Christopher Wasko.
+  - From: https://store.paizo.com/pathfinder-society-scenario-7-05-battle-of-the-thorns/
+- [ ] Pathfinder Society Scenario #7-06: Brastlewark at War Part 1: The Gnome Defection (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #7-06: Brastlewark at War Part 1: The Gnome Defection © 2025, Paizo Inc.; Author: Elizabeth V. Nold.
+  - From: https://store.paizo.com/pathfinder-society-scenario-7-06/
+- [ ] Pathfinder Society Scenario #7-07: Draconic Folly (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #7-07: Draconic Folly © 2025, Paizo Inc.; Author: Tineke Bolleman.
+  - From: https://store.paizo.com/pathfinder-society-scenario-7-07/
+- [ ] Pathfinder Society Scenario #7-08: The Haunted Corridor (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #7-08: The Haunted Corridor © 2025, Paizo Inc.; Author: John Curtin.
+  - From: https://store.paizo.com/pathfinder-society-scenario-7-08-the-haunted-corridor/
+- [ ] Pathfinder Society Scenario #7-09: The Chitterwood Walks, Part 1: Scrambling the Tribes (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #7-09: The Chitterwood Walks, Part 1: Scrambling the Tribes © 2026, Paizo Inc.; Author: Genevieve Olejnik.
+  - From: https://store.paizo.com/pathfinder-society-scenario-7-09-the-chitterwood-walks-part-1-scrambling-the-tribes/
+- [ ] Pathfinder Society Scenario #7-10: Shattered Blades (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #7-10: Shattered Blades © 2026, Paizo Inc.; Author: Solomon St. John.
+  - From: https://store.paizo.com/pathfinder-society-scenario-7-10-shattered-blades/
+- [ ] Pathfinder Society Scenario #7-11: The Darkness Within (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #7-11: The Darkness Within © 2026, Paizo Inc.; Author: Letterio Mammoliti.
+  - From: https://store.paizo.com/pathfinder-society-scenario-7-11-the-darkness-within/
+- [ ] Pathfinder Society Scenario #7-12: The Chitterwood Walks, Part 2: The Battle of Logas (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #7-12: The Chitterwood Walks, Part 2: The Battle of Logas © 2026, Paizo Inc.; Author: Randal Meyer.
+  - From: https://store.paizo.com/pathfinder-society-scenario-7-12-the-chitterwood-walks-part-2-the-battle-of-logas/
+- [ ] Pathfinder Society Scenario #7-13: Ancient Beyond Imagining (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #7-13: Ancient Beyond Imagining © 2026, Paizo Inc.; Author: Bill Fischer.
+  - From: https://store.paizo.com/pathfinder-society-scenario-7-13-ancient-beyond-imagining/
+- [ ] Pathfinder Society Scenario #7-14: Brastlewark at War Part 2: The Gnome Liberation (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #7-14: Brastlewark at War Part 2: The Gnome Liberation © 2026, Paizo Inc.; Author: Shan Wolf.
+  - From: https://store.paizo.com/pathfinder-society-scenario-7-14-brastlewark-at-war-part-2-the-gnome-liberation/
+- [ ] Pathfinder Society Scenario #7-15: Within Antiquated Halls (pf2e) — used by field-guide
+  - We print: Pathfinder Society Scenario #7-15: Within Antiquated Halls © 2026, Paizo Inc.; Author: Brite Cheney.
+  - From: https://store.paizo.com/pathfinder-society-scenario-7-15-within-antiquated-halls/
+- [ ] Pathfinder Society Scenario #7-16: A Star's Journey (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #7-16: A Star's Journey © 2026, Paizo Inc.; Author: Adam Wright.
+  - From: https://store.paizo.com/pathfinder-society-scenario-7-16/
+- [ ] Pathfinder Society Scenario #7-19: The Lost Legacy (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #7-19: The Lost Legacy © 2026, Paizo Inc.; Author: Glen Parnell.
+  - From: https://store.paizo.com/pathfinder-society-scenario-7-19-the-lost-legacy/
+- [ ] Pathfinder Society Scenario #7-20: The Strings of Hell (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #7-20: The Strings of Hell © 2026, Paizo Inc.; Author: Zuriel Wilburn-White.
+  - From: https://store.paizo.com/pathfinder-society-scenario-7-20-the-strings-of-hell/
+- [ ] Pathfinder Society Scenario #7-22: The Handmaiden's Gaze (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #7-22: The Handmaiden's Gaze © 2026, Paizo Inc.; Author: Hilary Moon Murphy.
+  - From: https://store.paizo.com/pathfinder-society-scenario-7-22-the-handmaiden-s-gaze/
+- [ ] Pathfinder Society: Season 1 (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Quest #1: The Sandstone Secret © 2019, Paizo Inc.; Author: Linda Zayas-Palmer.
+  - We print: Pathfinder Society Quest #2: Unforgiving Fire © 2019, Paizo Inc.; Author: Leo Glass.
+  - We print: Pathfinder Society Quest #3: Grehunde's Gorget © 2019, Paizo Inc.; Author: Kate Baker.
+  - We print: Pathfinder Society Quest #4: Port Peril Pub Crawl © 2019, Paizo Inc.; Author: James Case.
+  - We print: Pathfinder Society Quest #5: The Dragon Who Stole Evoking Day © 2019, Paizo Inc.; Author: Luis Loza.
+  - We print: Pathfinder Society Quest #6: Archaeology in Aspenthar © 2020, Paizo Inc.; Author: Quinn Murphy.
+  - We print: Pathfinder Society Quest #7: A Curious Claim © 2020, Paizo Inc.; Author: Dennis Muldoon.
+  - We print: Pathfinder Society Scenario #1-00: Origin of the Open Road © 2019, Paizo Inc.; Author: Ron Lundeen.
+  - We print: Pathfinder Society Scenario #1-01: The Absalom Initiation © 2019, Paizo Inc.; Author: Lyz Liddell.
+  - We print: Pathfinder Society Scenario #1-02: The Mosquito Witch © 2019, Paizo Inc.; Author: Eleanor Ferron.
+  - We print: Pathfinder Society Scenario #1-03: Escaping the Grave © 2019, Paizo Inc.; Author: Adrian Ng.
+  - We print: Pathfinder Society Scenario #1-04: Bandits of Immenwood © 2019, Paizo Inc.; Author: Scott D. Young.
+  - We print: Pathfinder Society Scenario #1-05: Trailblazers' Bounty © 2019, Paizo Inc.; Author: Tineke Bolleman.
+  - We print: Pathfinder Society Scenario #1-06: Lost on the Spirit Road © 2019, Paizo Inc.; Author: Christopher Wasko.
+  - We print: Pathfinder Society Scenario #1-07: Flooded King's Court © 2019, Paizo Inc.; Author: Brian Duckwitz.
+  - We print: Pathfinder Society Scenario #1-08: Revolutiuon on the Riverside © 2019, Paizo Inc.; Author: Kalervo Oikarinen.
+  - We print: Pathfinder Society Scenario #1-09: Star-Crossed Voyages © 2019, Paizo Inc.; Author: Lu Pellazar.
+  - We print: Pathfinder Society Scenario #1-10: Tarnbreaker's Trail © 2019, Paizo Inc.; Author: Steven Hammond.
+  - We print: Pathfinder Society Scenario #1-11: Flames of Rebellion © 2019, Paizo Inc.; Author: Michael Sayre.
+  - We print: Pathfinder Society Scenario #1-12: The Burden of Envy © 2020, Paizo Inc.; Author: Lysle Kapp.
+  - We print: Pathfinder Society Scenario #1-13: Devil at the Crossroads © 2020, Paizo Inc.; Author: Jenny Jarzabski.
+  - We print: Pathfinder Society Scenario #1-14: Lions of Katapesh © 2020, Paizo Inc.; Author: Adam Meyers.
+  - We print: Pathfinder Society Scenario #1-15: The Blooming Catastrophe © 2020, Paizo Inc.; Author: Mikhail Rekun.
+  - We print: Pathfinder Society Scenario #1-16: The Perennial Crown Part 1, Opal of Bhopan © 2020, Paizo Inc.; Author: Thilo Graf.
+  - We print: Pathfinder Society Scenario #1-17: The Perennial Crown Part 2, The Thorned Monarch © 2020, Paizo Inc.; Author: Alex Augunas.
+  - We print: Pathfinder Society Scenario #1-18: Lodge of the Living God © 2020, Paizo Inc.; Author: Alex Greenshields.
+  - We print: Pathfinder Society Scenario #1-19: Iolite Squad Alpha © 2020, Paizo Inc.; Author: Mike Kimmel.
+  - We print: Pathfinder Society Scenario #1-20: The Lost Legend © 2020, Paizo Inc.; Author: Chris Sims.
+  - We print: Pathfinder Society Scenario #1-21: Mistress of the Maze © 2020, Paizo Inc.; Author: Christen N. Sowards.
+  - We print: Pathfinder Society Scenario #1-22: Doom of Cassomir © 2020, Paizo Inc.; Author: Calder CaDavid.
+  - We print: Pathfinder Society Scenario #1-23: The Star-Crossed Court © 2020, Paizo Inc.; Author: Alex Riggs.
+  - We print: Pathfinder Society Scenario #1-24: Lightning Strikes, Stars Fall © 2020, Paizo Inc.; Author: Vanessa Hoskins.
+  - We print: Pathfinder Society Scenario #1-25: Grim Symphony © 2020, Paizo Inc.; Author: Eleanor Ferron.
+  - From: The season's notices, from pf2e
+  - Note: The game data doesn't say which adventure of the season, so all 33 are credited
+- [ ] Pathfinder Society Scenario #7-21: The Home of Empty Breath (pf2e) — used by field-guide, turnkeeper
+  - We print: Pathfinder Society Scenario #7-21: The Home of Empty Breath © 2026, Paizo Inc.; Author: Carlos Cabrera.
+  - From: https://store.paizo.com/pathfinder-society-scenario-7-21-the-home-of-empty-breath/
+- [ ] Starfinder Absalom Station (sf2e) — used by chronicle-keeper, field-guide, pawn-shop, turnkeeper
   - We print: Starfinder Absalom Station © 2026, Paizo Inc.; Authors: Jenny Jarzabski, James Beck, Rigby Bendele, and et al..
   - From: https://www.drivethrurpg.com/en/product/582489/starfinder-absalom-station-center-of-the-galaxy
   - Note: From the DriveThruRPG product page, year from its catalog date; check against the book's notice. The page lists only these names and "et al."
-- [ ] Starfinder Secrets of the Swarm Adventure Path (sf2e) — used by chronicle-keeper
+- [ ] Starfinder Alien Core (sf2e) — used by field-guide, turnkeeper
+  - We print: Starfinder Alien Core © 2025, Paizo Inc.; Authors: Kate Baker, Lau Bannenberg, Rigby Bendele, Vishesh Bhartiya, Joseph Blomquist, Jeremy Blum, Tineke Bolleman, Brent Bowser, Michael Bramnik, Patrick Brennan, Charlie Brooks, Jessica Catalan, Brite Cheney, Jeremy Corff, Caryn DiMarco, Anthony Dollinger, Steve Fidler, Kim Frandsen, Basheer Ghouse, Sen H.H.S., Katrina Hennessy, Thurston Hillman, Joan Hong, Jenny Jarzabski, Sara Jeffers, Mikko Kallio, Lysle Kapp, Mike Kimmel, Dustin Knight, Cole Kronewitter, Letterio Mammoliti, Randal Meyer, Jacob W. Michaels, Matt Morris, Dennis Muldoon, Quinn Murphy, Elizabeth V Nold, Chesley Oxendine, Emily Parks, Glen Parnell, Randy Price, Kyle T. Raes, Jessica Redekop, Erin Roberts, James Rodehaver, David N. Ross, Pidj Sorensen, Joel Southall, Kendra Leigh Speedling, Drew Taylor, Sam W Tennyson, Jalen Todd, Ruvaid Virk, Viditya Voleti, Christopher Wasko, Nicholas Wasko, Jackson Wery, Shan Wolf, Basil Wright, Andrew Geels, and Skylar-James Wall.
+  - From: https://starfinderwiki.com/wiki/Alien_Core
+- [ ] Starfinder Galactic Ancestries (sf2e) — used by field-guide, pawn-shop
+  - We print: Starfinder Galactic Ancestries © 2026, Paizo Inc.; Authors: Kate Baker, Rigby Bendele, Brent Bowser, Michael Bramnik, Jessica Catalan, John Compton, John Curtin, Anthony Dollinger, Ivis K. Flanagan, John Godek III, Thurston Hillman, Mike Kimmel, Dustin Knight, Derry Lutrell, Jenny Jarzabski, Linda Zayas-Palmer, Jessica Redekop, Tony Saunders, Abbey Schnell, and Sam W Tennyson.
+  - From: https://store.paizo.com/starfinder-galactic-ancestries-pdf/
+- [ ] Starfinder Galaxy Guide (sf2e) — used by field-guide
+  - We print: Starfinder Galaxy Guide © 2025, Paizo Inc.; Authors: Kate Baker, Rigby Bendele, Joseph Blomquist, Jessica Catalan, John Compton, Anthony Dollinger, Alexi Greer, Sen H.H.S., Thurston Hillman, Jenny Jarzabski, Mike Kimmel, Dustin Knight, Dennis Muldoon, Quinn Murphy, Emily Parks, Letterio Mammoliti, and Kendra Leigh Speedling.
+  - From: https://store.paizo.com/starfinder-2e-galaxy-guide-pdf/
+- [ ] Starfinder GM Core (sf2e) — used by field-guide, turnkeeper
+  - We print: Starfinder GM Core © 2025, Paizo Inc.; Authors: Jessica Catalan, Thurston Hillman, Jenny Jarzabski, Mike Kimmel, and Dustin Knight.
+  - From: https://store.paizo.com/starfinder-2e-gm-core-pdf/
+- [ ] Starfinder Secrets of the Swarm Adventure Path (sf2e) — used by chronicle-keeper, field-guide, pawn-shop, turnkeeper
   - We print: Starfinder Secrets of the Swarm Adventure Path © 2026, Paizo Inc.; Authors: Kate Baker, Joan Hong, Letterio Mammoliti, Matt Morris, Dennis Muldoon, Emily Parks, and Sam W Tennyson.
   - From: https://www.drivethrurpg.com/en/product/582162/starfinder-secrets-of-the-swarm-adventure-path
   - Note: From the DriveThruRPG product page, year from its catalog date; check against the book's notice.
-- [ ] Starfinder Society Scenario #1-05: Sloughscar Summit (sf2e) — used by chronicle-keeper
+- [ ] Starfinder Society Guide (sf2e) — used by field-guide
+  - We print: Starfinder Society Guide to Organized Play © 2021, Paizo Inc.; Authors: John Compton, Thurston Hillman, Jenny Jarzabski, Alex Speidel, Tonya Woldridge, and Linda Zayas-Palmer.
+  - From: https://lorespire.paizo.com
+  - Note: As the guide's own license page credits it
+- [ ] Starfinder Society Scenario #1-05: Sloughscar Summit (sf2e) — used by chronicle-keeper, field-guide, pawn-shop, turnkeeper
   - We print: Starfinder Society Scenario #1-05: Sloughscar Summit © 2025, Paizo Inc.; Author: Lysle Kapp.
   - From: https://paizo.com/starfinder-society-scenario-1-05-sloughscar-summit/
   - Note: From Scrollkeeper's metadata, year from the neighboring scenarios; check against the book's notice.
-- [ ] Starfinder Society Scenario #1-06: Magic in the Mist (sf2e) — used by chronicle-keeper
+- [ ] Starfinder Society Scenario #1-06: Magic in the Mist (sf2e) — used by chronicle-keeper, field-guide, pawn-shop, turnkeeper
   - We print: Starfinder Society Scenario #1-06: Magic in the Mist © 2025, Paizo Inc.; Author: Scott D. Young.
   - From: https://paizo.com/starfinder-society-scenario-1-06-magic-in-the-mist/
   - Note: From Scrollkeeper's metadata, year from the neighboring scenarios; check against the book's notice.
-- [ ] Starfinder Society Scenario #1-15: Ruins of the World Soul (sf2e) — used by chronicle-keeper
+- [ ] Starfinder Society Scenario #1-15: Ruins of the World Soul (sf2e) — used by chronicle-keeper, field-guide, pawn-shop, turnkeeper
   - We print: Starfinder Society Scenario #1-15: Ruins of the World Soul © 2026, Paizo Inc.; Author: David N. Ross.
   - From: https://paizo.com/starfinder-society-scenario-1-15-ruins-of-the-world-soul/
   - Note: From Scrollkeeper's metadata, year from the neighboring scenarios; check against the book's notice.
+- [ ] Starfinder Society Scenario #2-01: The First Cut (sf2e) — used by field-guide, pawn-shop, turnkeeper
+  - We print: Starfinder Society Scenario #2-01: The First Cut © 2026, Paizo Inc.; Author: Matt Duval.
+  - From: https://store.paizo.com/starfinder-society-scenario-2-01-the-first-cut/

@@ -6,7 +6,8 @@
   gap lacks. `includes` holds earlier works' notices (R1.4); an entry with only `includes` is a collection, credited
   by its parts alone (R1.7). `verified` is false for unchecked facts.
 - `SourceCatalog`: the bundled `Resources/source-catalog.json`, looked up by `SourceTitle.key` over titles and
-  aliases; refuses a title listed twice.
+  aliases; refuses a title listed twice, unless the two are one book's printings under the ORC License and the OGL.
+  `entries(for:)` returns both, `entry(for:)` the first.
 - `SourceTally`: titles and counts, read and written as `title<TAB>count` lines.
 - `NoticeWriter`: fills `Resources/orc-notice.md` and `Resources/open-game-license.md` (taken from pf2e's files,
   without their notices) and writes them to a folder; throws `AttributionError.unattributedSources` with every

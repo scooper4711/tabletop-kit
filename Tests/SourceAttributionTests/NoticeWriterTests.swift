@@ -53,6 +53,13 @@ struct NoticeWriterTests {
         #expect(files.map(\.name) == ["ORC License.md", "Open Game License.md"])
     }
 
+    @Test func aBookPrintedUnderBothLicensesIsInBothNotices() throws {
+        let printings = try SourceCatalog(entries: [quoted("Guns & Gears", .ogl), quoted("Guns & Gears", .orc)])
+        let files = try NoticeWriter.notices(for: tally("Guns & Gears"), catalog: printings)
+        #expect(files.map(\.name) == ["ORC License.md", "Open Game License.md"])
+        for file in files { #expect(file.text.contains("* Guns & Gears © 2024, Paizo Inc.; Author: Someone.")) }
+    }
+
     @Test func everySourceThatCantBeAttributedIsListedAtOnce() throws {
         let sources = tally("Monster Core", "Unknown Book", "New Book", "Foundry Only")
         #expect(throws: AttributionError.unattributedSources([
@@ -78,11 +85,22 @@ struct NoticeWriterTests {
     @Test func errorsDescribeTheOperationAndEveryProblem() {
         let error = AttributionError.unattributedSources([.init(title: "New Book", reason: "not in the catalog")])
         #expect(error.description.hasPrefix("Writing the attribution notices failed: 1 sources"))
-        #expect(error.description.hasSuffix("\n  New Book: not in the catalog"))
+        #expect(error.description.contains("\n  New Book: not in the catalog\n"))
+        let incomplete = AttributionError.unattributedSources([.init(title: "New Book", reason: "lacks its year")])
+        #expect(incomplete.description.hasSuffix("\n  New Book: lacks its year"))
         #expect(AttributionError.duplicateTitles(["A", "B"]).description.hasSuffix("twice: A; B"))
         #expect(AttributionError.unreadableCatalog("x.json", "bad").description
             == "Reading the source catalog x.json failed: bad")
         #expect(AttributionError.malformedTally(line: 3, "z").description.contains("line 3"))
+    }
+
+    @Test func anUnknownBooksErrorHoldsWhatToAddAndWhere() throws {
+        let title = #"The "New" Book"#
+        let text = AttributionError.unattributedSources([.init(title: title, reason: "not in the catalog")]).description
+        #expect(text.contains("Sources/SourceAttribution/Resources/source-catalog.json"))
+        let start = try #require(text.firstIndex(of: "{"))
+        let entry = try JSONDecoder().decode([String: String].self, from: Data(text[start...].utf8))
+        #expect(entry["title"] == title)
     }
 }
 

@@ -12,7 +12,8 @@ Issue: tabletop-kit#94. The apps adopt it in chronicle-keeper#31, pawn-shop#93, 
 - R1.2 It writes `ORC License.md` (the ORC notice, an attribution notice listing every ORC source used, the reserved
   material and expressly designated material sections) and `Open Game License.md` (the OGL 1.0a text and a
   Section 15 with the OGL's own notice and every OGL source used).
-- R1.3 Each source used appears in exactly one notice; a notice no source needs isn't written, and a stale one is
+- R1.3 Each source used appears in the notice of its license, and in both when it was printed under both, since the
+  data doesn't say which printing it used; a notice no source needs isn't written, and a stale one is
   removed.
 - R1.4 An OGL source's own Section 15 entries for earlier works (such as Tome of Horrors creatures) are repeated,
   once each.
@@ -27,11 +28,13 @@ Issue: tabletop-kit#94. The apps adopt it in chronicle-keeper#31, pawn-shop#93, 
 - R2.2 Titles match whatever their case, spacing, punctuation, accents or "&".
 - R2.3 Every complete entry says where its facts came from. Facts not taken from the book's own notice are marked
   unverified until checked.
-- R2.4 Attribution facts are never generated: they come from the book's notice, pf2e's notices, or the Paizo
-  product page (as Scrollkeeper reads it).
+- R2.4 Attribution facts are never generated: they come from the book's notice, pf2e's notices, or Paizo's product
+  page or blog post. Where those name no author, PathfinderWiki or StarfinderWiki does, unverified.
+- R2.5 The license is the one the game data gives the book's records, unless the book's own notice says otherwise.
 
 ## R3 Gaps
 - R3.1 An import fails, listing every problem source at once, when a source isn't in the catalog, lacks facts, or is
-  covered by neither license. Unknown sources never ship silently.
+  covered by neither license. Unknown sources never ship silently: the error holds an entry to fill in for each, and
+  names the catalog's file.
 - R3.2 `docs/source-attribution-gaps.md` lists what's missing and which apps use it, generated from the catalog and
   each app's source list (`docs/source-usage/<app>.txt`), and a test keeps it current.
