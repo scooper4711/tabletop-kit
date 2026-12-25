@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `StatNote.following(_:)`: the note after a stat, in one pair of parentheses whether or not the data brings its own
 - `RulesTextConverter(localizer:embedsFrom:)` prints the entries a text embeds (`@Embed`), which were dropped before.
   `takeEmbeddedBooks()` names their books, which need a credit too, and `leftOutEmbeds` what couldn't be printed
 - `EmbedRequest` reads an embed's link and options, and takes an embed out of the paragraph it is alone in
@@ -31,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Field Guide and Turnkeeper show the kit's own text when a PDF can't be opened, not the system's general one
 - `NoticeWriter` lists a credit once when a book has it itself and a collection holds the very same one. An app's OGL
   notice gets shorter at its next import; no credit is lost
+- A battle card's note after AC or HP, such as (22 with shed scales), no longer stands in two pairs of parentheses
 
 ## [1.65.0] - 2026-12-25
 

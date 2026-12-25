@@ -93,7 +93,7 @@ struct CardLineBuilder {
 
     func defenseLines() -> [CardLine] {
         var line: [CardSegment] = [.bold("AC "), .value(presenter.armorClass, signed: false)]
-        line += parenthesized(creature.defenses.armorClassDetails)
+        line += note(creature.defenses.armorClassDetails)
         if creature.kind != .hazard || creature.defenses.fortitude != 0 {
             line += [.text("; "), .bold("Fort "), .value(presenter.fortitude, signed: true),
                      .text(", "), .bold("Ref "), .value(presenter.reflex, signed: true),
@@ -109,7 +109,7 @@ struct CardLineBuilder {
         if creature.kind == .character && defenses.hitPoints == 0 { return [] }
         let hardness: [CardSegment] = defenses.hardness > 0 ? [.bold("Hardness "), .text("\(defenses.hardness), ")] : []
         return hardness + [.bold("HP "), .value(presenter.maxHitPoints, signed: false)]
-            + parenthesized(defenses.hitPointDetails)
+            + note(defenses.hitPointDetails)
     }
 
     func immunityLines() -> [CardLine] {
@@ -258,9 +258,10 @@ struct CardLineBuilder {
         return (words.dropLast() + [last.uppercased()]).joined(separator: " ")
     }
 
-    /// " (text)", or nothing when the text is empty.
-    private func parenthesized(_ text: String) -> [CardSegment] {
-        text.isEmpty ? [] : [.text(" (\(text))")]
+    /// The note after a number in one pair of parentheses, or nothing when there is none.
+    private func note(_ details: String) -> [CardSegment] {
+        let note = StatNote.following(details)
+        return note.isEmpty ? [] : [.text(note)]
     }
 
     func joined(_ groups: [[CardSegment]], separator: String = ", ") -> [CardSegment] {
