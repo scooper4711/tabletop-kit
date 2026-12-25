@@ -19,6 +19,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and a fingerprint made of it, changes with this version. Their books count in `ImportReport.sourceCounts`, and
   `import-report.md` lists the embeds left out
 
+### Fixed
+
+- An item deck sold as pictures whose card names can't be read is no longer recorded as read without any items. Reading
+  such a deck again no longer takes away the items the library has, with their notes. `PawnExtractor.extract(from:)` now
+  throws `PawnExtractionError.namesUnreadable`, nothing is changed, and the deck can be added again (#168)
+- Field Guide and Turnkeeper show the kit's own text when a PDF can't be opened, not the system's general one
+
 ## [1.65.0] - 2026-12-25
 
 ### Added

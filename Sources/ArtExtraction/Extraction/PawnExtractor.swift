@@ -56,14 +56,20 @@ public struct ExtractionResult: Sendable {
     public var unreadablePages: [Int] = []
 }
 
-public enum PawnExtractionError: Error, Equatable, CustomStringConvertible {
+public enum PawnExtractionError: LocalizedError, Equatable, CustomStringConvertible {
     case unreadable(String)
+    /// Not one card's name could be read in the image deck with this title, so its items can't be told apart (#168).
+    case namesUnreadable(String)
 
     public var description: String {
         switch self {
         case .unreadable(let file): "Pawn extraction failed: \(file) could not be opened as a PDF"
+        case .namesUnreadable(let deck):
+            "The names on the cards of \(deck) could not be read. Nothing was changed; try adding it again"
         }
     }
+
+    public var errorDescription: String? { description }
 }
 
 /// Finds the pawns and round tokens in a Paizo pawn or token PDF, with their names, sizes and backs.
@@ -86,13 +92,26 @@ public enum PawnExtractor {
     }
 
     /// The pawns in a pawn or token PDF, the creatures in a deck of Battle Cards, or the items in an item deck.
+    ///
+    /// - Throws: `PawnExtractionError`, before a library stores anything: a PDF that doesn't open, or an image deck
+    ///   whose items have no readable name between them.
     public static func extract(from url: URL) throws -> ExtractionResult {
-        if let deck = ImageDeck.containing(url) { return ImageDeckExtractor.extract(from: deck) }
+        if let deck = ImageDeck.containing(url) { return try items(in: deck) }
         if let deck = CardDeck.containing(url) { return try CardExtractor.extract(from: deck) }
         guard let document = PDFDocument(url: url), let first = document.page(at: 0)?.pageRef,
               let cgDocument = first.document
         else { throw PawnExtractionError.unreadable(url.lastPathComponent) }
         return extract(from: cgDocument, labels: PDFKitLabelReader(document: document))
+    }
+
+    /// An image deck's items. When none has a name, text recognition failed: libraries leave out nameless items, so
+    /// they would record the deck as read without any, and drop the ones an earlier reading found (#168).
+    private static func items(in deck: ImageDeck) throws -> ExtractionResult {
+        let result = ImageDeckExtractor.extract(from: deck)
+        guard result.pawns.isEmpty || result.pawns.contains(where: { !$0.name.isEmpty }) else {
+            throw PawnExtractionError.namesUnreadable(deck.title)
+        }
+        return result
     }
 
     package static func extract(from document: CGPDFDocument, labels: LabelReader) -> ExtractionResult {
