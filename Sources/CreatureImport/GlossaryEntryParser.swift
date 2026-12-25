@@ -4,6 +4,12 @@ import Foundation
 /// Turns a linked Foundry document or trait into a glossary entry.
 struct GlossaryEntryParser {
     var text: RulesTextConverter
+    /// The books of the entries that a glossary entry's text embeds, by the glossary entry's ID.
+    private(set) var embeddedBooks: [String: Set<String>] = [:]
+
+    init(text: RulesTextConverter) {
+        self.text = text
+    }
 
     private var links: LinkResolver { text.links }
 
@@ -22,6 +28,7 @@ struct GlossaryEntryParser {
         let description = system[path: "description.value"].string
         let details = document["type"].string == "spell" ? SpellDetails.markup(system) : ""
         let body = text.convert(description, values: .level(level)).markup
+        embeddedBooks[id] = text.takeEmbeddedBooks()
         let markup = [details, body].filter { !$0.isEmpty }.joined(separator: "\n---\n")
         var entry = GlossaryEntry(id: id, name: document["name"].string,
                                   category: Self.category(document, id: id, level: level), text: RulesText(markup))

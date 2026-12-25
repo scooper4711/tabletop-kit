@@ -9,9 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `RulesTextConverter(localizer:embedsFrom:)` prints the entries a text embeds (`@Embed`), which were dropped before.
+  `takeEmbeddedBooks()` names their books, which need a credit too, and `leftOutEmbeds` what couldn't be printed
+- `EmbedRequest` reads an embed's link and options, and takes an embed out of the paragraph it is alone in
 - When some of the photos or files chosen for a document can't be read, such as a photo that is still in iCloud,
   `documentCapture` asks whether to keep the other pages, and says so when none can be read. It used to leave them out
   without a word (#185)
+
+### Changed
+
+- `BestiaryImporter` prints embedded entries as well, so some glossary entries have text they lacked: an app's import,
+  and a fingerprint made of it, changes with this version. Their books count in `ImportReport.sourceCounts`, and
+  `import-report.md` lists the embeds left out
 
 ### Fixed
 

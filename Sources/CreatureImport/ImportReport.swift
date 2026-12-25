@@ -15,6 +15,8 @@ public struct ImportReport: Sendable {
     public var unsourcedCount = 0
     /// Enricher name → how often it could not be converted.
     public var unparsedEnrichers: [String: Int] = [:]
+    /// Link of an embed whose text was left out, with the reason → how often.
+    public var leftOutEmbeds: [String: Int] = [:]
 
     public init() {}
 
@@ -23,14 +25,23 @@ public struct ImportReport: Sendable {
         lines += packTable(creatures)
         lines += ["", "## Enrichers left as plain text", ""]
         lines += unparsedEnrichers.sorted { $0.key < $1.key }.map { "- @\($0.key): \($0.value)" }
+        if !leftOutEmbeds.isEmpty {
+            lines += ["", "## Embedded entries left out", ""]
+            lines += leftOutEmbeds.sorted { $0.key < $1.key }.map { "- \($0.key): \($0.value)" }
+        }
         return lines.joined(separator: "\n") + "\n"
     }
 
-    /// Counts a creature under its book, and once under each other book its own items name.
-    mutating func count(_ creature: Creature, from document: JSONValue) {
-        count(source: creature.source.title)
-        let titles = Set(document["items"].array.map { $0[path: "system.publication.title"].string })
-        for title in titles where title != creature.source.title && !title.isEmpty { count(source: title) }
+    /// Counts a creature under its book, and once under each other book its own items name or its texts embed.
+    mutating func count(_ creature: Creature, from document: JSONValue, embedding books: Set<String> = []) {
+        let titles = document["items"].array.map { $0[path: "system.publication.title"].string }
+        count(source: creature.source.title, embedding: books.union(titles.filter { !$0.isEmpty }))
+    }
+
+    /// Counts one imported record under its book, and once under each other book whose entries its text embeds.
+    mutating func count(source title: String, embedding books: Set<String>) {
+        count(source: title)
+        for book in books where book != title { count(source: book) }
     }
 
     /// Counts one imported record under its book.
