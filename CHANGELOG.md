@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `SourceCatalog` credits every book Field Guide, Turnkeeper and Pawn Shop take rules from: 69 more, with the other
+  titles the game data uses for them
+- `SourceCatalog.entries(for:)`: a book printed under the ORC License and the OGL has an entry for each, and
+  `NoticeWriter` names it in both notices
+
+### Changed
+
+- When the catalog lacks a book, the import's error holds an entry to fill in and names the file it goes into
+- Rage of Elements is credited under the OGL, and five adventures under the ORC License, as the game data says
+
 ## [1.64.2] - 2026-12-25
 
 ### Fixed
