@@ -28,6 +28,19 @@ public enum KeptPasswordError: Error, Equatable, LocalizedError {
     }
 }
 
+/// Thrown by an attempt of `KeptPassword.signIn(with:)` whose password never left the device, as when it is offline
+/// (#295). It isn't counted as sent, and the caller gets `reason`.
+///
+/// Only the app can tell. An attempt of several requests may have sent the password before a later one failed, and
+/// `URLError.networkConnectionLost` or a timeout can come after the password went out: throw those as they are.
+public struct PasswordNotSent: Error {
+    public let reason: any Error
+
+    public init(because reason: any Error) {
+        self.reason = reason
+    }
+}
+
 /// The only way an app sends the password it keeps for an account (#262). Once the service has refused it, it isn't
 /// sent again by itself, also not at the next launch: a row of refused sign-ins could lock the account.
 ///
@@ -72,8 +85,9 @@ public actor KeptPassword {
     ///
     /// - Parameter attempt: sends the credentials and says what the service answered. Whatever it throws counts as
     ///   sent without an answer, a cancellation too: load the sign-in page before, so a failure there doesn't count.
-    /// - Throws: `KeptPasswordError`; what `attempt` threw; or `CancellationError`, also when the user signed in or
-    ///   out meanwhile.
+    ///   Only `PasswordNotSent` doesn't count.
+    /// - Throws: `KeptPasswordError`; what `attempt` threw, or the reason in its `PasswordNotSent`; or
+    ///   `CancellationError`, also when the user signed in or out meanwhile.
     public func signIn(with attempt: @Sendable (Credentials) async throws -> SignInAnswer) async throws {
         while isSigningIn {
             switch await answerUnderWay() {
@@ -121,11 +135,19 @@ public actor KeptPassword {
         _ kept: KeptCredentials, with attempt: @Sendable (Credentials) async throws -> SignInAnswer
     ) async throws {
         let started = generation
+        let unansweredBefore = unanswered
         var answer: SignInAnswer?
         isSigningIn = true
         unanswered += 1
         defer { finish(with: answer) }
-        let received = try await attempt(kept.credentials)
+        let received: SignInAnswer
+        do {
+            received = try await attempt(kept.credentials)
+        } catch let unsent as PasswordNotSent {
+            // The user may have pressed a button or signed in meanwhile, which lowered the count already.
+            unanswered = min(unanswered, unansweredBefore)
+            throw unsent.reason
+        }
         guard generation == started else { throw CancellationError() }
         answer = received
         unanswered = 0
