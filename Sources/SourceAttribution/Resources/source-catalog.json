@@ -5960,6 +5960,10 @@
   },
   {
     "title": "Starfinder Alien Core",
+    "aliases": [
+      "Starfinder PAlien Core",
+      "Starfinder Monster Core"
+    ],
     "game": "sf2e",
     "license": "orc",
     "year": 2025,
@@ -6034,6 +6038,16 @@
     ],
     "reference": "https://starfinderwiki.com/wiki/Alien_Core",
     "verified": false
+  },
+  {
+    "title": "Starfinder Field Test #5",
+    "game": "sf2e",
+    "license": "orc",
+    "year": 2024,
+    "publisher": "Paizo Inc.",
+    "notice": "Starfinder Field Test #5 © 2024 Paizo Inc. Authors: Jessica Catalan, Thurston Hillman, Jenny Jarzabski, Mike Kimmel, and Dustin Knight.",
+    "reference": "https://downloads.paizo.com/240508_Starfinder_FieldTest_5.pdf",
+    "verified": true
   },
   {
     "title": "Starfinder Galactic Ancestries",

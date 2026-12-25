@@ -452,3 +452,6 @@ Starfinder Tech Core	1048
 Tales From the Vast	96
 Tales from the Vast	1
 The Dead God's Hand	60
+Starfinder Field Test #5	12
+Starfinder PAlien Core	1
+Starfinder Monster Core	2

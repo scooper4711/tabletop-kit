@@ -72,6 +72,34 @@ struct NoticeWriterTests {
         }
     }
 
+    @Test func aCreditMayBeAsLongAsTheLimitAndNoLonger() throws {
+        func notices(_ change: (inout CatalogEntry, String) -> Void, length: Int) throws -> [NoticeFile] {
+            var book = quoted("Large Book", .ogl)
+            change(&book, String(repeating: "x", count: length))
+            return try NoticeWriter.notices(for: tally("Large Book"), catalog: SourceCatalog(entries: [book]))
+        }
+        let limit = NoticeWriter.longestCredit
+        let tooLong = AttributionError.unattributedSources([
+            .init(title: "Large Book", reason: "the catalog holds a credit of 2001 characters for it, more than 2000")
+        ])
+        let places: [(inout CatalogEntry, String) -> Void] = [{ $0.notice = $1 }, { $0.includes = [$1] }]
+        for place in places {
+            #expect(try notices(place, length: limit).count == 1)
+            #expect(throws: tooLong) { try notices(place, length: limit + 1) }
+        }
+    }
+
+    @Test func aFailedImportLeavesTheEarlierNotices() throws {
+        let folder = temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let written = try NoticeWriter.write(for: tally("Monster Core"), catalog: catalog, to: folder)
+        let earlier = try written.map { try Data(contentsOf: $0) }
+        #expect(throws: AttributionError.self) {
+            try NoticeWriter.write(for: tally("Bestiary", "Unknown Book"), catalog: catalog, to: folder)
+        }
+        #expect(try written.map { try Data(contentsOf: $0) } == earlier)
+    }
+
     @Test func writingReplacesANoticeTheSourcesNoLongerNeed() throws {
         let folder = temporaryFolder()
         defer { try? FileManager.default.removeItem(at: folder) }
