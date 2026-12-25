@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.66.0] - 2026-12-25
+
 ### Added
 
 - `StatNote.following(_:)`: the note after a stat, in one pair of parentheses whether or not the data brings its own
@@ -33,6 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `NoticeWriter` lists a credit once when a book has it itself and a collection holds the very same one. An app's OGL
   notice gets shorter at its next import; no credit is lost
 - A battle card's note after AC or HP, such as (22 with shed scales), no longer stands in two pairs of parentheses
+
+[1.66.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.66.0
 
 ## [1.65.0] - 2026-12-25
 
