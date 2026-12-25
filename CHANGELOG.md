@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.65.0] - 2026-12-25
+
 ### Added
 
 - `PasswordNotSent`: an attempt of `KeptPassword.signIn(with:)` throws it when the password never left the device, as when it is offline. Such a try no longer uses up one of the two an app has before the user must press a button. An app that doesn't throw it keeps the count it had (#295)
@@ -23,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `NoticeWriter` stops with an error when a book's credit has more than 2,000 characters, and leaves the earlier files
 - When the catalog lacks a book, the import's error holds an entry to fill in and names the file it goes into
 - Rage of Elements is credited under the OGL, and five adventures under the ORC License, as the game data says
+
+[1.65.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.65.0
 
 ## [1.64.2] - 2026-12-25
 
