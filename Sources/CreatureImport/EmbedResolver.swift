@@ -2,7 +2,8 @@ import Bestiary
 import Foundation
 
 /// Finds the entries that texts embed, and remembers what it handed out and what it couldn't: the books, so that no
-/// embedded text ships without its credit, and the embeds left out, for the import report.
+/// embedded text ships without its credit, and the embeds left out, for the import report. Copies of a converter share
+/// one resolver, so they must not convert at the same time.
 final class EmbedResolver {
     private let compendium: CompendiumIndex
     /// The entries whose text is being converted, the outermost first.
