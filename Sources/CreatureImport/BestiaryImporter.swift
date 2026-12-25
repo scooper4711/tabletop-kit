@@ -42,6 +42,7 @@ public struct BestiaryImporter {
         var glossaryParser = GlossaryEntryParser(text: text)
         let glossary = GlossaryBuilder.entries(parser: &glossaryParser)
         report.glossaryCount = glossary.count
+        for entry in glossary { report.count(source: links.bookTitle(of: entry.id)) }
         PlayerCompendium.addTraits(of: glossary, to: &glossaryIndex)
         report.glossaryNameCount = glossaryIndex.count
         let unparsed = glossaryParser.text.unparsedEnrichers
@@ -68,6 +69,7 @@ public struct BestiaryImporter {
                 // from its folder: The Fall of Plaguestone's is `fall-of-plaguestone-bestiary`.
                 if let creature = parser.creature(from: document, game: pack.game, pack: pack.compendiumName) {
                     creatures.append(creature)
+                    report.count(creature, from: document)
                 }
             }
         }

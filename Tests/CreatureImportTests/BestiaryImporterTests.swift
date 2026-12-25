@@ -37,6 +37,9 @@ struct BestiaryImporterTests {
                                                 outputDirectory: output, configurationDirectory: folder)
         let report = try BestiaryImporter(configuration: configuration).run()
         #expect(report.creatureCount == 1)
+        let books = report.sourceCounts
+        #expect(books["Pathfinder Core Rulebook"] == 1, "a feat's, which no creature comes from")
+        #expect(books.values.reduce(0, +) + report.unsourcedCount >= report.creatureCount + report.glossaryCount)
 
         let bestiary = try BestiaryStore(generatedDirectory: output)
         let entry = try #require(bestiary.index.entries.first)
@@ -46,5 +49,21 @@ struct BestiaryImporterTests {
         #expect(!bestiary.conditions.isEmpty)
         #expect(bestiary.artOverrides == ["Goblin Warrior": "GOBLIN, WARRIOR"])
         #expect(FileManager.default.fileExists(atPath: output.appendingPathComponent("import-report.md").path))
+    }
+
+    @Test("A creature counts under its book and once under each other book its own items name")
+    func countsTheItemsBooks() {
+        func record(_ title: String) -> JSONValue {
+            .object(["system": .object(["publication": .object(["title": .string(title)])])])
+        }
+        var zombie = Creature(key: "pf2e.pack.zombie", name: "Zombie", game: .pathfinder)
+        zombie.source.title = "Society Scenario"
+        let items = ["Field Test", "Field Test", "", "Society Scenario", "Player Core"].map(record)
+        var report = ImportReport()
+        report.count(zombie, from: .object(["items": .array(items)]))
+        #expect(report.sourceCounts == ["Society Scenario": 1, "Field Test": 1, "Player Core": 1])
+        zombie.source.title = ""
+        report.count(zombie, from: .object([:]))
+        #expect(report.unsourcedCount == 1)
     }
 }

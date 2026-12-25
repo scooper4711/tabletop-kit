@@ -11,13 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `PasswordNotSent`: an attempt of `KeptPassword.signIn(with:)` throws it when the password never left the device, as when it is offline. Such a try no longer uses up one of the two an app has before the user must press a button. An app that doesn't throw it keeps the count it had (#295)
 - `run-ipad-uitests.sh` lists the steps that took a UI test 20 seconds or longer, after every run: test, step and seconds. `SLOW_STEP_SECONDS` sets another limit. It never changes the run's result. The list goes to the job's log, and a step can name the text a test types, so type made-up text only
-- `SourceCatalog` credits every book Field Guide, Turnkeeper and Pawn Shop take rules from: 69 more, with the other
+- `SourceCatalog` credits every book Field Guide, Turnkeeper and Pawn Shop take rules from: 70 more, with the other
   titles the game data uses for them
 - `SourceCatalog.entries(for:)`: a book printed under the ORC License and the OGL has an entry for each, and
   `NoticeWriter` names it in both notices
+- `BestiaryImporter` reports the books its creatures and glossary entries come from: `ImportReport.sourceCounts`,
+  for a `SourceTally`, and `unsourcedCount` for the ones that name none. `import-report.md` says how many
 
 ### Changed
 
+- `NoticeWriter` stops with an error when a book's credit has more than 2,000 characters, and leaves the earlier files
 - When the catalog lacks a book, the import's error holds an entry to fill in and names the file it goes into
 - Rage of Elements is credited under the OGL, and five adventures under the ORC License, as the game data says
 

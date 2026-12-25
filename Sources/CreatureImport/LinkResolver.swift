@@ -8,6 +8,8 @@ final class LinkResolver {
     let traits: TraitGlossary
     /// A creature's own items that are linked, by glossary ID `<creature key>.<item _id>`.
     private var embedded: [String: JSONValue] = [:]
+    /// The book of the creature each of those belongs to, by the same ID.
+    private var ownerTitles: [String: String] = [:]
     private var pending: Set<String> = []
 
     /// What a glossary ID leads to.
@@ -49,9 +51,10 @@ final class LinkResolver {
     }
 
     /// The ID for a creature's own copy of an item, kept for the glossary.
-    func link(embedded item: JSONValue, owner: String) -> String {
-        let id = "\(owner).\(item["_id"].string)"
+    func link(embedded item: JSONValue, owner: Creature) -> String {
+        let id = "\(owner.key).\(item["_id"].string)"
         embedded[id] = item
+        ownerTitles[id] = owner.source.title
         return recorded(id)
     }
 
@@ -70,6 +73,14 @@ final class LinkResolver {
             return .trait(slug: parts[2], game: traitGame)
         }
         return compendium.document(id).map { .document($0, game: game) } ?? .missing
+    }
+
+    /// The book a glossary entry comes from, as the data titles it; a creature's own item without one comes from the
+    /// creature's. Empty when the data names none, as for a trait.
+    func bookTitle(of id: String) -> String {
+        guard case let .document(document, _) = source(of: id) else { return "" }
+        let title = document[path: "system.publication.title"].string.trimmingCharacters(in: .whitespacesAndNewlines)
+        return title.isEmpty ? ownerTitles[id, default: ""] : title
     }
 
     private func recorded(_ id: String) -> String {

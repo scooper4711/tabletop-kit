@@ -26,7 +26,7 @@ struct CreatureLinker {
         let flagSource = item[path: "flags.core.sourceId"].string
         if let id = links.link(compendium: source.isEmpty ? flagSource : source) { return id }
         guard !item[path: "system.description.value"].string.isEmpty else { return nil }
-        return links.link(embedded: item, owner: owner.key)
+        return links.link(embedded: item, owner: owner)
     }
 
     /// Effects such as "Tangle Spores" lead to the creature's own ability, others to the ability glossary.
@@ -36,7 +36,7 @@ struct CreatureLinker {
             .flatMap { $0[path: "system.attackEffects.value"].strings })
         for slug in slugs.sorted() {
             if let ability = abilities[slug] {
-                add(.effect, ability["name"].string, target: links.link(embedded: ability, owner: creature.key),
+                add(.effect, ability["name"].string, target: links.link(embedded: ability, owner: creature),
                     to: &table)
             } else {
                 let name = Words.label(slug)
