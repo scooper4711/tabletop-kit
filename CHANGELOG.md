@@ -7,9 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.64.2] - 2026-12-25
+
 ### Fixed
 
 - Attribution notices hold only the credit line.
+
+[1.64.2]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.64.2
 
 ## [1.64.1] - 2026-12-25
 
