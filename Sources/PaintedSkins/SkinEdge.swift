@@ -41,7 +41,9 @@ private struct SkinEdgePadding: ViewModifier {
         if let face = skin.face(edge.slot) {
             content
                 .padding(face.edgeInset(forWidth: width))
-                .frame(maxWidth: .infinity, alignment: .leading)
+                // To the top: a child laid out at another height than it reported, as a `LazyVStack` whose estimate was
+                // off, would else be centered, its title in the frame's upper edge (tabletop-kit#137).
+                .frame(maxWidth: .infinity, alignment: .topLeading)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         } else {
             content

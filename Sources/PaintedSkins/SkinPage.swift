@@ -5,7 +5,8 @@ public enum SkinPageBar: Sendable {
     /// The navigation bar, and the Mac's window toolbar, in the skin's bar color.
     case painted
     /// The bar stays clear over the background, in light ink on iOS: a filled one would cover the iPad's large title,
-    /// or a Mac toolbar that spans a column of another look.
+    /// or a Mac toolbar that spans a column of another look. The page takes the color scheme of the skin's background,
+    /// so that the system's own text over it, such as the large title, reads in light mode too.
     case clear
 }
 
@@ -54,6 +55,7 @@ extension EnvironmentValues {
 private struct SkinnedPage: ViewModifier {
     let bar: SkinPageBar
     @Environment(\.skin) private var skin
+    @Environment(\.colorScheme) private var scheme
 
     func body(content: Content) -> some View {
         if skin.id == .flat {
@@ -64,7 +66,9 @@ private struct SkinnedPage: ViewModifier {
                 .background { SkinBackground { Color.clear }.ignoresSafeArea() }
             switch (bar, skin.face(.bar)) {
             case (.painted, let face?): page.paintedBar(face.ground.color)
-            default: page.clearBar()
+            // The page's color scheme too: in light mode iOS would draw the large title black on a dark page
+            // (tabletop-kit#187).
+            default: page.clearBar().environment(\.colorScheme, skin.face(.background)?.colorScheme ?? scheme)
             }
         }
     }

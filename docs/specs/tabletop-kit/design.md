@@ -478,7 +478,8 @@ everything about campaigns and fights stay in Turnkeeper.
   ground's color, which hides the system's selection at the face's corners.
 - `SkinPage.swift` holds the page's helpers (R5a.24). `quiet()` is `skinInk(.secondary)`, `.secondary` in Flat.
   `skinnedPage(bar:)` hides the scroll background and puts `SkinBackground` behind the page; `.painted` fills the
-  navigation bar (the Mac's window toolbar) with the bar face's ground, `.clear` leaves it clear in light ink on iOS.
+  navigation bar (the Mac's window toolbar) with the bar face's ground, `.clear` leaves it clear in light ink on iOS
+  and gives the page the background face's color scheme, or iOS draws the large title black on it in light mode.
   Neither sets a tint, but SwiftUI gives the items of a filled bar with the dark color scheme a light one, and a sheet
   attached to a toolbar item inherits it: Cancel, Done, a link and a switch that is on are white on white. The color
   scheme itself doesn't reach the sheet, so resetting that doesn't help. A sheet attached to the page is fine; one on

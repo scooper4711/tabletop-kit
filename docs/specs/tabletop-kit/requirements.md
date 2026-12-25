@@ -152,7 +152,8 @@ share. It contains no Paizo art or text.
   never shown by an edge. A frame's corners keep their size at any height, its rails repeat rather than stretch, and it
   takes no space. A panel narrower than 480 points has its whole outline, thin, without studs or brackets: by its own
   width, as a Mac's size class is always regular. An app may pad by the edge's insets (`skinEdgePadding`), zero in Flat:
-  the one place where a style moves content.
+  the one place where a style moves content. The content sits at the top of that room, also when it turns out shorter
+  than it reported.
 - R5a.21 A level hangs on a pennant (Parchment) or in a hexagon (Starship); a standing (symbol, number, name, status) on
   a banner or an octagon plate. A standing takes the width it is offered, from 88 to 118 points, and its words shrink
   with it; a row that doesn't fit is the app's to scroll or wrap. A banner's words stay on its cloth, inside its border
