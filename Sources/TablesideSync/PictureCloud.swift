@@ -27,9 +27,8 @@ enum PictureRunOutcome: Equatable, Sendable {
 /// those no art uses any more. It has a library of its own, so that drawing and transfers keep nothing else waiting,
 /// and runs on a queue of its own, so that drawing leaves Swift's shared threads free (`SharedLibrary.commit`, #293).
 actor PictureCloud {
-    /// Utility, because most of it is upkeep nobody waits for. A caller with a higher priority, such as a view that
-    /// shows a picture only iCloud has, still brings that along.
-    private let queue = DispatchSerialQueue(label: "PictureCloud", qos: .utility)
+    /// No priority of its own, as for `CreatureArtStore`: a view that shows a picture only iCloud has brings its own.
+    private let queue = DispatchSerialQueue(label: "PictureCloud")
     nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
 
     /// How many pictures go in one request.

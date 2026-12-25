@@ -64,8 +64,9 @@ private extension ArtImportReport {
 /// It runs on a queue of its own, not on Swift's shared threads: saving a picture needs one of those free
 /// (`SharedLibrary.commit`), and must not be what keeps the last one busy (#293).
 public actor CreatureArtStore {
-    /// User-initiated, because somebody waits for what it does: art to show, or PDFs they are adding.
-    private let queue = DispatchSerialQueue(label: "CreatureArtStore", qos: .userInitiated)
+    /// No priority of its own, on purpose: a caller's higher one, such as a view's that waits for art, comes along by
+    /// itself. A fixed user-initiated one made an import on the main thread take twice as long beside it (#293).
+    private let queue = DispatchSerialQueue(label: "CreatureArtStore")
     public nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
 
     /// Products whose art is the remastered art.
