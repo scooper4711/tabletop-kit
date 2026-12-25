@@ -29,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   throws `PawnExtractionError.namesUnreadable`, nothing is changed, and the deck can be added again (#168)
 - One book was named twice in the Open Game License notice, in two spellings
 - Field Guide and Turnkeeper show the kit's own text when a PDF can't be opened, not the system's general one
+- `NoticeWriter` lists a credit once when a book has it itself and a collection holds the very same one. An app's OGL
+  notice gets shorter at its next import; no credit is lost
 
 ## [1.65.0] - 2026-12-25
 
