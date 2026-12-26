@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `skinnedPage(bar: .clear)` draws the bar's title in light ink on iOS 18 too, where it was black on a dark page
+
 ## [1.67.0] - 2026-12-25
 
 ### Added
