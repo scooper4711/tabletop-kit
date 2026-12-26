@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- An item deck sold as pictures that is read again keeps an item whose name can't be read this time, with its name and
+  note. Before, the item left the library
+
 ## [1.67.2] - 2026-12-26
 
 ### Fixed
