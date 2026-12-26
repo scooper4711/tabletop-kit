@@ -66,7 +66,7 @@ private struct SkinnedPage: ViewModifier {
                 .scrollContentBackground(.hidden)
                 .background { SkinBackground { Color.clear }.ignoresSafeArea() }
             switch (bar, skin.face(.bar)) {
-            case (.painted, let face?): page.paintedBar(face.ground.color)
+            case (.painted, let face?): page.filledBar(face.ground.color, scheme: .dark)
             // The page's color scheme too: in light mode iOS would draw the large title black on a dark page
             // (tabletop-kit#187).
             default:
@@ -83,18 +83,6 @@ extension Skin {
 }
 
 private extension View {
-    func paintedBar(_ color: Color) -> some View {
-        #if os(iOS)
-        toolbarBackground(color, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .toolbarColorScheme(.dark, for: .navigationBar)
-        #else
-        toolbarBackground(color, for: .windowToolbar)
-            .toolbarBackground(.visible, for: .windowToolbar)
-            .toolbarColorScheme(.dark, for: .windowToolbar)
-        #endif
-    }
-
     @ViewBuilder func clearBar(_ scheme: ColorScheme, over ground: Color) -> some View {
         #if os(iOS)
         if #available(iOS 26, *) {
@@ -103,9 +91,7 @@ private extension View {
             // The bar takes a color scheme only while its background shows: without one, iOS 18 draws the large title
             // black on a dark page in light mode, unless the whole app is dark. In the page's own color, since the
             // system draws a gray band behind a clear one; the large title stays in front of it.
-            toolbarBackground(ground, for: .navigationBar)
-                .toolbarBackground(.visible, for: .navigationBar)
-                .toolbarColorScheme(scheme, for: .navigationBar)
+            filledBar(ground, scheme: scheme)
         }
         #else
         self
