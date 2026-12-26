@@ -26,17 +26,24 @@ struct StoreMerger {
     var namedCreatures: [SharedArtEntry]?
     /// The IDs of the sources from products that print no names, read once when needed.
     var namelessSources: Set<String>?
+    /// The prints an older reading of this source left, taken out before this one is merged.
+    let olderPrints: [RemovedPrint]
+    /// The art of `olderPrints` by its images' digests, read once when a card has no name.
+    var olderArtIDs: [[String]: UUID]?
 
-    init(writer: LibraryWriter, library: SharedLibrary, source: ArtSource, file: URL) {
+    init(writer: LibraryWriter, library: SharedLibrary, source: ArtSource, file: URL,
+         replacing olderPrints: [RemovedPrint] = []) {
         self.writer = writer
         self.library = library
         self.source = source
+        self.olderPrints = olderPrints
         document = CGPDFDocument(file as CFURL)
     }
 
-    /// Merges each piece of art the PDF prints, but items printed without a name (R2.3a).
+    /// Merges each piece of art the PDF prints, but items printed without a name (R2.3a), unless an older reading
+    /// named them (`olderArt`).
     mutating func merge(_ found: [ExtractedPawn], into report: inout ArtImportReport) throws {
-        let kept = found.filter { !$0.name.isEmpty || !Self.isItem($0) }
+        let kept = try found.filter { try !$0.name.isEmpty || !Self.isItem($0) || olderArt(of: $0) != nil }
         report.unnamed += found.count - kept.count
         let keys = ArtKey.keys(for: kept.map { pawn in
             ArtKeyInput(sourceID: source.id, name: Self.keyName(of: pawn), size: pawn.size,
@@ -62,6 +69,10 @@ struct StoreMerger {
     private mutating func placed(_ found: ExtractedPawn, print: SharedPrint,
                                  into report: inout ArtImportReport) throws -> SharedArtEntry {
         if let known = try entry(withKey: print.key) {
+            report.alreadyKnown += 1
+            return joined(print, of: found, to: known)
+        }
+        if let known = try olderArt(of: found) {
             report.alreadyKnown += 1
             return joined(print, of: found, to: known)
         }

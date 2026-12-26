@@ -59,7 +59,8 @@ extension SharedLibrary {
         let pictures = try write { writer in
             let older = try writer.takeOutPrints(of: source.id)
             try writer.add(source, for: app)
-            var merger = StoreMerger(writer: writer, library: self, source: source, file: prepared.file)
+            var merger = StoreMerger(writer: writer, library: self, source: source, file: prepared.file,
+                                     replacing: older)
             try merger.merge(prepared.extraction.pawns, into: &report)
             if isImageDeck { try writer.retireImageDeck(older, app: app) } else { try writer.retire(older, app: app) }
             return merger.pictures

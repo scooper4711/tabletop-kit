@@ -37,7 +37,8 @@ Pawn Shop #63. What each app shows stays in its own spec.
   needs a name.
 - R2.3b An image deck in which not one item's name can be read isn't imported: the app says so, the library stays as
   it was, and adding the deck again reads it again (#168). With at least one name read, the nameless items are left
-  out, also when a deck is read again.
+  out, but when a deck is read again, an item the older reading named keeps that name, its ID and its note
+  (scooper4711/pawn-shop#184).
 - R2.4 Art without a picture of its own (a page printed as one flattened image) gets an ID from its PDF, its page
   and its place on the page.
 - R2.5 Art printed by several products is one piece of art that answers to the ID of each print. It shows one of
