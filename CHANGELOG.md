@@ -7,11 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.67.2] - 2026-12-26
+
 ### Fixed
 
 - Imported rules text no longer says "save" or "check" twice, as in "a basic Reflex save against class DC save". This
   changes the text an app imports, and a fingerprint made of it
 - A credit that ends in "et al." has one period, and two credits have the right title and year
+
+[1.67.2]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.67.2
 
 ## [1.67.1] - 2026-12-26
 
