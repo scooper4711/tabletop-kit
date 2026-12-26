@@ -22,6 +22,11 @@ struct CatalogEntryTests {
         #expect(built(["A", "B", "C"]).noticeLine == "Tech Core © 2025, Paizo Inc.; Authors: A, B, and C.")
     }
 
+    @Test func aBuiltNoticeEndsInOnePeriod() {
+        #expect(built(["A", "B", "et al."]).noticeLine == "Tech Core © 2025, Paizo Inc.; Authors: A, B, et al.")
+        #expect(built(["A", "B Jr."]).noticeLine == "Tech Core © 2025, Paizo Inc.; Authors: A and B Jr.")
+    }
+
     @Test func aBuiltNoticeListsEveryRoleAndSkipsEmptyOnes() {
         #expect(built(["A"], ["D"]).noticeLine == "Tech Core © 2025, Paizo Inc.; Authors: A; Designers: D.")
         #expect(built(["A"], []).noticeLine == "Tech Core © 2025, Paizo Inc.; Authors: A.")

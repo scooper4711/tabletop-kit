@@ -28,6 +28,23 @@ struct RulesTextConverterTests {
         #expect(convert("@Check[thievery]{Disable it}") == "Disable it")
     }
 
+    @Test("A check's words are not said twice when the sentence says them", arguments: [
+        ("a @Check[reflex|against:class|basic] save.", "a basic Reflex save against class DC."),
+        ("a @Check[reflex|against:spell|basic] save against your spell DC",
+         "a basic Reflex save against your spell DC"),
+        ("@Check[will|against:class] saving throws", "Will saving throws against class DC"),
+        ("an @Check[acrobatics] check with a DC of 20", "an Acrobatics check with a DC of 20"),
+        ("a bonus to @Check[crafting] checks", "a bonus to Crafting checks"),
+        ("@Check[athletics|defense:fortitude], then a save", "Athletics check against Fortitude DC, then a save"),
+        ("@Check[stealth] against the DC, or @Check[will] saves", "Stealth check against the DC, or Will saves"),
+        ("@Check[thievery] checkpoint", "Thievery check checkpoint"),
+        ("a @Check[flat|dc:5] check to end it", "a {{check:flat:5}} to end it"),
+        ("a @Check[athletics|dc:30] check to Stand", "a {{check:athletics:30}} check to Stand")
+    ])
+    func checkInItsSentence(html: String, text: String) {
+        #expect(convert(html) == text)
+    }
+
     @Test("A check missing its closing bracket ends at the first space or tag")
     func checkMissingItsClosingBracket() {
         #expect(convert("@Check[thievery|dc:28 (expert) to pick") == "{{check:thievery:28}} (expert) to pick")

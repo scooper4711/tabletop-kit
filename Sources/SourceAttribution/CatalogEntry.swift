@@ -65,10 +65,13 @@ public struct CatalogEntry: Hashable, Sendable {
         if let notice { return notice }
         let credited = credits.filter { !$0.names.isEmpty }.map { "\($0.role): \(Self.list($0.names))" }
         let head = "\(title) © \(year.map(String.init) ?? "?"), \(publisher ?? "?")"
-        return ([head] + credited).joined(separator: "; ") + "."
+        let line = ([head] + credited).joined(separator: "; ")
+        return line.hasSuffix(".") ? line : line + "."
     }
 
     private static func list(_ names: [String]) -> String {
+        // A source that names only some of its authors: "A, B, et al."
+        if names.last == "et al." { return names.joined(separator: ", ") }
         guard names.count > 2, let last = names.last else { return names.joined(separator: " and ") }
         return names.dropLast().joined(separator: ", ") + ", and " + last
     }
