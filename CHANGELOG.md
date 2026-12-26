@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.68.0] - 2026-12-27
+
 ### Added
 
 - `filledBar(_:scheme:)` in PaintedSkins: a navigation bar, or a Mac's window toolbar, in one color, for an app that
@@ -15,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Titles over a painted page stay readable after going back on iOS 18. In light mode they turned black on the dark bar
+
+[1.68.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.68.0
 
 ## [1.67.3] - 2026-12-26
 
