@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `skinnedPage(bar: .clear)` on iOS 18: the large title, the search field and the bar's buttons read on a dark page in
+  light mode, where the title was black. The bar has the color of the skin's background there. iOS 26 and later are
+  unchanged
+
 ## [1.67.0] - 2026-12-25
 
 ### Added

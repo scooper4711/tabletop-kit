@@ -6,7 +6,8 @@ public enum SkinPageBar: Sendable {
     case painted
     /// The bar stays clear over the background, in light ink on iOS: a filled one would cover the iPad's large title,
     /// or a Mac toolbar that spans a column of another look. The page takes the color scheme of the skin's background,
-    /// so that the system's own text over it, such as the large title, reads in light mode too.
+    /// so that the system's own text over it, such as the large title, reads in light mode too. Before iOS 26 the bar
+    /// has the background's color, without its picture.
     case clear
 }
 
@@ -68,10 +69,17 @@ private struct SkinnedPage: ViewModifier {
             case (.painted, let face?): page.paintedBar(face.ground.color)
             // The page's color scheme too: in light mode iOS would draw the large title black on a dark page
             // (tabletop-kit#187).
-            default: page.clearBar().environment(\.colorScheme, skin.face(.background)?.colorScheme ?? scheme)
+            default:
+                page.clearBar(skin.clearBarScheme, over: skin.face(.background)?.ground.color ?? .clear)
+                    .environment(\.colorScheme, skin.face(.background)?.colorScheme ?? scheme)
             }
         }
     }
+}
+
+extension Skin {
+    /// The color scheme of a clear bar's title: what reads on the background behind it.
+    var clearBarScheme: ColorScheme { face(.background)?.colorScheme ?? .dark }
 }
 
 private extension View {
@@ -87,9 +95,18 @@ private extension View {
         #endif
     }
 
-    @ViewBuilder func clearBar() -> some View {
+    @ViewBuilder func clearBar(_ scheme: ColorScheme, over ground: Color) -> some View {
         #if os(iOS)
-        toolbarColorScheme(.dark, for: .navigationBar)
+        if #available(iOS 26, *) {
+            toolbarColorScheme(.dark, for: .navigationBar)
+        } else {
+            // The bar takes a color scheme only while its background shows: without one, iOS 18 draws the large title
+            // black on a dark page in light mode, unless the whole app is dark. In the page's own color, since the
+            // system draws a gray band behind a clear one; the large title stays in front of it.
+            toolbarBackground(ground, for: .navigationBar)
+                .toolbarBackground(.visible, for: .navigationBar)
+                .toolbarColorScheme(scheme, for: .navigationBar)
+        }
         #else
         self
         #endif
