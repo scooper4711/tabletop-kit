@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `filledBar(_:scheme:)` in PaintedSkins: a navigation bar, or a Mac's window toolbar, in one color, for an app that
+  fills its own
+
+### Fixed
+
+- Titles over a painted page stay readable after going back on iOS 18. In light mode they turned black on the dark bar
+
 ## [1.67.3] - 2026-12-26
 
 ### Fixed

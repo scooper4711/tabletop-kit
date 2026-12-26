@@ -480,6 +480,10 @@ everything about campaigns and fights stay in Turnkeeper.
   `skinnedPage(bar:)` hides the scroll background and puts `SkinBackground` behind the page; `.painted` fills the
   navigation bar (the Mac's window toolbar) with the bar face's ground, `.clear` leaves it clear in light ink on iOS
   and gives the page the background face's color scheme, or iOS draws the large title black on it in light mode.
+  Every bar with a ground goes through `filledBar(_:scheme:)` (`FilledBar.swift`), which is public for an app that
+  fills its own. Before iOS 26 it sets the bar again whenever a page with one has gone, because iOS 18 forgets the
+  bar's color scheme after Back within a navigation stack: a shared count of such pages takes a trace off the ground's
+  opacity (`BarNudge`), the change that makes SwiftUI set the bar.
   Neither sets a tint, but SwiftUI gives the items of a filled bar with the dark color scheme a light one, and a sheet
   attached to a toolbar item inherits it: Cancel, Done, a link and a switch that is on are white on white. The color
   scheme itself doesn't reach the sheet, so resetting that doesn't help. A sheet attached to the page is fine; one on

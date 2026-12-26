@@ -133,9 +133,7 @@ private struct PaintedPageBar: ViewModifier {
         if let bar = skin.face(.bar) {
             content
                 .navigationBarTitleDisplayMode(.inline)
-                .toolbarBackground(bar.ground.color, for: .navigationBar)
-                .toolbarBackground(.visible, for: .navigationBar)
-                .toolbarColorScheme(bar.colorScheme, for: .navigationBar)
+                .filledBar(bar.ground.color, scheme: bar.colorScheme)
                 .overlay(alignment: .top) { PaintedLine() }
         } else {
             content
