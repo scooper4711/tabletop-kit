@@ -46,14 +46,15 @@ struct EnricherConverter {
             return match.label ?? ""
         }
         unparsed += unparsedNames
-        return result
+        return CheckProse.settled(in: result)
     }
 
     private mutating func convert(_ match: EnricherMatch) -> String? {
         switch match.name {
         case "UUID": return link(match)
         case "Check":
-            return Self.check(match).map { RulesRun.check($0).markup } ?? match.label ?? Self.checkText(match.argument)
+            return Self.check(match).map { RulesRun.check($0).markup } ?? match.label
+                ?? CheckProse(parameters: Self.parameters(match.argument)).marked
         case "Damage": return damage(match)
         case "Template": return match.label ?? Self.template(match.argument)
         case "Embed": return embeds == nil ? nil : embed(match) ?? match.label ?? ""
@@ -92,20 +93,6 @@ struct EnricherConverter {
         let statistic = fields["type"] ?? fields[""] ?? ""
         guard !statistic.isEmpty else { return nil }
         return CheckReference(statistic: statistic, difficultyClass: dc, isBasic: fields["basic"] != nil)
-    }
-
-    private static let saves: Set<String> = ["fortitude", "reflex", "will"]
-
-    /// Prose for a check without a fixed DC: "basic Reflex save" or "Athletics check against Fortitude DC".
-    private static func checkText(_ argument: String) -> String {
-        let fields = parameters(argument)
-        let statistic = fields["type"] ?? fields[""] ?? ""
-        let isSave = saves.contains(statistic)
-        var text = (fields["basic"] != nil ? "basic " : "") + statistic.capitalized + (isSave ? " save" : " check")
-        if let defense = fields["defense"] ?? fields["against"] {
-            text += " against \(defense == "class" ? "class" : defense.capitalized) DC"
-        }
-        return text
     }
 
     private static func template(_ argument: String) -> String {
