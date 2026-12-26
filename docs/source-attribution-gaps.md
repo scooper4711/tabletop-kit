@@ -58,9 +58,9 @@ None.
   - From: pf2e 397f125a: static/licenses/OpenGameLicense.md
   - Note: The license is the one all its records in pf2e name.
 - [ ] Pathfinder Adventure: The Dead God's Hand () — used by chronicle-keeper, field-guide, pawn-shop, turnkeeper
-  - We print: Pathfinder Adventure: The Dead God's Hand © 2022, Paizo Inc.; Author: Erik Mona
+  - We print: Pathfinder Adventure: The Dead God's Hand © 2026, Paizo Inc.; Author: Erik Mona
   - From: pf2e 397f125a: static/licenses/OpenGameLicense.md
-  - Note: The license is the one all its records in pf2e name.
+  - Note: The license is the one all its records in pf2e name. pf2e's list says 2022; the book came out in 2026.
 - [ ] Pathfinder Beginner Box: Secrets of the Unlit Star (pf2e) — used by chronicle-keeper, field-guide, pawn-shop, turnkeeper
   - We print: Pathfinder Beginner Box: Secrets of the Unlit Star © 2026, Paizo Inc.; Authors: Logan Bonner, Jason Bulmahn, Lyz Liddell, Luis Loza, Mark Seifter, James Case, Adam Daigle, Ivis K. Flanagan, Jason Keeley, Stephen Radney-MacFarland, and Landon Winkler.
   - From: PZO12013E GM Guide.pdf, credits page
@@ -131,7 +131,7 @@ None.
   - We print: Pathfinder Society Scenario #6-16: The Heart of the City © 2025, Paizo Inc.; Author: Rue Dickey.
   - From: https://store.paizo.com/pathfinder-society-scenario-6-16-the-heart-of-the-city/
 - [ ] Pathfinder Society Scenario #6-17: The Devil in the Details (pf2e) — used by field-guide, turnkeeper
-  - We print: Pathfinder Society Scenario #6-17: The Devil in the Details © 2025, Paizo Inc.; Author: Sen H.H.S..
+  - We print: Pathfinder Society Scenario #6-17: The Devil in the Details © 2025, Paizo Inc.; Author: Sen H.H.S.
   - From: https://store.paizo.com/pathfinder-society-scenario-6-17-the-devil-in-the-details/
 - [ ] Pathfinder Society Scenario #6-18: Symposium on a Fallen God (pf2e) — used by field-guide, turnkeeper
   - We print: Pathfinder Society Scenario #6-18: Symposium on a Fallen God © 2025, Paizo Inc.; Author: Shan Wolf.
@@ -242,7 +242,7 @@ None.
   - We print: Pathfinder Society Scenario #7-21: The Home of Empty Breath © 2026, Paizo Inc.; Author: Carlos Cabrera.
   - From: https://store.paizo.com/pathfinder-society-scenario-7-21-the-home-of-empty-breath/
 - [ ] Starfinder Absalom Station (sf2e) — used by chronicle-keeper, field-guide, pawn-shop, turnkeeper
-  - We print: Starfinder Absalom Station © 2026, Paizo Inc.; Authors: Jenny Jarzabski, James Beck, Rigby Bendele, and et al..
+  - We print: Starfinder Absalom Station © 2026, Paizo Inc.; Authors: Jenny Jarzabski, James Beck, Rigby Bendele, et al.
   - From: https://www.drivethrurpg.com/en/product/582489/starfinder-absalom-station-center-of-the-galaxy
   - Note: From the DriveThruRPG product page, year from its catalog date; check against the book's notice. The page lists only these names and "et al."
 - [ ] Starfinder Alien Core (sf2e) — used by field-guide, turnkeeper

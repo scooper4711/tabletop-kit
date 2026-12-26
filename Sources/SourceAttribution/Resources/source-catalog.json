@@ -757,16 +757,18 @@
     "reference": "pf2e 397f125a: static/licenses/OpenGameLicense.md"
   },
   {
-    "title": "Pathfinder Adventure Path #156: The Apocalypse Project",
+    "title": "Pathfinder Adventure Path #156: The Apocalypse Prophet",
     "aliases": [
+      "Pathfinder Adventure Path #156: The Apocalypse Project",
       "Pathfinder #156: The Apocalypse Prophet"
     ],
     "license": "ogl",
-    "notice": "Pathfinder Adventure Path #156: The Apocalypse Project © 2020, Paizo Inc.; Authors: Lyz Liddell, with Mikhail Rekun, Steven Hammond, Kevin Bruan, Andrew Mullen, Patrick Renie, and David N. Ross.",
+    "notice": "Pathfinder Adventure Path #156: The Apocalypse Prophet © 2020, Paizo Inc.; Authors: Lyz Liddell, with Mikhail Rekun, Steven Hammond, Kevin Bruan, Andrew Mullen, Patrick Renie, and David N. Ross.",
     "year": 2020,
     "publisher": "Paizo Inc.",
     "includes": [],
-    "reference": "pf2e 397f125a: static/licenses/OpenGameLicense.md"
+    "reference": "pf2e 397f125a: static/licenses/OpenGameLicense.md",
+    "note": "pf2e's list calls the book The Apocalypse Project; this is its title in Paizo's store."
   },
   {
     "title": "Pathfinder Adventure Path #157: Devil at the Dreaming Palace",
@@ -1586,13 +1588,13 @@
       "The Dead God's Hand"
     ],
     "license": "orc",
-    "notice": "Pathfinder Adventure: The Dead God's Hand © 2022, Paizo Inc.; Author: Erik Mona",
-    "year": 2022,
+    "notice": "Pathfinder Adventure: The Dead God's Hand © 2026, Paizo Inc.; Author: Erik Mona",
+    "year": 2026,
     "publisher": "Paizo Inc.",
     "includes": [],
     "reference": "pf2e 397f125a: static/licenses/OpenGameLicense.md",
     "verified": false,
-    "note": "The license is the one all its records in pf2e name."
+    "note": "The license is the one all its records in pf2e name. pf2e's list says 2022; the book came out in 2026."
   },
   {
     "title": "Pathfinder Adventure: The Enmity Cycle",
