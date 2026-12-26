@@ -40,6 +40,16 @@ struct SkinPageTests {
         #expect(!flat.isEmpty && flat.allSatisfy { $0.scheme == device })
     }
 
+    @Test("A clear bar's title reads on the background: light on a dark one, dark on a light one")
+    func clearBarTitle() {
+        func skin(ground: HexColor, ink: HexColor) -> Skin {
+            let background = SkinFace([], ground: ground, ink: .only(ink))
+            return Skin(table: SkinTable(id: .parchment, faces: [.background: background]), art: .none)
+        }
+        #expect(skin(ground: 0x101010, ink: 0xFFFFFF).clearBarScheme == .dark)
+        #expect(skin(ground: 0xF4ECD8, ink: 0x101010).clearBarScheme == .light)
+    }
+
     @Test("A flat page is left as it is")
     func flatPage() throws {
         let page = Color.clear.skinnedPage().background(HexColor(0xFF00FF).color)

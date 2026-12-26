@@ -69,11 +69,16 @@ private struct SkinnedPage: ViewModifier {
             // The page's color scheme too: in light mode iOS would draw the large title black on a dark page
             // (tabletop-kit#187).
             default:
-                let ground = skin.face(.background)
-                page.clearBar(ground?.colorScheme ?? .dark).environment(\.colorScheme, ground?.colorScheme ?? scheme)
+                page.clearBar(skin.clearBarScheme)
+                    .environment(\.colorScheme, skin.face(.background)?.colorScheme ?? scheme)
             }
         }
     }
+}
+
+extension Skin {
+    /// The color scheme of a clear bar's title: what reads on the background behind it.
+    var clearBarScheme: ColorScheme { face(.background)?.colorScheme ?? .dark }
 }
 
 private extension View {
