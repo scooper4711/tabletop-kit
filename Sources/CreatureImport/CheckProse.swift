@@ -26,7 +26,9 @@ struct CheckProse {
     }
 
     /// The text with every marked check in its final words. The sentence's own word comes before the DC.
+    /// A flat check keeps its DC as a token, which every view prints as "DC 5 flat check", so its "check" goes too.
     static func settled(in text: String) -> String {
+        let text = text.replacing(#/(?<token>\{\{check:flat:\d+\}\})\ check\b/#) { String($0.token) }
         guard text.contains(mark) else { return text }
         let pattern = #/
             \u{E000}(?<kind>[^\u{E000}]*)\u{E000}(?<defense>[^\u{E000}]*)\u{E000}

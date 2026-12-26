@@ -37,7 +37,9 @@ struct RulesTextConverterTests {
         ("a bonus to @Check[crafting] checks", "a bonus to Crafting checks"),
         ("@Check[athletics|defense:fortitude], then a save", "Athletics check against Fortitude DC, then a save"),
         ("@Check[stealth] against the DC, or @Check[will] saves", "Stealth check against the DC, or Will saves"),
-        ("@Check[thievery] checkpoint", "Thievery check checkpoint")
+        ("@Check[thievery] checkpoint", "Thievery check checkpoint"),
+        ("a @Check[flat|dc:5] check to end it", "a {{check:flat:5}} to end it"),
+        ("a @Check[athletics|dc:30] check to Stand", "a {{check:athletics:30}} check to Stand")
     ])
     func checkInItsSentence(html: String, text: String) {
         #expect(convert(html) == text)
