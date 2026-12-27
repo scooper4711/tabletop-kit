@@ -1,16 +1,29 @@
 /// What sort of creature one is, for the icon that stands in when it has no art: a dragon, an undead, a beast.
 ///
+/// Some families are part of a broader one: a troll is a humanoid too.
+///
 /// The names are stored in Field Guide's catalog, so one never changes once released. New ones may come: an app that
-/// doesn't know a name treats the creature as one without a family.
+/// doesn't know a name takes the broader family's, or treats the creature as one without a family.
 public enum CreatureFamily: String, Codable, CaseIterable, Sendable {
     case undead, construct, fiend, celestial, dragon, monitor, elemental, fey, ooze, aberration, plant, spirit, beast,
          humanoid, hazard
 
-    /// The family a creature's traits put it in, whatever their case; nil when none says what it is.
+    // Part of a broader family.
+    case troll, giant, hag, goblin, kobold, orc, elf, dwarf
+    case vampire, mummy, ghost, skeleton, zombie
+    case werecreature, swarm, dinosaur
+
+    /// The narrowest family a creature's traits put it in, whatever their case; nil when none says what it is.
     public init?(traits: some Sequence<String>) {
         let traits = Set(traits.map { $0.lowercased() })
         guard let match = Self.traitsInOrder.first(where: { !traits.isDisjoint(with: $0.traits) }) else { return nil }
-        self = match.family
+        let narrower = Self.narrowerInOrder[match.family] ?? []
+        self = narrower.first { traits.contains($0.rawValue) } ?? match.family
+    }
+
+    /// The family this one is part of: a troll's is the humanoids. Nil for a broad family.
+    public var broader: CreatureFamily? {
+        Self.narrowerInOrder.first { $0.value.contains(self) }?.key
     }
 
     /// The families with the traits that lead to them. A creature can have the traits of several, and the first wins:
@@ -36,6 +49,14 @@ public enum CreatureFamily: String, Codable, CaseIterable, Sendable {
         (.construct, ["robot", "tech"]),
         // The Swarm of Starfinder (kucharn) and other strange beings the rules put in no family.
         (.aberration, ["kucharn", "spectra", "siktempora", "drift"])
+    ]
+
+    /// The narrower families, each named as its trait. They count only inside the broader one, so an undead orc is
+    /// undead. Here too the first wins: every troll is also a giant.
+    static let narrowerInOrder: [CreatureFamily: [CreatureFamily]] = [
+        .humanoid: [.troll, .giant, .hag, .goblin, .kobold, .orc, .elf, .dwarf],
+        .undead: [.vampire, .mummy, .ghost, .skeleton, .zombie],
+        .beast: [.werecreature, .swarm, .dinosaur]
     ]
 }
 

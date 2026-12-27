@@ -40,9 +40,19 @@ struct CreatureIconTests {
         #expect(CreatureIcon.image(for: nil) != CreatureIcon.image(for: .dragon))
     }
 
+    @Test("No two families share a drawing")
+    func distinct() throws {
+        let drawings: [Data] = try CreatureFamily.allCases.map { family in
+            let name = CreatureIcon.resourceName(family)
+            return try #require(CreatureIcon.bundle?.image(forResource: name)?.tiffRepresentation)
+        }
+        #expect(Set(drawings).count == drawings.count)
+    }
+
     @Test("The credit names the authors, the source, the license and the change")
     func credit() {
-        for part in ["game-icons.net", "Caro Asercion, Delapouite, Lorc and Skoll", "CC BY 3.0", "Changed"] {
+        let authors = "Caro Asercion, Cathelineau, Delapouite, Lorc and Skoll"
+        for part in ["game-icons.net", authors, "CC BY 3.0", "Changed"] {
             #expect(CreatureIcon.credit.contains(part))
         }
     }

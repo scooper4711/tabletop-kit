@@ -8,14 +8,16 @@ struct CreatureFamilyTests {
     func keepsItsNames() {
         #expect(CreatureFamily.allCases.map(\.rawValue) == [
             "undead", "construct", "fiend", "celestial", "dragon", "monitor", "elemental", "fey", "ooze",
-            "aberration", "plant", "spirit", "beast", "humanoid", "hazard"
+            "aberration", "plant", "spirit", "beast", "humanoid", "hazard",
+            "troll", "giant", "hag", "goblin", "kobold", "orc", "elf", "dwarf",
+            "vampire", "mummy", "ghost", "skeleton", "zombie", "werecreature", "swarm", "dinosaur"
         ])
     }
 
     @Test("One trait is enough", arguments: [
-        ("zombie", CreatureFamily.undead), ("construct", .construct), ("demon", .fiend), ("celestial", .celestial),
+        ("undead", CreatureFamily.undead), ("construct", .construct), ("demon", .fiend), ("celestial", .celestial),
         ("dragon", .dragon), ("protean", .monitor), ("genie", .elemental), ("gremlin", .fey), ("ooze", .ooze),
-        ("aberration", .aberration), ("fungus", .plant), ("kami", .spirit), ("animal", .beast), ("giant", .humanoid)
+        ("aberration", .aberration), ("fungus", .plant), ("kami", .spirit), ("animal", .beast), ("human", .humanoid)
     ])
     func readsOneTrait(trait: String, family: CreatureFamily) {
         #expect(CreatureFamily(traits: ["amphibious", trait]) == family)
@@ -28,6 +30,33 @@ struct CreatureFamilyTests {
     func picksTheFirst(traits: [String], family: CreatureFamily) {
         #expect(CreatureFamily(traits: traits) == family)
         #expect(CreatureFamily(traits: traits.reversed()) == family)
+    }
+
+    @Test("A narrower family wins inside its broader one", arguments: [
+        (["humanoid", "troll", "giant"], CreatureFamily.troll), (["giant"], .giant), (["elf", "human"], .elf),
+        (["undead", "zombie"], .zombie), (["vampire", "undead", "orc"], .vampire),
+        (["animal", "dinosaur", "swarm"], .swarm), (["beast", "human", "humanoid", "werecreature"], .werecreature)
+    ])
+    func narrows(traits: [String], family: CreatureFamily) {
+        #expect(CreatureFamily(traits: traits) == family)
+        #expect(CreatureFamily(traits: traits.reversed()) == family)
+    }
+
+    @Test("A narrower family doesn't count outside its broader one", arguments: [
+        (["undead", "orc"], CreatureFamily.undead), (["undead", "swarm"], .undead), (["fiend", "hag"], .fiend),
+        (["zombie", "dinosaur"], .zombie), (["aberration", "goblin"], .aberration)
+    ])
+    func staysInside(traits: [String], family: CreatureFamily) {
+        #expect(CreatureFamily(traits: traits) == family)
+    }
+
+    @Test("A narrower family knows its broader one, which has none")
+    func knowsTheBroader() {
+        #expect(CreatureFamily.troll.broader == .humanoid)
+        #expect(CreatureFamily.ghost.broader == .undead)
+        #expect(CreatureFamily.dinosaur.broader == .beast)
+        #expect(CreatureFamily.allCases.filter { $0.broader == nil }.count == 15)
+        #expect(CreatureFamily.allCases.allSatisfy { $0.broader?.broader == nil })
     }
 
     @Test("Some traits count only when nothing better fits")

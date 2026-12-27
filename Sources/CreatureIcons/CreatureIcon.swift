@@ -12,8 +12,8 @@ import UIKit
 public enum CreatureIcon {
     /// The About screen's credit for the drawings, for every app that shows one; their license asks for it.
     public static let credit = """
-        The creature icons are from game-icons.net, by Caro Asercion, Delapouite, Lorc and Skoll, used under \
-        CC BY 3.0 (creativecommons.org/licenses/by/3.0). Changed: background removed, recolored.
+        The creature icons are from game-icons.net, by Caro Asercion, Cathelineau, Delapouite, Lorc and \
+        Skoll, used under CC BY 3.0 (creativecommons.org/licenses/by/3.0). Changed: background removed, recolored.
         """
 
     /// The family's drawing, or the beast's paw for a creature without a family. It is square, 64 points, and a

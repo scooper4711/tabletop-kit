@@ -294,7 +294,8 @@ everything about campaigns and fights stay in Turnkeeper.
   Unharmed, over 0.75 Healthy, over 0.5 Injured, over 0.25 Bloodied, over 0 Near Death, else Down. A creature
   without a maximum is Unharmed unless at 0 HP or less. The app decides when a dying creature counts as Down.
 
-`CreatureFamily` says what sort of creature one is, by its traits: the first of an ordered list wins. It is for the icon
+`CreatureFamily` says what sort of creature one is, by its traits: the first of an ordered list wins. Inside three of
+these families a narrower one goes first, such as the troll among humanoids; `broader` leads back. It is for the icon
 that stands in for missing art (scooper4711/turnkeeper#153). Field Guide's catalog stores its names, so they never
 change once released; new ones may be added.
 

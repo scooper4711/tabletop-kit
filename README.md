@@ -48,9 +48,9 @@ Tabletop Kit uses trademarks and/or copyrights owned by Paizo Inc., used under P
 charging you to use or access this content. Tabletop Kit is not published, endorsed, or specifically approved by
 Paizo. For more information about Paizo Inc. and Paizo products, visit [paizo.com](https://paizo.com).
 
-The creature icons are from [game-icons.net](https://game-icons.net), by Caro Asercion, Delapouite, Lorc and Skoll,
-used under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), with the background removed and recolored. Each
-one is listed in [Artwork/CreatureIcons/CREDITS.md](Artwork/CreatureIcons/CREDITS.md).
+The creature icons are from [game-icons.net](https://game-icons.net), by Caro Asercion, Cathelineau, Delapouite, Lorc
+and Skoll, used under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), with the background removed and
+recolored. Each one is listed in [Artwork/CreatureIcons/CREDITS.md](Artwork/CreatureIcons/CREDITS.md).
 
 ## Use
 Add the package in Xcode or `Package.swift`:
