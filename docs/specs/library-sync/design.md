@@ -390,6 +390,23 @@ the name at its dots) and checks that each of `TablesideSyncContainer`, `LoreSyn
 and `ICLOUD_CONTAINER_KEYS` the `Info.plist` has holds one of them, and that at least one does. Pawn Shop's own
 container, which no key names, passes. `scripts/test-check-icloud-containers.sh` signs small apps ad hoc to test it.
 
+### Schema files (tabletop-kit#317)
+
+iCloud's Development database grows by itself; Production refuses a record type or a field it doesn't have. So each
+repo says what its code writes, in `Resources/CloudKit/<container id>.ckdb`, one file for each container it writes to,
+in no target. The kit's holds the shared library's records. The form is a contract between those files, the apps'
+tests and the release train:
+
+- `DEFINE SCHEMA`, then `RECORD TYPE Name ( field KIND, … );` for each type, as `cktool export-schema` prints it.
+- `//` starts a comment, anywhere. A file with no types says that the container holds none of ours.
+- System fields, indexes, grants and Apple's `Users` type may be left out, and are ignored where a full export has
+  them. An index doesn't matter as long as no code uses a `CKQuery`; the code that does brings its index here.
+- No team ID, no token, no account data.
+
+`TablesideSyncTestSupport` reads that form. A repo's test makes a record of every type with its own coder, every
+optional field set, and expects `CloudKitSchema(describing:)` to equal the file. A second test expects
+`filesMakingRecords(in:)` to name only the coders the first one covers, so a new coder can't be forgotten.
+
 ## Known limits
 
 - A PDF removed on one device while another is changing its art, or before another device's first sync, can come
