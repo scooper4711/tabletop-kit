@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.70.0] - 2026-12-27
+
 ### Added
 
 - `CreatureIcons`: an icon for a creature without art, such as a dragon, a troll or a ghost, and one for hazards. An app
@@ -14,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `CreatureFamily` in Bestiary: what sort of creature one is, by its traits, which chooses the icon
 - `PackageBundle` in TablesideShared finds a package's resource bundle, and gives nil where the app didn't ship it
 - `ScaledImage` in TablesideShared: a picture from a file, data or an image source, upright and no larger than asked
+
+[1.70.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.70.0
 
 ## [1.69.0] - 2026-12-27
 
