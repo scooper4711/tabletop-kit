@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `SaveFailure` in TablesideSync: what becomes of a save iCloud didn't take, for an app with a sync engine of its own
+- `FailedSaveOutcome` in TablesideSync: what becomes of a save iCloud didn't take, for an app with a sync engine of its own
 - `TablesideSyncTestSupport`: `CloudKitSchema` compares the records an app's coder makes with its schema file in
   `Resources/CloudKit`, so what an app writes to iCloud can be checked before an upload
 
