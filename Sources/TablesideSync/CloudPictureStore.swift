@@ -15,11 +15,7 @@ struct CloudPictureStore: PictureStore {
     }
 
     func upload(_ files: [String: URL]) async throws {
-        let records = files.map { name, file in
-            let record = CKRecord(recordType: Self.recordType, recordID: Self.recordID(name))
-            record["image"] = CKAsset(fileURL: file)
-            return record
-        }
+        let records = files.map { Self.record(named: $0.key, file: $0.value) }
         let results = try await database.modifyRecords(saving: records, deleting: [], atomically: false)
         for result in results.saveResults.values {
             // A picture never changes, so one that is there already is the same one.
@@ -46,6 +42,13 @@ struct CloudPictureStore: PictureStore {
         for result in results.deleteResults.values {
             if case .failure(let error) = result, (error as? CKError)?.code != .unknownItem { throw error }
         }
+    }
+
+    /// The record that takes a picture to iCloud.
+    static func record(named name: String, file: URL) -> CKRecord {
+        let record = CKRecord(recordType: recordType, recordID: recordID(name))
+        record["image"] = CKAsset(fileURL: file)
+        return record
     }
 
     /// The record a request brought; nil for one iCloud doesn't hold. Any other failure is thrown, so that a

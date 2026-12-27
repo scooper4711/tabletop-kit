@@ -1,0 +1,38 @@
+DEFINE SCHEMA
+
+    // What TablesideSync writes to the suite's container for the shared library (LibraryRecordCoder and
+    // CloudPictureStore). What an app adds in a zone of its own is in that app's file.
+    RECORD TYPE CreatureArt (
+        format          INT64,
+        payload         BYTES,
+        title           STRING
+    );
+
+    RECORD TYPE CustomArt (
+        format          INT64,
+        image           ASSET,
+        payload         BYTES,
+        title           STRING
+    );
+
+    RECORD TYPE CustomCreature (
+        format          INT64,
+        payload         BYTES,
+        title           STRING
+    );
+
+    RECORD TYPE Note (
+        format          INT64,
+        payload         BYTES,
+        title           STRING
+    );
+
+    RECORD TYPE Picture (
+        image           ASSET
+    );
+
+    RECORD TYPE Source (
+        format          INT64,
+        payload         ASSET,
+        title           STRING
+    );
