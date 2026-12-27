@@ -2,7 +2,7 @@
 
 The icons are from [game-icons.net](https://game-icons.net), by Caro Asercion, Delapouite, Lorc and Skoll, used under
 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Changed: the black background is removed, and the drawing is
-black instead of white, so an app can give it any color. `swift scripts/render-creature-icons.swift` writes the PNGs in
+black instead of white, so an app can give it any color. `swift Artwork/CreatureIcons/render.swift` writes the PNGs in
 `Sources/CreatureIcons/Resources` from these files.
 
 | Family | Icon | Author | License |

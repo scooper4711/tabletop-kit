@@ -50,7 +50,7 @@ Paizo. For more information about Paizo Inc. and Paizo products, visit [paizo.co
 
 The creature icons are from [game-icons.net](https://game-icons.net), by Caro Asercion, Delapouite, Lorc and Skoll,
 used under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), with the background removed and recolored. Each
-one is listed in [scripts/creature-icons/CREDITS.md](scripts/creature-icons/CREDITS.md).
+one is listed in [Artwork/CreatureIcons/CREDITS.md](Artwork/CreatureIcons/CREDITS.md).
 
 ## Use
 Add the package in Xcode or `Package.swift`:

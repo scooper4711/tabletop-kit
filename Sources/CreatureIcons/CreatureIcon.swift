@@ -29,7 +29,7 @@ public enum CreatureIcon {
 
     static let bundle = PackageBundle.find("CreatureIcons", besideCodeOf: BundleMarker.self)
 
-    /// The resource's name, which `scripts/render-creature-icons.swift` writes.
+    /// The resource's name, which `Artwork/CreatureIcons/render.swift` writes.
     static func resourceName(_ family: CreatureFamily) -> String { "creature-\(family.rawValue)" }
 
     private static let images: [CreatureFamily: Image] = Dictionary(

@@ -1,10 +1,11 @@
-// Renders the creature icons (scripts/creature-icons/*.svg) as CreatureIcons' template PNGs, 64 points square at 1x,
+// Renders the creature icons (Artwork/CreatureIcons/*.svg) as CreatureIcons' template PNGs, 64 points square at 1x,
 // 2x and 3x: larger than any place an app shows them at. PNGs for the reason render-emblems.swift gives.
-// Usage: swift scripts/render-creature-icons.swift   (from the kit's root)
+// Not in scripts/: the release train refuses to run while that folder differs from main.
+// Usage: swift Artwork/CreatureIcons/render.swift   (from the kit's root)
 import AppKit
 
 let points = 64
-let drawings = URL(fileURLWithPath: "scripts/creature-icons")
+let drawings = URL(fileURLWithPath: "Artwork/CreatureIcons")
 let resources = "Sources/CreatureIcons/Resources"
 
 for file in try FileManager.default.contentsOfDirectory(at: drawings, includingPropertiesForKeys: nil)
