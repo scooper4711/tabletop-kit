@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import ImageIO
+import TablesideShared
 import UniformTypeIdentifiers
 
 /// Copies pieces from the user's Rexard packs into an app's folder, each scaled, patched and finished as it asks.
@@ -33,19 +34,9 @@ public enum ArtPieceCopier {
     }
 
     private static func image(of piece: ArtPiece, at url: URL) -> CGImage? {
-        CGImageSourceCreateWithURL(url as CFURL, nil)
-            .flatMap { scaledImage($0, largestSide: piece.largestSide) }
+        ScaledImage.image(at: url, maxPixels: piece.largestSide)
             .flatMap { piece.patches.isEmpty ? $0 : ArtPatch.applying(piece.patches, to: $0) }
             .flatMap { piece.finish == .shading ? ArtShading.shading(of: $0) : $0 }
-    }
-
-    private static func scaledImage(_ source: CGImageSource, largestSide: Int) -> CGImage? {
-        let options: [CFString: Any] = [
-            kCGImageSourceCreateThumbnailFromImageAlways: true,
-            kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceThumbnailMaxPixelSize: largestSide
-        ]
-        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 
     private static func write(_ image: CGImage, to url: URL) throws {

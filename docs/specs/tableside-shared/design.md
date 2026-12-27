@@ -37,6 +37,14 @@ A library target with no dependencies, `TablesideShared`.
   home folder shortened to `~`. `place(ofFile:)` gives "<title> · <location>" for a file's folder, and returns a
   place that isn't a path as it is.
 
+## Scaled pictures
+
+`ScaledImage` reads a picture from a file, data or a `CGImageSource`, upright
+and with at most `maxPixels` on its longer side; ImageIO never scales it up. It
+is synchronous and has no cache: what shows pictures keeps its own. The kit's
+stored pictures (`ArtPieceCopier`, `UprightPicture`) go through it too, so a
+change here changes files.
+
 ## The Scrollkeeper bridge (R5)
 
 Moved here from Mapsmith and Pluck, whose copies had grown apart.

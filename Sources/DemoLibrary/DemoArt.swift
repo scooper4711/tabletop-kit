@@ -1,7 +1,7 @@
 import ArtExtractionTestSupport
 import CoreGraphics
 import Foundation
-import ImageIO
+import TablesideShared
 
 /// The pictures the demo PDFs use: the Iconics and the religious and faction symbols from Paizo's Community Use
 /// Package when its folder is given, else drawn stand-ins, so the tool runs in tests and on CI.
@@ -41,27 +41,18 @@ public struct DemoArt {
     private static func iconics(in folder: URL) -> [Iconic] {
         files(in: folder, extension: "png").compactMap { file in
             let parts = file.deletingPathExtension().lastPathComponent.components(separatedBy: " - ")
-            guard parts.count == 2, let image = image(at: file, maxPixels: 600) else { return nil }
+            guard parts.count == 2, let image = ScaledImage.image(at: file, maxPixels: 600) else { return nil }
             return Iconic(name: parts[1], role: parts[0], image: image)
         }
     }
 
     private static func images(in folder: URL) -> [CGImage] {
-        files(in: folder, extension: "png").prefix(12).compactMap { image(at: $0, maxPixels: 300) }
+        files(in: folder, extension: "png").prefix(12).compactMap { ScaledImage.image(at: $0, maxPixels: 300) }
     }
 
     private static func files(in folder: URL, extension: String) -> [URL] {
         let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
         return names.filter { $0.lowercased().hasSuffix("." + `extension`) }.sorted()
             .map { folder.appendingPathComponent($0) }
-    }
-
-    /// The image scaled down so its longer side is at most `maxPixels`, keeping the files small.
-    static func image(at file: URL, maxPixels: Int) -> CGImage? {
-        guard let source = CGImageSourceCreateWithURL(file as CFURL, nil) else { return nil }
-        let options: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true,
-                                        kCGImageSourceThumbnailMaxPixelSize: maxPixels,
-                                        kCGImageSourceCreateThumbnailWithTransform: true]
-        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 }
