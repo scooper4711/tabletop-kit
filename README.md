@@ -22,6 +22,7 @@ Swift libraries shared by three of the [Tableside Toolkit](#the-apps) apps,
 - **Bestiary** and **CreatureImport**: the creature model, stat-block presentation and rules that Turnkeeper and
   Field Guide share, imported from the pf2e system for Foundry VTT (every NPC and complex hazard, the conditions,
   and a glossary of what the creatures link to).
+- **CreatureIcons** draws the icon that stands in for a creature without art, by the creature's family.
 - **BattleCards** draws a creature's battle card, front and back, with its template and conditions applied, in a
   look of its own; the card art comes from your own Rexard packs.
 - **PaintedSkins** paints an app's screens with your own Rexard packs, as a choice beside its flat look. **ArtPieces** copies and recolors the pieces.
@@ -46,6 +47,10 @@ Tabletop Kit uses trademarks and/or copyrights owned by Paizo Inc., used under P
 ([paizo.com/licenses/communityuse](https://paizo.com/licenses/communityuse)). We are expressly prohibited from
 charging you to use or access this content. Tabletop Kit is not published, endorsed, or specifically approved by
 Paizo. For more information about Paizo Inc. and Paizo products, visit [paizo.com](https://paizo.com).
+
+The creature icons are from [game-icons.net](https://game-icons.net), by Caro Asercion, Cathelineau, Delapouite, Lorc
+and Skoll, used under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), with the background removed and
+recolored. Each one is listed in [Artwork/CreatureIcons/CREDITS.md](Artwork/CreatureIcons/CREDITS.md).
 
 ## Use
 Add the package in Xcode or `Package.swift`:

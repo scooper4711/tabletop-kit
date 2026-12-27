@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `CreatureIcons`: an icon for a creature without art, such as a dragon, a troll or a ghost, and one for hazards. An app
+  that uses it shows `CreatureIcon.credit` in About, and its Mac build copies the package's resource bundle
+- `CreatureFamily` in Bestiary: what sort of creature one is, by its traits, which chooses the icon
+- `PackageBundle` in TablesideShared finds a package's resource bundle, and gives nil where the app didn't ship it
 - `ScaledImage` in TablesideShared: a picture from a file, data or an image source, upright and no larger than asked
 
 ## [1.69.0] - 2026-12-27

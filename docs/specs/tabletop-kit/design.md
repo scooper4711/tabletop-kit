@@ -294,6 +294,19 @@ everything about campaigns and fights stay in Turnkeeper.
   Unharmed, over 0.75 Healthy, over 0.5 Injured, over 0.25 Bloodied, over 0 Near Death, else Down. A creature
   without a maximum is Unharmed unless at 0 HP or less. The app decides when a dying creature counts as Down.
 
+`CreatureFamily` says what sort of creature one is, by its traits: the first of an ordered list wins. Inside three of
+these families a narrower one goes first, such as the troll among humanoids; `broader` leads back. It is for the icon
+that stands in for missing art (scooper4711/turnkeeper#153). Field Guide's catalog stores its names, so they never
+change once released; new ones may be added. It stores them from narrow to broad, and `init(firstKnownOf:)` takes the
+first one an app knows, so an older app shows the humanoid for a family it hasn't heard of.
+
+`CreatureIcons` draws them: `CreatureIcon.image(for:)` is a template image for a family, and the beast's paw for a
+creature without one. It is a product of its own, so an importer that needs only the family links no SwiftUI. The
+drawings are checked in as SVGs (`Artwork/CreatureIcons`, with their credits) and shipped as PNGs in the module's
+resource bundle, 64 points high at 1x to 3x (`Artwork/CreatureIcons/render.swift`). They are free drawings for every
+family rather than SF Symbols, which may not be used outside Apple's systems: Field Guide for Android can have the same.
+An app that didn't ship the bundle gets no image, and an assertion fails in its debug builds.
+
 ## Importing creatures (`CreatureImport`)
 1. **Pack discovery.** Read `system.pf2e.json` and `system.sf2e.json` for the Actor packs. Scan
    `packs/<system>/<pack>/**/*.json`, keeping `type == "npc"` and complex `hazard` documents.

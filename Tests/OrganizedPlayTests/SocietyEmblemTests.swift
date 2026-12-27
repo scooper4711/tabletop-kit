@@ -40,22 +40,6 @@ struct SocietyEmblemTests {
         #expect(inked > 0)
     }
 
-    @Test("The bundle is found under the name SwiftPM gives it, not through Bundle.module")
-    func bundle() throws {
-        let bundle = try #require(SocietyEmblem.bundle)
-        let name = bundle.bundleURL.deletingPathExtension().lastPathComponent
-        #expect(SocietyEmblem.bundleNames.contains(name))
-        #expect(name.hasSuffix("_OrganizedPlay"))
-    }
-
-    @Test("Without the bundle there is no emblem, and nothing stops")
-    func missingBundle() throws {
-        let empty = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        try FileManager.default.createDirectory(at: empty, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: empty) }
-        #expect(SocietyEmblem.findBundle(in: [empty]) == nil)
-    }
-
     @Test("The credit names both emblems and Paizo")
     func credit() {
         #expect(SocietyEmblem.credit.contains("Pathfinder Society and Starfinder Society emblems"))
