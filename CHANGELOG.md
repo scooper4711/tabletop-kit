@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `CreatureFamily` in Bestiary: what sort of creature one is, by its traits, for the icon that stands in without art
 - `ScaledImage` in TablesideShared: a picture from a file, data or an image source, upright and no larger than asked
 
 ## [1.69.0] - 2026-12-27
