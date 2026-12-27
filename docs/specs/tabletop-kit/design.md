@@ -297,7 +297,8 @@ everything about campaigns and fights stay in Turnkeeper.
 `CreatureFamily` says what sort of creature one is, by its traits: the first of an ordered list wins. Inside three of
 these families a narrower one goes first, such as the troll among humanoids; `broader` leads back. It is for the icon
 that stands in for missing art (scooper4711/turnkeeper#153). Field Guide's catalog stores its names, so they never
-change once released; new ones may be added.
+change once released; new ones may be added. It stores them from narrow to broad, and `init(firstKnownOf:)` takes the
+first one an app knows, so an older app shows the humanoid for a family it hasn't heard of.
 
 `CreatureIcons` draws them: `CreatureIcon.image(for:)` is a template image for a family, and the beast's paw for a
 creature without one. It is a product of its own, so an importer that needs only the family links no SwiftUI. The

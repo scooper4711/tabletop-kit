@@ -2,9 +2,10 @@
 ///
 /// Some families are part of a broader one: a troll is a humanoid too.
 ///
-/// The names are stored in Field Guide's catalog, so one never changes once released. New ones may come: an app that
-/// doesn't know a name takes the broader family's, or treats the creature as one without a family.
-public enum CreatureFamily: String, Codable, CaseIterable, Sendable {
+/// The names are stored in Field Guide's catalog, so one never changes once released. New ones may come, so what stores
+/// a family stores its broader one's name too, and reads them with `init(firstKnownOf:)`. It isn't `Codable`: decoding
+/// a name an app doesn't know would throw, and lose the whole entry with it.
+public enum CreatureFamily: String, CaseIterable, Sendable {
     case undead, construct, fiend, celestial, dragon, monitor, elemental, fey, ooze, aberration, plant, spirit, beast,
          humanoid, hazard
 
@@ -19,6 +20,13 @@ public enum CreatureFamily: String, Codable, CaseIterable, Sendable {
         guard let match = Self.traitsInOrder.first(where: { !traits.isDisjoint(with: $0.traits) }) else { return nil }
         let narrower = Self.narrowerInOrder[match.family] ?? []
         self = narrower.first { traits.contains($0.rawValue) } ?? match.family
+    }
+
+    /// The family stored under these names, from narrow to broad: the first one this app knows, or nil when it knows
+    /// none of them.
+    public init?(firstKnownOf names: [String]) {
+        guard let known = names.lazy.compactMap(Self.init(rawValue:)).first else { return nil }
+        self = known
     }
 
     /// The family this one is part of: a troll's is the humanoids. Nil for a broad family.

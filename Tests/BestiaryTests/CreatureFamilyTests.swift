@@ -59,6 +59,14 @@ struct CreatureFamilyTests {
         #expect(CreatureFamily.allCases.allSatisfy { $0.broader?.broader == nil })
     }
 
+    @Test("Of the stored names, the first one the app knows counts")
+    func readsStoredNames() {
+        #expect(CreatureFamily(firstKnownOf: ["troll", "humanoid"]) == .troll)
+        #expect(CreatureFamily(firstKnownOf: ["wyrmling-of-2028", "humanoid"]) == .humanoid)
+        #expect(CreatureFamily(firstKnownOf: ["wyrmling-of-2028", "star-whale"]) == nil)
+        #expect(CreatureFamily(firstKnownOf: []) == nil)
+    }
+
     @Test("Some traits count only when nothing better fits")
     func fallsBack() {
         #expect(CreatureFamily(traits: ["shadow"]) == .spirit)
