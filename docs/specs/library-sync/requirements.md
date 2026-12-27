@@ -56,6 +56,7 @@ and its settings, stay in its own spec.
 - R5.2 A deleted zone is uploaded again.
 - R5.3 iCloud data the user deleted pauses syncing until they turn it on again.
 - R5.4 A full iCloud is reported, and syncing carries on when there is room.
+- R5.5 An app says so when iCloud refuses a change for good, whichever of its zones the change is in.
 
 ## R6 Builds
 - R6.1 A build names the container in its `Info.plist` (`TablesideSyncContainer`) only when it has the entitlements.

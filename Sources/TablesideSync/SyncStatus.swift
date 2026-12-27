@@ -12,7 +12,8 @@ public enum SyncStatus: Equatable, Sendable {
     case paused
     /// iCloud is full: syncing carries on when there is room.
     case storageFull
-    /// Syncing stopped until the app next starts, with the reason.
+    /// Syncing stopped until the app next starts, or iCloud refuses some of the changes: what to tell the user, in
+    /// whole sentences.
     case failed(String)
 
     /// The status of an app that isn't syncing, by the container its build names: none when it has no entitlement.
@@ -30,11 +31,13 @@ enum SyncActivity: Hashable {
 struct SyncStatusTracker {
     private var activities: Set<SyncActivity> = []
     private var problem: SyncStatus?
+    /// What to say of the changes iCloud refuses. Any other problem is shown before it, so a pause keeps its button.
+    private var refusal: String?
     private var followers: [AsyncStream<SyncStatus>.Continuation] = []
 
     /// What is wrong, when something is; otherwise whether anything is under way.
     var status: SyncStatus {
-        problem ?? (activities.isEmpty ? .upToDate : .syncing)
+        problem ?? refusal.map(SyncStatus.failed) ?? (activities.isEmpty ? .upToDate : .syncing)
     }
 
     mutating func begin(_ activity: SyncActivity) {
@@ -55,6 +58,11 @@ struct SyncStatusTracker {
     mutating func clear(_ problem: SyncStatus) {
         guard self.problem == problem else { return }
         change { $0.problem = nil }
+    }
+
+    /// Notes what to say of the changes iCloud refuses; nil once it refuses none.
+    mutating func reportRefusal(_ sentence: String?) {
+        change { $0.refusal = sentence }
     }
 
     /// The status now and after each change.

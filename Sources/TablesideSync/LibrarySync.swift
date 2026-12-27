@@ -9,6 +9,7 @@ import SharedLibraries
 public actor LibrarySync {
     let library: LibraryHandle
     let coder: LibraryRecordCoder
+    private let app: TablesideApp
     /// The pictures' side of syncing; none in tests that leave pictures out.
     let pictures: PictureCloud?
     /// The records handed to the engine, by name, until the server takes them.
@@ -35,6 +36,7 @@ public actor LibrarySync {
     /// `changeDelay` after the last one, so a run of them goes up together.
     init(folder: URL, app: TablesideApp, changeDelay: Duration = .seconds(2),
          pictureStore: (any PictureStore)? = nil) throws {
+        self.app = app
         library = try LibraryHandle(folder: folder, app: app)
         pictures = try pictureStore.map { try PictureCloud(folder: folder, app: app, store: $0) }
         let outgoingFolder = folder.appending(path: "Sync/Outgoing/\(app.rawValue)", directoryHint: .isDirectory)
@@ -146,7 +148,7 @@ public actor LibrarySync {
 
     private func stop(after error: Error) {
         hasStopped = true
-        tracker.report(.failed("\(error)"))
+        tracker.report(.failed(SyncSettingsText.stop(of: app, reason: "\(error)")))
         library.use { library in try? library.setEngineState(nil) }
     }
 }

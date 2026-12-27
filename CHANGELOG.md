@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `SaveFailure` in TablesideSync: what becomes of a save iCloud didn't take, for an app with a sync engine of its own
+
+### Fixed
+
+- An app says so when iCloud refuses to save some of the changes, in the shared library or in the app's own zones.
+  Until now the settings said that everything was up to date
+- A record iCloud refuses isn't sent over and over while the app is open. It's tried again with the next change
+
 ## [1.68.0] - 2026-12-27
 
 ### Added

@@ -12,6 +12,9 @@ actor SyncEngine {
     private let store: any SyncStateStore
     private let environment: SyncEnvironment
     private var queue: (any SyncChangeQueue)?
+    private var refusals = SaveRefusals()
+    /// The reason for the refusals the handlers were last told.
+    private var toldReason: String?
     /// The CloudKit engine, kept alive for as long as this one is.
     var engine: CKSyncEngine?
 
@@ -65,23 +68,29 @@ actor SyncEngine {
         }
     }
 
-    /// Tells the handlers what the server took and what it refused, and queues again what settling left to send.
+    /// Tells the handlers what the server took and what it refused, and queues again what settling left to send. A
+    /// record refused for good isn't queued with it, as it would come straight back: it goes up with the next change,
+    /// fetch or start.
     func sent(_ changes: SentChanges) async {
         for handler in handlers {
             let own = changes.within(Set(await handler.zones()))
             guard !own.isEmpty else { continue }
             await handler.sent(saved: own.saved, deleted: own.gone)
+            refusals.update(with: own)
             guard own.hasFailures else { continue }
             if await handler.settle(own.failedSaves) {
                 await upload(handler)
             } else {
-                await queueChanges(of: handler)
+                await queueChanges(of: handler, except: own.refusedSaves)
             }
         }
+        await tellRefusals()
     }
 
     /// Tells the handlers whose iCloud this is now, and after a sign-in sends what they then have to send.
     func accountChanged(_ change: CKSyncEngine.Event.AccountChange.ChangeType) async {
+        refusals.forgetAll()
+        await tellRefusals()
         switch change {
         case .signIn(let user): await signedIn(as: user)
         case .switchAccounts(_, let user): await signedIn(as: user)
@@ -98,6 +107,8 @@ actor SyncEngine {
 
     /// Tells every handler of the deleted zones, and uploads again for those that ask.
     func zonesDeleted(_ deletions: [ZoneDeletion]) async {
+        refusals.forget(in: deletions.map(\.zoneID))
+        await tellRefusals()
         for handler in handlers {
             var uploadsAgain = false
             for deletion in deletions {
@@ -166,9 +177,20 @@ actor SyncEngine {
         await queueChanges(of: handler)
     }
 
-    private func queueChanges(of handler: any SyncZoneHandler) async {
-        let changes = await handler.pendingChanges()
+    private func queueChanges(of handler: any SyncZoneHandler, except held: Set<SyncChange> = []) async {
+        let pending = await handler.pendingChanges()
+        refusals.keep(waiting: pending, in: await handler.zones())
+        await tellRefusals()
+        let changes = pending.filter { !held.contains($0) }
         if !changes.isEmpty { queue?.add(changes) }
+    }
+
+    /// Tells every handler when what iCloud refuses has changed: the library's shows it for all of them.
+    private func tellRefusals() async {
+        let reason = refusals.reason
+        guard reason != toldReason else { return }
+        toldReason = reason
+        for handler in handlers { await handler.savesRefused(reason) }
     }
 
     private func handler(owning zoneID: CKRecordZone.ID) async -> (any SyncZoneHandler)? {
