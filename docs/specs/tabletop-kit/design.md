@@ -298,6 +298,13 @@ everything about campaigns and fights stay in Turnkeeper.
 that stands in for missing art (scooper4711/turnkeeper#153). Field Guide's catalog stores its names, so they never
 change once released; new ones may be added.
 
+`CreatureIcons` draws them: `CreatureIcon.image(for:)` is a template image for a family, and the beast's paw for a
+creature without one. It is a product of its own, so an importer that needs only the family links no SwiftUI. The
+drawings are checked in as SVGs (`scripts/creature-icons`, with their credits) and shipped as PNGs in the module's
+resource bundle, 64 points high at 1x to 3x (`scripts/render-creature-icons.swift`). They are free drawings for every
+family rather than SF Symbols, which may not be used outside Apple's systems: Field Guide for Android can have the same.
+An app that didn't ship the bundle gets no image, and an assertion fails in its debug builds.
+
 ## Importing creatures (`CreatureImport`)
 1. **Pack discovery.** Read `system.pf2e.json` and `system.sf2e.json` for the Actor packs. Scan
    `packs/<system>/<pack>/**/*.json`, keeping `type == "npc"` and complex `hazard` documents.

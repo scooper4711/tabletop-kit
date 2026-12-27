@@ -1,5 +1,6 @@
 #if canImport(SwiftUI)
 import SwiftUI
+import TablesideShared
 #if os(macOS)
 import AppKit
 #else
@@ -50,33 +51,10 @@ public enum SocietyEmblem: String, CaseIterable, Sendable {
         #endif
     }
 
-    /// The package's resource bundle, or nil where the app didn't ship it. Not `Bundle.module`, which stops the app
-    /// when the bundle is missing.
-    static let bundle = findBundle(in: bundlePlaces)
-
-    /// The bundle's names: as a dependency it takes the package's identity, as the root package (the kit's own tests)
-    /// its name.
-    static let bundleNames = ["tabletop-kit_OrganizedPlay", "TabletopKit_OrganizedPlay"]
-
-    /// Where SwiftPM's own accessor looks (an app's resources, a framework's, a command-line tool's folder), and the
-    /// folder of the bundle holding this code, where `swift test` puts it.
-    static var bundlePlaces: [URL] {
-        let code = Bundle(for: BundleMarker.self)
-        return [Bundle.main.resourceURL, code.resourceURL, Bundle.main.bundleURL,
-                code.bundleURL.deletingLastPathComponent()].compactMap { $0 }
-    }
-
-    /// The first of the bundle's names found in one of the places.
-    static func findBundle(in places: [URL]) -> Bundle? {
-        for place in places {
-            for name in bundleNames {
-                if let bundle = Bundle(url: place.appendingPathComponent(name + ".bundle")) { return bundle }
-            }
-        }
-        return nil
-    }
+    /// The package's resource bundle, or nil where the app didn't ship it.
+    static let bundle = PackageBundle.find("OrganizedPlay", besideCodeOf: BundleMarker.self)
 }
 
-/// A class of this module, whose bundle `Bundle(for:)` finds.
+/// A class of this module, so `PackageBundle` can look beside its code.
 private final class BundleMarker {}
 #endif
