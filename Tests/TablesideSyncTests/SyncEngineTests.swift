@@ -17,6 +17,7 @@ actor FakeHandler: SyncZoneHandler {
     private(set) var accounts: [String?] = []
     private(set) var deletedZones: [String] = []
     private(set) var phases: [SyncPhase] = []
+    private(set) var refusals: [String?] = []
     var refetching: [CKRecordZone.ID] = []
     private(set) var refetchedZones: [String] = []
 
@@ -54,6 +55,7 @@ actor FakeHandler: SyncZoneHandler {
     }
 
     func phaseChanged(_ phase: SyncPhase) { phases.append(phase) }
+    func savesRefused(_ reason: String?) { refusals.append(reason) }
     func zonesToRefetch() -> [CKRecordZone.ID] { refetching }
     func refetchFinished(_ zoneID: CKRecordZone.ID) { refetchedZones.append(zoneID.zoneName) }
 }

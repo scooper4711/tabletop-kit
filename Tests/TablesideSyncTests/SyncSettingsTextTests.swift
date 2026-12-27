@@ -12,7 +12,9 @@ import Testing
         #expect(Set(summaries).count == statuses.count)
         #expect(summaries[0].contains("This copy of Field Guide") && summaries[1].contains("Sign in to iCloud"))
         #expect(summaries[4].contains("paused") && summaries[5].contains("iCloud is full"))
-        #expect(summaries[6].hasSuffix("The disk is full.") && summaries[6].contains("Field Guide next opens"))
+        #expect(summaries[6] == "The disk is full.")
+        let stopped = SyncSettingsText.stop(of: .fieldGuide, reason: "The disk is full.")
+        #expect(stopped.hasSuffix("The disk is full.") && stopped.contains("Field Guide next opens"))
     }
 
     @Test func namesTheOtherAppsThatShareTheSetting() {

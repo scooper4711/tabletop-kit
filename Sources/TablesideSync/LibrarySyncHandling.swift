@@ -87,6 +87,11 @@ extension LibrarySync: SyncZoneHandler {
         return savesZones
     }
 
+    /// Shows what iCloud refuses, in the library's zones or in those of the app's other handlers.
+    public func savesRefused(_ reason: String?) {
+        tracker.reportRefusal(reason.map(SyncSettingsText.refusal))
+    }
+
     /// Forgets the server when the account isn't the one the library last synced with (R5.1). The engine tells
     /// the account at an app's first start too, and then the library keeps what another app on the device learned.
     public func accountChanged(to user: String?) {

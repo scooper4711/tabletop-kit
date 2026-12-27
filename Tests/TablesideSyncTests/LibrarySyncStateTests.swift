@@ -87,7 +87,7 @@ import Testing
             Issue.record("syncing didn't stop")
             return
         }
-        #expect(reason.contains("Saving"))
+        #expect(reason.contains("Saving") && reason.contains("Turnkeeper next opens"))
         #expect(try library.engineState() == nil)
         await engine.saveState(Data([2]))
         #expect(try library.engineState() == nil)

@@ -20,9 +20,19 @@ public enum SyncSettingsText {
             "Syncing is paused, because the library's iCloud data was deleted."
         case .storageFull:
             "iCloud is full. Syncing carries on when there is room."
-        case .failed(let reason):
-            "Syncing stopped, and starts again when \(name) next opens. \(reason)"
+        case .failed(let explanation):
+            explanation
         }
+    }
+
+    /// Why `app` stopped syncing, for `SyncStatus.failed`.
+    static func stop(of app: TablesideApp, reason: String) -> String {
+        "Syncing stopped, and starts again when \(app.rawValue) next opens. \(reason)"
+    }
+
+    /// That iCloud refuses some changes, for `SyncStatus.failed`.
+    static func refusal(_ reason: String) -> String {
+        "Some changes didn't reach iCloud. They are tried again later. \(reason)"
     }
 
     /// What the picker of `PictureKeeping` is about, in `app`: the setting is the device's, for every app.

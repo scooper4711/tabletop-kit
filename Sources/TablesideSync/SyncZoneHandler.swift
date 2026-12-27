@@ -69,6 +69,9 @@ public protocol SyncZoneHandler: Sendable {
     func sent(saved: [CKRecord], deleted: [CKRecord.ID]) async
     /// Settles refused saves; returns true when the handler's zones must be saved again.
     func settle(_ failures: [FailedSave]) async -> Bool
+    /// iCloud refuses to save records, in this handler's zones or another's, for `reason`; nil once it has them all.
+    /// The engine sends them again with later changes, so a handler has nothing to do but show it; by default, nothing.
+    func savesRefused(_ reason: String?) async
     /// The iCloud account the engine now syncs with, as CloudKit names its user; nil once signed out. The engine
     /// tells this at its first start too, so a handler forgets the server only when the account isn't the one it
     /// knew.
@@ -91,6 +94,7 @@ public protocol SyncZoneHandler: Sendable {
 
 extension SyncZoneHandler {
     public func unfetchedZones() async -> [CKRecordZone.ID] { [] }
+    public func savesRefused(_ reason: String?) async {}
     public func phaseChanged(_ phase: SyncPhase) async {}
     public func zonesToRefetch() async -> [CKRecordZone.ID] { [] }
     public func refetched(_ changes: FetchedChanges) async { await received(changes) }

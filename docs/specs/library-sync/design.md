@@ -301,7 +301,14 @@ share), and the store makes every decision: this only hands records between the 
   record is sent as new. `zoneNotFound`: the server is forgotten, as a zone that is gone holds none of the
   records, and the zones are saved again with everything. `userDeletedZone`: syncing pauses, as below.
   `quotaExceeded`: the status is `storageFull`, and nothing is queued again until the library changes, a fetch
-  brings something or the server is forgotten (R5.4). Anything else the engine retries.
+  brings something or the server is forgotten (R5.4). `FailedSaveOutcome` sorts every error: those above, those
+  `CKSyncEngine` retries by itself, `batchRequestFailed`, which it doesn't and which is queued again, and the rest,
+  which iCloud refuses for good, such as a record type that Production's schema lacks.
+- **Refused for good** (R5.5). `SyncEngine` keeps which records, of any handler, and why. It tells every handler
+  through `savesRefused(_:)`, and `LibrarySync` shows it as `failed`, below `paused` and `storageFull`. Such a record
+  is left out of the queueing that follows its refusal, or it would come straight back; the next change, fetch or
+  launch sends it again. A refusal ends when the record is saved, when its handler no longer has it to send, or when
+  its zone is deleted or the account changes. It isn't stored: a launch sends everything unsent again.
 - **A deleted zone.** Deleted by the user in Settings (`purged`): syncing pauses and the server is forgotten, until
   the app calls `resume()`, which uploads everything again (R5.3). While paused, fetched records are still merged
   in, and nothing is sent. Deleted any other way: the server is forgotten and everything is uploaded again (R5.2).
