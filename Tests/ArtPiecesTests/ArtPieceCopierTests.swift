@@ -1,3 +1,4 @@
+import ArtExtractionTestSupport
 import Foundation
 import Testing
 @testable import ArtPieces
@@ -24,5 +25,18 @@ struct ArtPieceCopierTests {
         let gray = stored(shade, column: 20)
         #expect(shade.width == 40 && shade.height == 20)
         #expect(abs(gray.red - 128) <= 2 && gray.red == gray.blue)
+    }
+
+    /// The copies are stored and shipped, so their sizes must not change unseen.
+    @Test("A piece from a turned photo is stored upright, at its largest side")
+    func copiesATurnedPhoto() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("ArtPieces-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try photo(width: 400, height: 200, isTurned: true).write(to: folder.appendingPathComponent("plate.jpg"))
+        let piece = ArtPiece(name: "upright", packPath: "plate.jpg", largestSide: 100)
+        #expect(try ArtPieceCopier.copy([piece], from: folder, to: folder).isEmpty)
+        let copy = try #require(readPNG(folder.appendingPathComponent("upright.png")))
+        #expect(pixelSize(copy) == CGSize(width: 50, height: 100))
     }
 }

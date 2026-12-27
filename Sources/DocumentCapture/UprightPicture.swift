@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import ImageIO
+import TablesideShared
 import UniformTypeIdentifiers
 
 /// A picture as a page needs it: a JPEG whose pixels are the right way up and no larger than a 300 dpi letter page.
@@ -15,15 +16,9 @@ enum UprightPicture {
     static func jpeg(from data: Data) -> Data? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               CGImageSourceGetCount(source) > 0,
-              let longerSide = longerSide(of: source)
+              let longerSide = longerSide(of: source),
+              let image = ScaledImage.image(from: source, maxPixels: min(longerSide, maximumPixelSide))
         else { return nil }
-        // The thumbnail applies the EXIF orientation and the size cap in one step; it never scales up.
-        let options: [CFString: Any] = [
-            kCGImageSourceCreateThumbnailFromImageAlways: true,
-            kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceThumbnailMaxPixelSize: min(longerSide, maximumPixelSide)
-        ]
-        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
         return jpeg(of: image)
     }
 

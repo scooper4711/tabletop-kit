@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `ScaledImage` in TablesideShared: a picture from a file, data or an image source, upright and no larger than asked
+
 ## [1.69.0] - 2026-12-27
 
 ### Added

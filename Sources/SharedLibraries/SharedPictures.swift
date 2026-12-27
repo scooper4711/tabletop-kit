@@ -2,6 +2,7 @@ import ArtExtraction
 import CoreGraphics
 import Foundation
 import ImageIO
+import TablesideShared
 
 /// The art's pictures (R3.2): drawn once from a PDF and saved, so the art shows without its PDF.
 extension SharedLibrary {
@@ -13,7 +14,7 @@ extension SharedLibrary {
     /// picture, or else one drawn from a PDF this app can reach. Nil when neither is there. A picture drawn here is
     /// usually saved too, so this holds its thread and mustn't run in one task per core, as told at `commit`.
     public func picture(of entry: SharedArtEntry, maxPixels: Int = pictureMaxPixels) -> CGImage? {
-        if let name = entry.picture, let image = Self.image(at: pictureFile(name), maxPixels: maxPixels) {
+        if let name = entry.picture, let image = ScaledImage.image(at: pictureFile(name), maxPixels: maxPixels) {
             try? markPicturesShown([name])
             return image
         }
@@ -101,7 +102,7 @@ extension SharedLibrary {
                                          maxPixels: min(maxPixels, Self.savedPixels(of: figure)))
             }
             let saved = try? savePicture(of: figure, for: PictureJob(print: print, isRedraw: entry.picture != nil))
-            return saved.flatMap { Self.image(at: pictureFile($0.name), maxPixels: maxPixels) }
+            return saved.flatMap { ScaledImage.image(at: pictureFile($0.name), maxPixels: maxPixels) }
         }
         return nil
     }
@@ -134,14 +135,6 @@ extension SharedLibrary {
             throw SharedLibraryError(operation: "Saving \(name)", detail: "the HEIC encoder failed")
         }
         return ArtPicture(name: name, pixels: max(image.width, image.height))
-    }
-
-    private static func image(at url: URL, maxPixels: Int) -> CGImage? {
-        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
-        let options: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true,
-                                        kCGImageSourceThumbnailMaxPixelSize: maxPixels,
-                                        kCGImageSourceCreateThumbnailWithTransform: true]
-        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 }
 

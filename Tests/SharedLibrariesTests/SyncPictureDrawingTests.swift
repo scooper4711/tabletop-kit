@@ -1,4 +1,5 @@
 import ArtExtraction
+import ArtExtractionTestSupport
 import Foundation
 @testable import SharedLibraries
 import Testing
@@ -45,6 +46,16 @@ import Testing
         #expect(try library.artEntries().map(\.picturePixels).sorted() == [0, sizes.max() ?? 0])
         #expect(try library.measurePictures() == 0)
         #expect(library.pixels(ofPicture: "nothing.heic") == 0)
+    }
+
+    /// The sizes are compared between devices, so reading a saved picture must not change them unseen.
+    @Test func readsASavedPictureUprightAtTheSizeAskedFor() throws {
+        let (library, _) = try importedLibrary()
+        let entry = try #require(try library.artEntries().first)
+        let file = library.pictureFile(try #require(entry.picture))
+        try photo(width: 400, height: 200, isTurned: true).write(to: file)
+        let picture = try #require(library.picture(of: entry, maxPixels: 100))
+        #expect(pixelSize(picture) == CGSize(width: 50, height: 100))
     }
 
     // MARK: A picture that can't be drawn
