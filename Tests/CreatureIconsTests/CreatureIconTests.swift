@@ -40,6 +40,16 @@ struct CreatureIconTests {
         #expect(CreatureIcon.image(for: nil) != CreatureIcon.image(for: .dragon))
     }
 
+    @Test("A missing drawing gives the broader family's, and only then the paw")
+    func fallsBack() {
+        let drawings: [CreatureFamily: String] = [.troll: "troll", .humanoid: "hood", .beast: "paw"]
+        #expect(CreatureIcon.drawing(for: .troll, in: drawings) == "troll")
+        #expect(CreatureIcon.drawing(for: .orc, in: drawings) == "hood")
+        #expect(CreatureIcon.drawing(for: .zombie, in: drawings) == "paw")
+        #expect(CreatureIcon.drawing(for: .dragon, in: drawings) == "paw")
+        #expect(CreatureIcon.drawing(for: .troll, in: [CreatureFamily: String]()) == nil)
+    }
+
     @Test("No two families share a drawing")
     func distinct() throws {
         let drawings: [Data] = try CreatureFamily.allCases.map { family in

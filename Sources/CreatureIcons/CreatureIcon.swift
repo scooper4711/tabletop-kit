@@ -19,12 +19,17 @@ public enum CreatureIcon {
     /// The family's drawing, or the beast's paw for a creature without a family. It is square, 64 points, and a
     /// template: make it `.resizable()` and it takes the foreground color.
     ///
-    /// Nil when the app didn't ship the package's resource bundle, which stops a debug build: on the Mac the app's
-    /// build must copy the `*.bundle` folders into `Contents/Resources`.
+    /// Nil when the app didn't ship the package's resource bundle: on the Mac its build must copy the `*.bundle`
+    /// folders into `Contents/Resources`. A missing drawing stops a debug build.
     public static func image(for family: CreatureFamily?) -> Image? {
-        let image = images[family ?? .beast]
-        assert(image != nil, "The creature icons' resource bundle is missing")
-        return image
+        let family = family ?? .beast
+        assert(images[family] != nil, "The \(family.rawValue) icon is missing: did the app ship the resource bundle?")
+        return drawing(for: family, in: images)
+    }
+
+    /// The family's own drawing, or else its broader family's, or else the paw.
+    static func drawing<Drawing>(for family: CreatureFamily, in drawings: [CreatureFamily: Drawing]) -> Drawing? {
+        drawings[family] ?? family.broader.flatMap { drawings[$0] } ?? drawings[.beast]
     }
 
     static let bundle = PackageBundle.find("CreatureIcons", besideCodeOf: BundleMarker.self)
