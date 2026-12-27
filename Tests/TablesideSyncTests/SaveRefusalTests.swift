@@ -34,10 +34,10 @@ import Testing
                                        .quotaExceeded]
         let refused: [CKError.Code] = [.invalidArguments, .serverRejectedRequest, .permissionFailure,
                                        .limitExceeded, .internalError]
-        #expect(retried.allSatisfy { SaveFailure($0) == .retriedByEngine })
-        #expect(settled.allSatisfy { SaveFailure($0) == .settledByHandler })
-        #expect(refused.allSatisfy { SaveFailure($0) == .refused })
-        #expect(SaveFailure(.batchRequestFailed) == .failedWithBatch)
+        #expect(retried.allSatisfy { FailedSaveOutcome($0) == .retriedByEngine })
+        #expect(settled.allSatisfy { FailedSaveOutcome($0) == .settledByHandler })
+        #expect(refused.allSatisfy { FailedSaveOutcome($0) == .refused })
+        #expect(FailedSaveOutcome(.batchRequestFailed) == .failedWithBatch)
     }
 
     @Test func tellsEveryHandlerOfARefusalOnceUntilTheRecordIsSaved() async {

@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `SaveFailure` in TablesideSync: what becomes of a save iCloud didn't take, for an app with a sync engine of its own
+- `FailedSaveOutcome` in TablesideSync: what becomes of a save iCloud didn't take, for an app with a sync engine of its own
 
 ### Fixed
 

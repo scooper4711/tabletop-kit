@@ -2,7 +2,7 @@ import CloudKit
 
 /// What becomes of a save iCloud didn't take: one rule for every handler, and for an app with an engine of its own.
 /// A handler that starts to settle another error adds it here, or its users are told of a refusal that isn't one.
-public enum SaveFailure: Equatable, Sendable {
+public enum FailedSaveOutcome: Equatable, Sendable {
     /// `CKSyncEngine` sends the record again by itself.
     case retriedByEngine
     /// Nothing is wrong with the record: another one in its batch failed. `CKSyncEngine` doesn't send it again; this
@@ -39,7 +39,7 @@ struct SaveRefusals {
     /// Takes in what a send brought: what the server has now is no longer refused.
     mutating func update(with sent: SentChanges) {
         for recordID in sent.saved.map(\.recordID) + sent.gone { reasons[recordID] = nil }
-        for failure in sent.failedSaves where SaveFailure(failure.error.code) == .refused {
+        for failure in sent.failedSaves where FailedSaveOutcome(failure.error.code) == .refused {
             reasons[failure.record.recordID] = failure.error.localizedDescription
         }
     }
@@ -63,6 +63,6 @@ struct SaveRefusals {
 extension SentChanges {
     /// The saves in this send that iCloud refused for good.
     var refusedSaves: Set<SyncChange> {
-        Set(failedSaves.filter { SaveFailure($0.error.code) == .refused }.map { .save($0.record.recordID) })
+        Set(failedSaves.filter { FailedSaveOutcome($0.error.code) == .refused }.map { .save($0.record.recordID) })
     }
 }
