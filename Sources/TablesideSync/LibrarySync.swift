@@ -86,6 +86,27 @@ public actor LibrarySync {
         await pictures?.open()
     }
 
+    /// Gets the library ready, then has `connect` start an engine for it and the app's own `handlers`. Before that
+    /// engine syncs, `connect` calls what it is given beside it, which lets the library's changes reach the engine. The
+    /// pictures the art lacks are drawn last, as that can take long.
+    func begin(with handlers: [any SyncZoneHandler],
+               connect: (SyncEngine, @escaping @Sendable () async -> Void) async -> Void) async {
+        prepare()
+        let engine = SyncEngine(handlers: [self] + handlers, store: self, environment: .bundle)
+        await connect(engine) {
+            await self.use(engine)
+            await self.observeChanges()
+        }
+        Task { await drawPictures() }
+    }
+
+    /// Follows the library's changes, made here or by another app on the device.
+    private func observeChanges() {
+        observer = SharedLibraryChange.observe { [weak self] in
+            Task { await self?.libraryChanged() }
+        }
+    }
+
     /// Gets the library ready before the engine starts: clears what an earlier run left of its uploads, applies
     /// the records kept aside that this version can now read, measures the pictures saved before sizes were kept,
     /// so two devices settle on the sharper one, and shows a pause that is still on. With pictures to look after,

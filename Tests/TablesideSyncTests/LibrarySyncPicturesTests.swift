@@ -36,6 +36,32 @@ import Testing
         #expect(await sync.status == .upToDate)
     }
 
+    /// The order of a start: the library is ready before its engine is there, and the pictures are drawn last.
+    @Test func beginsWithTheLibraryReadyAndDrawsThePicturesLast() async throws {
+        let library = try device.library()
+        try library.add(device.pawnBox(), keeping: false)
+        let source = try #require(try library.syncCandidates().saves.first)
+        let sync = try LibrarySync(folder: device.folder, app: .turnkeeper, pictureStore: store)
+        #expect(await !sync.pendingChanges().isEmpty)
+        let (queue, store) = (queue, store)
+
+        await sync.begin(with: []) { engine, ready in
+            // Once the library is ready, everything waits for the pictures.
+            #expect(await sync.pendingChanges().isEmpty)
+            await engine.start(as: "me", ready: ready) {
+                await engine.use(queue)
+                await engine.uploadEverything()
+                #expect(queue.added.isEmpty)
+                #expect(await store.uploads.isEmpty)
+            }
+        }
+
+        // Only a library that was handed its engine can queue this.
+        for _ in 0..<500 where queue.added.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(queue.added == [.save(LibraryRecordCoder.recordID(of: source))])
+        #expect(try library.syncAccount() == "me")
+    }
+
     @Test func showsAFullICloudUntilARunOfPicturesGetsThrough() async throws {
         try device.library().add(device.pawnBox(), keeping: false)
         let (sync, _) = try await syncing()

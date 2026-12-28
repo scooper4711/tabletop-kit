@@ -141,12 +141,13 @@ extension LibrarySync: SyncZoneHandler {
 
 /// The engine's state is kept with the library, so a restored backup carries a state that matches its rows.
 extension LibrarySync: SyncStateStore {
-    func load() -> Data? {
+    public func load() -> Data? {
         library.use { library in try? library.engineState() }
     }
 
-    /// Keeps the state, unless syncing stopped: the state was dropped then, and stays dropped.
-    func save(_ state: Data) {
+    /// Keeps the state, unless syncing stopped: the state was dropped then, and stays dropped. For the engine, not for
+    /// an app.
+    public func save(_ state: Data) {
         guard !hasStopped else { return }
         library.use { library in try? library.setEngineState(state) }
     }

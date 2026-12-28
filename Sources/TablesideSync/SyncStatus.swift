@@ -23,50 +23,53 @@ public enum SyncStatus: Equatable, Sendable {
 }
 
 /// What syncing is busy with.
-enum SyncActivity: Hashable {
+public enum SyncActivity: Hashable, Sendable {
     case fetching, sending, pictures
 }
 
-/// Works out the status from what syncing is doing and what is wrong, and tells those following it.
-struct SyncStatusTracker {
+/// Works out the status from what syncing is doing and what is wrong, and tells those following it. The library has
+/// one, and so can an app's handler with a status of its own.
+public struct SyncStatusTracker: Sendable {
     private var activities: Set<SyncActivity> = []
     private var problem: SyncStatus?
     /// What to say of the changes iCloud refuses. Any other problem is shown before it, so a pause keeps its button.
     private var refusal: String?
     private var followers: [AsyncStream<SyncStatus>.Continuation] = []
 
+    public init() {}
+
     /// What is wrong, when something is; otherwise whether anything is under way.
-    var status: SyncStatus {
+    public var status: SyncStatus {
         problem ?? refusal.map(SyncStatus.failed) ?? (activities.isEmpty ? .upToDate : .syncing)
     }
 
-    mutating func begin(_ activity: SyncActivity) {
+    public mutating func begin(_ activity: SyncActivity) {
         change { $0.activities.insert(activity) }
     }
 
-    mutating func end(_ activity: SyncActivity) {
+    public mutating func end(_ activity: SyncActivity) {
         change { $0.activities.remove(activity) }
     }
 
     /// Notes what is wrong, until it is cleared. A failure stays whatever is reported after it.
-    mutating func report(_ problem: SyncStatus) {
+    public mutating func report(_ problem: SyncStatus) {
         if case .failed = self.problem { return }
         change { $0.problem = problem }
     }
 
     /// Notes that `problem` is over, when it is the one reported.
-    mutating func clear(_ problem: SyncStatus) {
+    public mutating func clear(_ problem: SyncStatus) {
         guard self.problem == problem else { return }
         change { $0.problem = nil }
     }
 
     /// Notes what to say of the changes iCloud refuses; nil once it refuses none.
-    mutating func reportRefusal(_ sentence: String?) {
+    public mutating func reportRefusal(_ sentence: String?) {
         change { $0.refusal = sentence }
     }
 
     /// The status now and after each change.
-    mutating func updates() -> AsyncStream<SyncStatus> {
+    public mutating func updates() -> AsyncStream<SyncStatus> {
         let (stream, continuation) = AsyncStream.makeStream(of: SyncStatus.self, bufferingPolicy: .bufferingNewest(1))
         continuation.yield(status)
         followers.append(continuation)
