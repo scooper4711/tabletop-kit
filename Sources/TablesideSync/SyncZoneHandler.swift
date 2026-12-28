@@ -114,8 +114,9 @@ protocol ZoneFetcher: Sendable {
     func fetchAll(in zoneID: CKRecordZone.ID, page: @Sendable (FetchedChanges) async -> Void) async throws
 }
 
-/// Where the engine's state is kept between launches.
-protocol SyncStateStore: Sendable {
+/// Where the engine's state is kept between launches. The state says what was fetched already, so it belongs with the
+/// records: one that is kept although they couldn't be saved leaves them out for good.
+public protocol SyncStateStore: Sendable {
     func load() async -> Data?
     func save(_ state: Data) async
 }

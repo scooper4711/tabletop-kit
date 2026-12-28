@@ -31,7 +31,7 @@ public enum SyncSettingsText {
     }
 
     /// That iCloud refuses some changes, for `SyncStatus.failed`.
-    static func refusal(_ reason: String) -> String {
+    public static func refusal(_ reason: String) -> String {
         "Some changes didn't reach iCloud. They are tried again later. \(reason)"
     }
 

@@ -5,8 +5,9 @@ import Foundation
 /// tests can't reach this (a container without the entitlement stops the process, and engine events have no public
 /// initializers); the end-to-end check in docs/specs/library-sync covers it.
 extension SyncEngine {
-    /// Starts syncing `database`. Each app keeps a subscription of its own, by `subscriptionID`.
-    func attach(to database: CKDatabase, subscriptionID: String) async {
+    /// Starts syncing `database`. An app that shares it with others keeps a subscription of its own, by
+    /// `subscriptionID`; with none, `CKSyncEngine` uses the one it finds, or makes one.
+    func attach(to database: CKDatabase, subscriptionID: String?) async {
         let saved = await savedState().flatMap {
             try? PropertyListDecoder().decode(CKSyncEngine.State.Serialization.self, from: $0)
         }
