@@ -145,7 +145,8 @@ extension LibrarySync: SyncStateStore {
         library.use { library in try? library.engineState() }
     }
 
-    /// Keeps the state, unless syncing stopped: the state was dropped then, and stays dropped.
+    /// Keeps the state, unless syncing stopped: the state was dropped then, and stays dropped. For the engine, not for
+    /// an app.
     public func save(_ state: Data) {
         guard !hasStopped else { return }
         library.use { library in try? library.setEngineState(state) }

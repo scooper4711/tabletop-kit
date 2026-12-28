@@ -31,6 +31,30 @@ import Testing
         #expect(queue.added == [.save(recordID)])
     }
 
+    @Test func tellsTheAccountAndHandsOverTheEngineBeforeItSyncs() async {
+        let engine = SyncEngine(handlers: [handler], store: MemoryStateStore())
+        await handler.setPending([.save(recordID)])
+
+        await engine.start(as: "user") {
+            #expect(await handler.accounts == ["user"])
+            await engine.handlersChanged()
+            #expect(queue.added.isEmpty)
+        } attach: {
+            await engine.use(queue)
+            await engine.handlersChanged()
+        }
+
+        #expect(queue.added == [.save(recordID)])
+    }
+
+    @Test func startsWithoutAnAccountWhenICloudDoesNotNameOne() async {
+        let engine = SyncEngine(handlers: [handler], store: MemoryStateStore())
+
+        await confirmation { attached in await engine.start(as: nil) {} attach: { attached() } }
+
+        #expect(await handler.accounts.isEmpty)
+    }
+
     @Test func startsNothingInABuildThatNamesNoContainer() async {
         let started = await ZoneSync.start(containerIdentifier: "", handlers: [handler],
                                            store: MemoryStateStore()) { _ in Issue.record("Nothing starts") }

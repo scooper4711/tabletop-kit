@@ -277,7 +277,7 @@ CloudKit glue (`SyncEngineCloudKit`).
   own.
 - **Starting.** `SyncContainer` is the one way an engine starts: it opens the container when the build names one and
   iCloud is available, the handlers are told the account, the engine is handed over, and only then does it sync. A
-  change made during the start therefore finds its engine.
+  change made during the start therefore finds its engine. That order is `SyncEngine.start`, which tests reach.
 
 ### Without the library
 

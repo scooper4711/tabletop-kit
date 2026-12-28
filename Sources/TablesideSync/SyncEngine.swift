@@ -30,6 +30,14 @@ actor SyncEngine {
         self.queue = queue
     }
 
+    /// Tells the handlers whose iCloud this is, when that is known, then runs `ready`, which hands this engine to those
+    /// who tell it of changes, and only then `attach`, which lets it sync.
+    func start(as user: String?, ready: @Sendable () async -> Void, attach: @Sendable () async -> Void) async {
+        if let user { await accountKnown(user) }
+        await ready()
+        await attach()
+    }
+
     /// Queues what every handler has to send now, as at every start but the first.
     func handlersChanged() async {
         for handler in handlers { await queueChanges(of: handler) }
