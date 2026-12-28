@@ -12,7 +12,9 @@ struct TemporaryFolderTests {
         }
 
         #expect(Set(folders).count == 20)
-        #expect(Set(folders.map { $0.deletingLastPathComponent() }).count == 1)
+        let parents = Set(folders.map { $0.deletingLastPathComponent() })
+        #expect(parents.count == 1)
+        #expect(parents.allSatisfy { $0.lastPathComponent.hasPrefix("TabletopKitTests-") })
         for folder in folders {
             #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).isEmpty)
         }
