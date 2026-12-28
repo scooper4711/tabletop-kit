@@ -22,21 +22,10 @@ extension LibrarySync {
               let sync = try? LibrarySync(folder: folder, app: app,
                                           pictureStore: CloudPictureStore(database: container.database))
         else { return nil }
-        await sync.prepare()
-        let engine = SyncEngine(handlers: [sync] + handlers, store: sync, environment: .bundle)
         let bundleIdentifier = Bundle.main.bundleIdentifier ?? app.rawValue
-        await container.start(engine, subscriptionID: "tableside-sync-\(bundleIdentifier)") {
-            await sync.use(engine)
-            await sync.observeChanges()
+        await sync.begin(with: handlers) { engine, ready in
+            await container.start(engine, subscriptionID: "tableside-sync-\(bundleIdentifier)", ready: ready)
         }
-        Task { await sync.drawPictures() }
         return sync
-    }
-
-    /// Follows the library's changes, made here or by another app on the device.
-    private func observeChanges() {
-        observer = SharedLibraryChange.observe { [weak self] in
-            Task { await self?.libraryChanged() }
-        }
     }
 }
