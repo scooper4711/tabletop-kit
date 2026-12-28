@@ -7,11 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.71.0] - 2026-12-28
+
 ### Added
 
 - `ZoneSync` in TablesideSync: an app can sync zones of its own, in its own iCloud container, with the kit's engine and
   without the shared library (#279). For such a handler's status, `SyncStatusTracker`, `SyncActivity`, `SyncStateStore`
   and `SyncSettingsText.refusal` are public now
+
+[1.71.0]: https://github.com/scooper4711/tabletop-kit/releases/tag/v1.71.0
 
 ## [1.70.0] - 2026-12-27
 
