@@ -3,9 +3,11 @@
 [![CI](https://github.com/scooper4711/tabletop-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/scooper4711/tabletop-kit/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
-Swift libraries shared by three of the [Tableside Toolkit](#the-apps) apps,
-[Pawn Shop](https://github.com/scooper4711/pawn-shop), [Turnkeeper](https://github.com/scooper4711/turnkeeper) and
-[Field Guide](https://github.com/scooper4711/field-guide), for macOS, iPadOS and iOS.
+Swift libraries shared by the [Tableside Toolkit](#the-apps) apps, for macOS, iPadOS and iOS. Each app takes only those
+it needs.
+
+How the libraries fit together, and which app uses which, is in [ARCHITECTURE.md](ARCHITECTURE.md). What the apps hand to
+each other is in [COOPERATION.md](COOPERATION.md).
 
 - **ArtExtraction** finds the creature art in Pathfinder and Starfinder pawn, token and Battle Cards PDFs that you
   bought, and the item art in item decks (Potions & Talismans, Magic Armaments, Alchemy, Guns, Gears, Relics,
@@ -30,6 +32,11 @@ Swift libraries shared by three of the [Tableside Toolkit](#the-apps) apps,
 - **SharedLibraries** keeps the art library and creature library the three apps share in the toolkit's App Group:
   an SQLite database that two apps can write at once, telling the others of each change.
 - **TablesideSync** keeps those libraries the same on your devices, through your private iCloud database.
+- **TablesideSyncUI** is the iCloud section of an app's settings.
+- **TablesideShared** holds what most apps need: reaching Scrollkeeper and its shared folder, opening another app, and
+  printing at actual size.
+- **TablesideAccounts** is the sign-in form for an account, and keeps its password in the Keychain.
+- **DocumentCapture** brings in a paper document by scan, photo or file.
 - **AppNotices** is the About screen each app shows, with the notices Paizo's Community Use Policy and
   Compatibility License require.
 - **SourceAttribution** writes the ORC and OGL notices for the game text an app imports, naming every source book
