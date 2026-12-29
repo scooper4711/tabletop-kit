@@ -219,7 +219,7 @@ The three apps also share one iCloud container, in the user's private database. 
 has one owner in the code, and an arrow means "syncs".
 
 ```mermaid
-flowchart TB
+flowchart LR
     kit["All three, through the kit"] --> Library["Zone: Library"]
     kit --> Pictures["Zone: Pictures"]
     TK["Turnkeeper"] --> TZ["Zone: Turnkeeper"]
