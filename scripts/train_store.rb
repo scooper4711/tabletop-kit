@@ -15,8 +15,11 @@ class TrainStore
   ACCEPTED = %w[PENDING_DEVELOPER_RELEASE PENDING_APPLE_RELEASE PROCESSING_FOR_DISTRIBUTION READY_FOR_DISTRIBUTION
                 READY_FOR_SALE].freeze
   IN_REVIEW = %w[WAITING_FOR_REVIEW IN_REVIEW UNRESOLVED_ISSUES].freeze
+  RELEASE_PATH = '/v1/appStoreVersionReleaseRequests'
   READY_POLLS = 10
   READY_POLL_SECONDS = 15
+
+  attr_reader :bundle_id
 
   def initialize(client, bundle_id, sleeper: ->(seconds) { sleep seconds })
     @client = client
@@ -72,14 +75,15 @@ class TrainStore
     { internal: detail['internalBuildState'], external: detail['externalBuildState'] }
   end
 
-  # A platform's App Store record of a version, as { state:, build: }. Without a record, the state is NONE.
+  # A platform's App Store record of a version, as { state:, build:, id: }. Without a record, the state is NONE.
   def store_state(version, platform)
     record = @client.get("/v1/apps/#{app_id}/appStoreVersions", 'filter[versionString]' => version,
                                                                 'filter[platform]' => platform, 'limit' => 1).first
-    return { state: 'NONE', build: '' } unless record
+    return { state: 'NONE', build: '', id: '' } unless record
 
     build = @client.get("/v1/appStoreVersions/#{record.fetch('id')}/build")
-    { state: TrainStore.state(record), build: build ? build.dig('attributes', 'version').to_s : '' }
+    { state: TrainStore.state(record), build: build ? build.dig('attributes', 'version').to_s : '',
+      id: record.fetch('id') }
   end
 
   # The build number Apple accepted for the version. Stops unless both platforms are accepted with the same build.
@@ -132,6 +136,14 @@ class TrainStore
     @client.patch("/v1/reviewSubmissions/#{submission_id}", data: {
                     type: 'reviewSubmissions', id: submission_id, attributes: { submitted: true }
                   })
+  end
+
+  # Releases an approved version to the App Store; it can't be undone.
+  def release_version(record_id)
+    @client.post(RELEASE_PATH, data: {
+                   type: 'appStoreVersionReleaseRequests',
+                   relationships: { appStoreVersion: { data: { type: 'appStoreVersions', id: record_id } } }
+                 })
   end
 
   # The platform's TestFlight builds that haven't expired (at most 200, newest uploads first).

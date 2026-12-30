@@ -53,7 +53,8 @@ class TrainStoreTest < Minitest::Test
   end
 
   def test_reads_a_version_from_the_store
-    assert_equal({ state: 'PREPARE_FOR_SUBMISSION', build: '12' }, @store.store_state('1.2.0', 'IOS'))
+    assert_equal({ state: 'PREPARE_FOR_SUBMISSION', build: '12', id: 'IOS-version' },
+                 @store.store_state('1.2.0', 'IOS'))
     answer('/v1/appStoreVersions/IOS-version/build', nil)
     assert_equal '', @store.store_state('1.2.0', 'IOS').fetch(:build)
     answer('/v1/apps/app/appStoreVersions', [])
