@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- On the Mac, the example text in an empty painted field is slanted, as on the iPad, so that it doesn't look typed. A
+  field with a font of its own passes it: `paintedPrompt(on: skin, font: .title2)`
+
 ## [1.71.0] - 2026-12-28
 
 ### Added

@@ -94,6 +94,9 @@ public struct PaintedMenuTitle: View {
 /// `PaintedBarItem(.cancellationAction) { Button(…).paintedButton() }`. On iOS 26 the bar would put the plate in a
 /// glass capsule of its own, sized for an icon, and cut its words to "Ca…": here the plate is its own background and
 /// as wide as its words. Flat, a `ToolbarItem` as before.
+///
+/// A Mac sheet has room for one `.confirmationAction` or `.primaryAction` button: on macOS 27.3 a further one isn't
+/// shown, without a warning. Give that one `.automatic`, which puts it at the lower left.
 public struct PaintedBarItem<Content: View>: ToolbarContent {
     private let placement: ToolbarItemPlacement
     private let content: Content
