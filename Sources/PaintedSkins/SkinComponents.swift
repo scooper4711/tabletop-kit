@@ -13,6 +13,10 @@ import SwiftUI
 ///
 /// A component sets the ink and the color scheme of what is inside it. Attach a sheet or a popover outside it, or
 /// the sheet takes that color scheme too.
+///
+/// A painted face takes no clicks. So in a plain button's label only what is drawn on it does, its letters and icons,
+/// where in Flat the app's own background takes them all. Give such a label `.contentShape(Rectangle())`; around
+/// several faces in a layout, give it to each, or the room between them takes clicks too. `skinChip` has its own.
 extension View {
     /// Any slot's face behind a view: what an app's own slots use.
     public func skinFace<Flat: View>(_ slot: SkinSlot, tint: SkinTint = .standard,
@@ -51,9 +55,10 @@ extension View {
         skinFace(.portrait, flat: flat)
     }
 
-    /// A small label. Its tint has to be readable under white text (`SkinFace.leastContrast`).
+    /// A small label. Its tint has to be readable under white text (`SkinFace.leastContrast`). As a button's label it
+    /// takes clicks on all of it, painted too.
     public func skinChip<Flat: View>(_ tint: SkinTint = .standard,
                                      @ViewBuilder flat: (Self) -> Flat) -> some View {
-        skinFace(.chip, tint: tint, flat: flat)
+        SkinFaced(slot: .chip, tint: tint, content: contentShape(Rectangle()), flat: flat(self))
     }
 }

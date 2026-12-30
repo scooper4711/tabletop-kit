@@ -90,10 +90,19 @@ extension Text {
     /// A text field's prompt in a painted well: the well's quiet ink at full strength, which reads at 4.5 to 1, and
     /// italic, which tells it from what is typed. A field with a hidden label has only its prompt for a name. `skin`
     /// is the field's `@PageSkin`, or a `PageSkinReader`'s.
+    ///
+    /// `font` is the field's own, where it has one other than the body's: `paintedPrompt(on: skin, font: .title2)`.
+    /// Only the Mac reads it. Its placeholder drops `italic()` from a text but keeps a slanted font, and that font
+    /// replaces the field's.
     @_disfavoredOverload
-    public func paintedPrompt(on skin: Skin?) -> Text {
+    public func paintedPrompt(on skin: Skin?, font: Font = .body) -> Text {
         guard let ink = PaintedInk.prompt(on: skin) else { return self }
-        return foregroundStyle(ink.color).italic()
+        let inked = foregroundStyle(ink.color)
+        #if os(macOS)
+        return inked.font(font.italic())
+        #else
+        return inked.italic()
+        #endif
     }
 }
 

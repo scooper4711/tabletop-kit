@@ -20,7 +20,8 @@ public struct SkinGaugeLook: Sendable, Equatable {
 }
 
 /// How full something is. The app's own drawing, such as a `ProgressView`, gives its size, and what VoiceOver says of
-/// it, in every skin.
+/// it, in every skin. Painted, it takes no clicks: a plain button with a gauge in its label needs
+/// `.contentShape(Rectangle())` on that label.
 public struct SkinGauge<Flat: View>: View {
     private let part: Double
     private let look: SkinGaugeLook
