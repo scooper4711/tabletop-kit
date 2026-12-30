@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `release-train.rb release <build> [ios|mac] [--apply]` puts the approved version on the App Store. Without `--apply`
+  it only says what it would release
+
 ### Fixed
 
 - On the Mac, the example text in an empty painted field is slanted, as on the iPad, so that it doesn't look typed. A

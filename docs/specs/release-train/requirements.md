@@ -116,9 +116,25 @@ Old TestFlight builds are expired so testers see only what is worth testing (Ste
   what it would expire; `--apply` runs only on Stephen's word, as in R8.3. A named build newer than the store's
   may be one to submit, so R8.6 applies to it.
 
+## R9 `release-train.rb release <build> [ios|mac] [--apply]`
+An approved version waits for its release by hand (R1.5). This is that release, without App Store Connect's button
+(Stephen, 2026-12-31: "Do it.").
+- R9.1 It releases one build of the version under review, the one `release/<version>` names, on both platforms or on
+  the one named. The build has its tag (R1.2) and is on that branch.
+- R9.2 Every check comes before the first request: each platform asked for is `PENDING_DEVELOPER_RELEASE` with exactly
+  this build. If one isn't, nothing is released on either.
+- R9.3 A platform that is on sale or being put there with this build is reported and skipped.
+- R9.4 Without `--apply` it prints app, platform, version, build and state, and the request it would send, and changes
+  nothing. An option it doesn't know is refused, so a mistyped one never counts as less than it was meant to say.
+- R9.5 Apple can't take a release back. So a request that fails, or whose answer is lost, isn't sent again: the
+  message gives Apple's reason and the state read afterward, and the other platform isn't sent. The one exception is
+  the client's own retry after a 401, which Apple gives without looking at the request.
+- R9.6 After the release it prints `status`. `--apply` runs only on Stephen's word for that app, version and build.
+
 ## R7 Safety
 - R7.1 Every command can be run again after it stopped halfway: a step that is done is skipped.
 - R7.2 The commands never change the checkout's working tree or branch, which other work may be using. The commit
   for R5.7 is made in a worktree of its own.
 - R7.3 The App Store Connect key comes from `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_FILE`, as for every script.
-- R7.4 Submitting stays a person's decision: nothing here runs `submit` or `accept` on its own.
+- R7.4 Submitting and releasing stay a person's decision: nothing here runs `submit`, `release` or `accept` on its
+  own.
