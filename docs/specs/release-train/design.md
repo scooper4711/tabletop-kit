@@ -6,8 +6,9 @@ environment, from a checkout of this repository at a pinned commit, like the scr
 
 | File | What it holds |
 |---|---|
-| `release-train.rb` | The commands `status`, `upload`, `beta` and `submit` (`ReleaseTrain`) |
+| `release-train.rb` | The commands, with `status`, `upload` and `beta` themselves (`ReleaseTrain`) |
 | `train_submission.rb` | `submit`: the order of its steps, and what a stop leaves behind (`TrainSubmission`) |
+| `train_release.rb` | `release`: the checks, the requests and what an unclear answer says (`TrainRelease`) |
 | `train_acceptance.rb` | `accept` (`TrainAcceptance`) |
 | `train_repository.rb` | git: origin's branches and tags, signed tags, a commit made in a worktree |
 | `train_github.rb` | `gh`: workflow runs, releases, pull requests |
@@ -66,6 +67,17 @@ An age rating answer can be empty without being missing: `kidsAgeBand`, `gracRat
 A platform with a submission that is `WAITING_FOR_REVIEW`, `IN_REVIEW` or `UNRESOLVED_ISSUES` stops `submit`. After a
 rejection the old submission is `UNRESOLVED_ISSUES`: how it is resubmitted through the API hasn't been tried yet, so
 for now that step is done in App Store Connect.
+
+## Releasing (R9)
+
+`POST /v1/appStoreVersionReleaseRequests` with the version as its `appStoreVersion` relationship. Apple's reference
+says of it: "Send this request only when you're ready to publish your version. You can't cancel this request."
+
+`release` comes before `accept`, which deletes the release branch. A version that was accepted first has no branch
+anymore, so it is released in App Store Connect.
+
+**Not proven yet:** whether the key's role may release. Reading a version doesn't show it; without the right Apple
+answers 403, and nothing is released.
 
 ## Accepting (R5.4 to R5.7)
 

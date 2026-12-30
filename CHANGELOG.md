@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `release-train.rb release <build> [ios|mac] [--apply]` puts the approved version on the App Store. Without `--apply`
+  it only says what it would release
+
 ## [1.71.0] - 2026-12-28
 
 ### Added

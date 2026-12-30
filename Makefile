@@ -68,6 +68,7 @@ test-train-scripts:
 	ruby scripts/test-public-beta.rb
 	ruby scripts/test-release-train.rb
 	ruby scripts/test-train-expiry.rb
+	ruby scripts/test-train-release.rb
 	ruby scripts/test-train-kit-pin.rb
 
 # Writes docs/source-attribution-gaps.md, the attribution facts still to fill in by hand, from the source catalog and
