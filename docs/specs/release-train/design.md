@@ -84,8 +84,10 @@ states `release` skips as done. `accept` used to take `PENDING_DEVELOPER_RELEASE
 that `release` needs. A merge back made before Apple's answer takes away the pause its pull request gave, so the
 command checks by itself. `PENDING_APPLE_RELEASE`, which no version of ours has had, is refused as well.
 
-Every app is on both platforms, so one without the version is refused. Taking an app off sale doesn't change the state
-of its version. A version that is never to be released isn't accepted: its branch is deleted by hand.
+Every app is on both platforms, so one without the version is refused. By Apple's description, taking
+an app off sale changes the app's availability and not its version's state; that hasn't been tried. If it did show
+another state, `accept` would refuse, and the branch is then deleted by hand. So is the branch of a version that is
+never to be released.
 
 The steps run in order, each skipped when done: tag, GitHub release, merge back, delete the branch, next version.
 The merge back comes before the next version's pull request on purpose. That pull request rewrites the Unreleased
