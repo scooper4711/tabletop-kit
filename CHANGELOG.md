@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `release-train.rb release <build> [ios|mac] [--apply]` puts the approved version on the App Store. Without `--apply`
   it only says what it would release
 
+### Changed
+
+- `release-train.rb accept` refuses while a platform isn't released yet: it prints the platform, its state and what to
+  do, and changes nothing. After the release, run `accept` again. It used to go on with a version that only waited for
+  its release, and deleted the branch `release` reads
+
 ## [1.71.0] - 2026-12-28
 
 ### Added

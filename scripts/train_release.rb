@@ -10,9 +10,7 @@ require_relative 'train_store'
 # back, so every check comes before the first request, and a request whose answer is unclear is never sent again.
 class TrainRelease
   PLATFORM_NAMES = { 'ios' => 'IOS', 'mac' => 'MAC_OS' }.freeze
-  WAITING = 'PENDING_DEVELOPER_RELEASE'
-  # A platform in one of these states has been released already: it is on sale, or Apple is putting it there.
-  RELEASED = %w[PROCESSING_FOR_DISTRIBUTION READY_FOR_DISTRIBUTION READY_FOR_SALE].freeze
+  WAITING = TrainStore::WAITING
 
   def initialize(repository:, store:, log:)
     @repository = repository
@@ -76,7 +74,7 @@ class TrainRelease
 
   def refuse_other_state(record, version, platform)
     state = record.fetch(:state)
-    return if state == WAITING || RELEASED.include?(state)
+    return if state == WAITING || TrainStore::RELEASED.include?(state)
 
     raise TrainError, "#{platform} #{version} is #{state}, not #{WAITING}, so nothing is released"
   end

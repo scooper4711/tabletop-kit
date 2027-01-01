@@ -12,8 +12,9 @@ class TrainStore
   PLATFORMS = %w[IOS MAC_OS].freeze
   EDITABLE = %w[PREPARE_FOR_SUBMISSION DEVELOPER_REJECTED REJECTED METADATA_REJECTED INVALID_BINARY].freeze
   ADDED = 'READY_FOR_REVIEW' # in a submission that isn't sent yet
-  ACCEPTED = %w[PENDING_DEVELOPER_RELEASE PENDING_APPLE_RELEASE PROCESSING_FOR_DISTRIBUTION READY_FOR_DISTRIBUTION
-                READY_FOR_SALE].freeze
+  WAITING = 'PENDING_DEVELOPER_RELEASE' # approved by Apple, and for us to release
+  # Released: on sale, or Apple is putting it there.
+  RELEASED = %w[PROCESSING_FOR_DISTRIBUTION READY_FOR_DISTRIBUTION READY_FOR_SALE].freeze
   IN_REVIEW = %w[WAITING_FOR_REVIEW IN_REVIEW UNRESOLVED_ISSUES].freeze
   RELEASE_PATH = '/v1/appStoreVersionReleaseRequests'
   READY_POLLS = 10
@@ -86,15 +87,15 @@ class TrainStore
       id: record.fetch('id') }
   end
 
-  # The build number Apple accepted for the version. Stops unless both platforms are accepted with the same build.
-  def accepted_build(version)
-    builds = PLATFORMS.map do |platform|
-      record = store_state(version, platform)
-      next record.fetch(:build) if ACCEPTED.include?(record.fetch(:state))
+  # The build number the version was released with. Stops unless both platforms are released with the same build, and
+  # names each that isn't.
+  def released_build(version)
+    records = PLATFORMS.to_h { |platform| [platform, store_state(version, platform)] }
+    missing = records.reject { |_platform, record| RELEASED.include?(record.fetch(:state)) }
+    raise StoreError, unreleased(version, missing) if missing.any?
 
-      raise StoreError, "#{platform} #{version} is #{record.fetch(:state)}, which is not accepted"
-    end
-    raise StoreError, "the platforms were accepted with builds #{builds.join(' and ')}" if builds.uniq.length > 1
+    builds = records.values.map { |record| record.fetch(:build) }.uniq
+    raise StoreError, "the platforms were released with builds #{builds.join(' and ')}" if builds.length > 1
 
     builds.first
   end
@@ -181,6 +182,14 @@ class TrainStore
   end
 
   private
+
+  # Why a version can't be closed yet, per platform, and what to do about one that only waits for its release.
+  def unreleased(version, records)
+    lines = records.map { |platform, record| "#{platform} #{version} is #{record.fetch(:state)}, which is not released" }
+    waiting = records.values.any? { |record| record.fetch(:state) == WAITING }
+    lines << 'Release it first, with the release command or in App Store Connect, then run accept again' if waiting
+    lines.join("\n")
+  end
 
   def uploads(version, platform)
     find_builds(platform, 'filter[preReleaseVersion.version]' => version, 'sort' => '-uploadedDate')

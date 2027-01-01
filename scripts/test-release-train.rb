@@ -71,7 +71,7 @@ class FakeTrainStore
   def build_numbers(_version, _platform) = @numbers
   def testflight_state(_version, _platform) = { build: '', internal: 'NONE', external: 'NONE' }
   def store_state(_version, _platform) = { state: 'IN_REVIEW', build: '1' }
-  def accepted_build(_version) = @accepted || raise(StoreError, 'IOS 1.2.0 is IN_REVIEW, which is not accepted')
+  def released_build(_version) = @accepted || raise(StoreError, 'IOS 1.2.0 is IN_REVIEW, which is not released')
 
   def submission_plans(version, number)
     raise StoreError, @refusal if @refusal
@@ -274,11 +274,12 @@ class ReleaseTrainTest < Minitest::Test
     refused(%r{isn't on release/1.2.0}) { @train.submit('2') }
   end
 
-  def test_accept_refuses_until_apple_accepted_both_platforms
+  def test_accept_refuses_until_both_platforms_are_released
     in_review
-    refused(/not accepted/) { @train.accept }
+    refused(/not released/) { @train.accept }
     refute @repository.tag?('v1.2.0')
     assert_empty @github.releases
+    assert @app.origin_has?('refs/heads/release/1.2.0')
   end
 
   def test_accept_tags_the_accepted_build_and_writes_the_release
@@ -342,7 +343,7 @@ class ReleaseTrainTest < Minitest::Test
     @repository.delete_branch('release/1.2.0')
     @app.write('VERSION' => "1.2.1\n")
     @app.push
-    refused(/not accepted/) { @train.accept }
+    refused(/not released/) { @train.accept }
     assert_empty @github.created
   end
 
@@ -369,5 +370,55 @@ class ReleaseTrainTest < Minitest::Test
     refused(/usage/) { ReleaseTrain.run(['launch']) }
     refused(/usage/) { ReleaseTrain.run(['submit']) }
     assert_equal '1.2.1', TrainAcceptance.next_patch('1.2.0')
+  end
+end
+
+# `accept` with the real reading of App Store Connect, where main already holds the release branch: no merge request
+# stops it there, so the version's state has to.
+class AcceptBeforeReleaseTest < Minitest::Test
+  def setup
+    @app = ScratchApp.new
+    @repository = TrainRepository.new(@app.shell)
+    @build = @repository.build_number('HEAD')
+    @repository.tag("testflight/1.2.0-#{@build}", @app.git('rev-parse', 'HEAD'), 'Upload')
+    @app.push('release/1.2.0')
+    @github = FakeGitHub.new
+    @states = { 'IOS' => 'PENDING_DEVELOPER_RELEASE', 'MAC_OS' => 'READY_FOR_DISTRIBUTION' }
+    @train = ReleaseTrain.new(repository: @repository, github: @github, log: ->(_line) {},
+                              store: TrainStore.new(FakeStoreClient.new(answers), 'io.example.App'))
+  end
+
+  def teardown
+    @app.remove
+  end
+
+  def answers
+    version = lambda { |params|
+      platform = params.fetch('filter[platform]')
+      [StoreAnswers.version(platform, @states.fetch(platform))]
+    }
+    builds = %w[IOS MAC_OS].to_h do |platform|
+      ["/v1/appStoreVersions/#{platform}-version/build", { 'attributes' => { 'version' => @build } }]
+    end
+    StoreAnswers.healthy.merge('/v1/apps/app/appStoreVersions' => version, **builds)
+  end
+
+  def test_accept_changes_nothing_while_a_platform_waits_for_its_release
+    assert @repository.ancestor?('origin/release/1.2.0', 'origin/main')
+    error = assert_raises(StoreError) { @train.accept }
+    assert_match(/IOS 1\.2\.0 is PENDING_DEVELOPER_RELEASE.*\nRelease it first/, error.message)
+    refute @app.origin_has?('refs/tags/v1.2.0')
+    assert @app.origin_has?('refs/heads/release/1.2.0')
+    assert_empty @github.releases
+    assert_empty @github.created
+  end
+
+  def test_accept_goes_on_by_itself_once_that_platform_is_released
+    assert_raises(StoreError) { @train.accept }
+    @states['IOS'] = 'READY_FOR_DISTRIBUTION'
+    @train.accept
+    assert @app.origin_has?('refs/tags/v1.2.0')
+    refute @app.origin_has?('refs/heads/release/1.2.0')
+    assert_equal 1, @github.created.length
   end
 end

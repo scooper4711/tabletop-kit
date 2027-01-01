@@ -1,12 +1,13 @@
 # frozen_string_literal: true
 
-# What `release-train.rb accept` does once Apple has accepted a version on both platforms. Specified in
+# What `release-train.rb accept` does once a version that Apple accepted is released on both platforms. Specified in
 # docs/specs/release-train (R5, R6).
 
 require_relative 'changelog'
 require_relative 'train_repository'
 
-# Closes the accepted version and opens the next. Every step is skipped when it is already done.
+# Closes the released version and opens the next. Every step is skipped when it is already done. It deletes the release
+# branch, which `release` reads, so nothing may still wait for its release.
 class TrainAcceptance
   def initialize(repository:, github:, store:, log:, today:)
     @repository = repository
@@ -37,7 +38,7 @@ class TrainAcceptance
   private
 
   def tag_accepted(version)
-    build = @store.accepted_build(version)
+    build = @store.released_build(version)
     commit = @repository.commit("refs/tags/testflight/#{version}-#{build}")
     @repository.tag("v#{version}", commit, "Version #{version}: build #{build}, accepted by App Review")
     @log.call("v#{version} marks build #{build}, #{commit[0, 7]}")

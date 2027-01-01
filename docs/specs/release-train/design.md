@@ -65,24 +65,29 @@ An age rating answer can be empty without being missing: `kidsAgeBand`, `gracRat
 `developerAgeRatingInfoUrl` are empty in apps that are on the App Store. A check for empty answers would refuse them.
 
 A platform with a submission that is `WAITING_FOR_REVIEW`, `IN_REVIEW` or `UNRESOLVED_ISSUES` stops `submit`. After a
-rejection the old submission is `UNRESOLVED_ISSUES`: how it is resubmitted through the API hasn't been tried yet, so
-for now that step is done in App Store Connect.
+rejection the old submission is `UNRESOLVED_ISSUES`: `submit` can't resubmit it, so
+that step is done by hand for now.
 
 ## Releasing (R9)
 
 `POST /v1/appStoreVersionReleaseRequests` with the version as its `appStoreVersion` relationship. Apple's reference
 says of it: "Send this request only when you're ready to publish your version. You can't cancel this request."
 
-`release` comes before `accept`, which deletes the release branch. A version that was accepted first has no branch
-anymore, so it is released in App Store Connect.
+`release` comes before `accept`, which deletes the release branch and refuses while a platform waits for its release.
 
-**Not proven yet:** whether the key's role may release. Reading a version doesn't show it; without the right Apple
-answers 403, and nothing is released.
+The key's role may release: Apple took the first one on 2026-12-31.
 
 ## Accepting (R5.4 to R5.7)
 
-A version counts as accepted in `PENDING_DEVELOPER_RELEASE`, `PENDING_APPLE_RELEASE`, `PROCESSING_FOR_DISTRIBUTION`,
-`READY_FOR_DISTRIBUTION` or `READY_FOR_SALE`, so `accept` works before and after the release is made.
+A version counts as released in `PROCESSING_FOR_DISTRIBUTION`, `READY_FOR_DISTRIBUTION` or `READY_FOR_SALE`, the same
+states `release` skips as done. `accept` used to take `PENDING_DEVELOPER_RELEASE` too, and could then delete the branch
+that `release` needs. A merge back made before Apple's answer takes away the pause its pull request gave, so the
+command checks by itself. `PENDING_APPLE_RELEASE`, which no version of ours has had, is refused as well.
+
+Every app is on both platforms, so one without the version is refused. By Apple's description, taking
+an app off sale changes the app's availability and not its version's state; that hasn't been tried. If it did show
+another state, `accept` would refuse, and the branch is then deleted by hand. So is the branch of a version that is
+never to be released.
 
 The steps run in order, each skipped when done: tag, GitHub release, merge back, delete the branch, next version.
 The merge back comes before the next version's pull request on purpose. That pull request rewrites the Unreleased
