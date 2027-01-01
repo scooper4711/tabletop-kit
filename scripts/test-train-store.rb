@@ -26,6 +26,18 @@ class TrainStoreTest < Minitest::Test
     answer('/v1/apps/app/appStoreVersions', ->(params) { [StoreAnswers.version(params['filter[platform]'], state)] })
   end
 
+  # Gives each platform (platform => state) its own state.
+  def versions(states)
+    answer('/v1/apps/app/appStoreVersions', lambda { |params|
+      platform = params.fetch('filter[platform]')
+      [StoreAnswers.version(platform, states.fetch(platform))]
+    })
+  end
+
+  def refused_build
+    assert_raises(StoreError) { @store.released_build('1.2.0') }.message
+  end
+
   def test_an_unknown_app_is_refused
     answer('/v1/apps', [])
     error = assert_raises(StoreError) { @store.app_id }
@@ -65,19 +77,47 @@ class TrainStoreTest < Minitest::Test
     assert_equal 'READY_FOR_SALE', TrainStore.state('attributes' => { 'appStoreState' => 'READY_FOR_SALE' })
   end
 
-  def test_the_accepted_build_needs_both_platforms
-    all_versions('PENDING_DEVELOPER_RELEASE')
-    assert_equal '12', @store.accepted_build('1.2.0')
-    answer('/v1/apps/app/appStoreVersions', lambda { |params|
-      [StoreAnswers.version('IOS', params['filter[platform]'] == 'IOS' ? 'READY_FOR_SALE' : 'IN_REVIEW')]
-    })
-    assert_match(/MAC_OS 1.2.0 is IN_REVIEW/, assert_raises(StoreError) { @store.accepted_build('1.2.0') }.message)
+  def test_the_released_build_comes_from_every_released_state
+    %w[READY_FOR_DISTRIBUTION PROCESSING_FOR_DISTRIBUTION READY_FOR_SALE].each do |state|
+      all_versions(state)
+      assert_equal '12', @store.released_build('1.2.0'), state
+    end
   end
 
-  def test_the_accepted_build_must_be_the_same_on_both
+  def test_a_platform_that_waits_for_its_release_is_named_with_what_to_do
+    versions('IOS' => 'PENDING_DEVELOPER_RELEASE', 'MAC_OS' => 'READY_FOR_DISTRIBUTION')
+    message = refused_build
+    assert_match(/IOS 1\.2\.0 is PENDING_DEVELOPER_RELEASE/, message)
+    assert_match(/Release it first/, message)
+    refute_match(/MAC_OS/, message)
+  end
+
+  def test_every_platform_that_is_not_released_is_named
+    versions('IOS' => 'PENDING_DEVELOPER_RELEASE', 'MAC_OS' => 'WAITING_FOR_REVIEW')
+    message = refused_build
+    assert_match(/IOS 1\.2\.0 is PENDING_DEVELOPER_RELEASE/, message)
+    assert_match(/MAC_OS 1\.2\.0 is WAITING_FOR_REVIEW/, message)
+  end
+
+  def test_a_version_apple_has_not_approved_is_not_told_to_be_released
+    %w[IN_REVIEW WAITING_FOR_REVIEW REJECTED DEVELOPER_REJECTED PREPARE_FOR_SUBMISSION
+       PENDING_APPLE_RELEASE].each do |state|
+      versions('IOS' => 'READY_FOR_DISTRIBUTION', 'MAC_OS' => state)
+      message = refused_build
+      assert_match(/MAC_OS 1\.2\.0 is #{state}, which is not released/, message)
+      refute_match(/Release it first/, message)
+    end
+  end
+
+  def test_a_platform_without_the_version_is_not_released
+    answer('/v1/apps/app/appStoreVersions', [])
+    assert_match(/IOS 1\.2\.0 is NONE/, refused_build)
+  end
+
+  def test_the_released_build_must_be_the_same_on_both
     all_versions('READY_FOR_SALE')
     answer('/v1/appStoreVersions/MAC_OS-version/build', { 'attributes' => { 'version' => '14' } })
-    assert_match(/12 and 14/, assert_raises(StoreError) { @store.accepted_build('1.2.0') }.message)
+    assert_match(/12 and 14/, refused_build)
   end
 
   def test_planning_a_submission_changes_nothing

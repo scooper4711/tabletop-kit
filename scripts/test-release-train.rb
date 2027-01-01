@@ -71,7 +71,7 @@ class FakeTrainStore
   def build_numbers(_version, _platform) = @numbers
   def testflight_state(_version, _platform) = { build: '', internal: 'NONE', external: 'NONE' }
   def store_state(_version, _platform) = { state: 'IN_REVIEW', build: '1' }
-  def accepted_build(_version) = @accepted || raise(StoreError, 'IOS 1.2.0 is IN_REVIEW, which is not accepted')
+  def released_build(_version) = @accepted || raise(StoreError, 'IOS 1.2.0 is IN_REVIEW, which is not released')
 
   def submission_plans(version, number)
     raise StoreError, @refusal if @refusal
@@ -274,11 +274,12 @@ class ReleaseTrainTest < Minitest::Test
     refused(%r{isn't on release/1.2.0}) { @train.submit('2') }
   end
 
-  def test_accept_refuses_until_apple_accepted_both_platforms
+  def test_accept_refuses_until_both_platforms_are_released
     in_review
-    refused(/not accepted/) { @train.accept }
+    refused(/not released/) { @train.accept }
     refute @repository.tag?('v1.2.0')
     assert_empty @github.releases
+    assert @app.origin_has?('refs/heads/release/1.2.0')
   end
 
   def test_accept_tags_the_accepted_build_and_writes_the_release
@@ -342,7 +343,7 @@ class ReleaseTrainTest < Minitest::Test
     @repository.delete_branch('release/1.2.0')
     @app.write('VERSION' => "1.2.1\n")
     @app.push
-    refused(/not accepted/) { @train.accept }
+    refused(/not released/) { @train.accept }
     assert_empty @github.created
   end
 

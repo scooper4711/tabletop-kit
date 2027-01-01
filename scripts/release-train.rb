@@ -10,7 +10,7 @@
 #        release-train.rb beta [build]     promote an uploaded build to the Public beta group (default: the newest)
 #        release-train.rb submit <build>   add both platforms at Apple's, cut release/<version> at the build, send both
 #        release-train.rb release <build> [ios|mac] [--apply]  put the approved version on the App Store (R9)
-#        release-train.rb accept           once Apple accepted: tag v<version>, write the release, open the next version
+#        release-train.rb accept           once it is released: tag v<version>, write the release, open the next version
 #        release-train.rb expire [--apply] expire TestFlight builds older than the App Store's (R8)
 #        release-train.rb expire <build>... [--apply]  expire the named builds, unless testers need them (R8.7)
 # ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_FILE   the App Store Connect API key

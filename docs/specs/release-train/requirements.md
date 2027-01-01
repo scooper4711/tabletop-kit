@@ -64,7 +64,9 @@ is in `docs/specs/app-store-pipeline`.
   Connect, and the message names the screen and the button.
 - R5.10 `submit` has no check of its own for the age rating, the content rights or App Privacy. Apple names all that
   is missing at once, and App Privacy can't be read through its API.
-- R5.4 `release-train.rb accept` stops unless Apple has accepted the version on both platforms with the same build.
+- R5.4 `release-train.rb accept` stops unless the version is released on both platforms with the same build. It names
+  each platform that isn't, and says so when one only waits for its release (R9). There is no way around it: `accept`
+  deletes the branch `release` reads.
 - R5.5 It then tags that build's commit `v<version>` (signed), and creates a GitHub release with that tag, whose
   notes are the changelog's Unreleased section at that commit, and which has no files.
 - R5.6 A release branch that holds commits `main` lacks gets a pull request into `main`, and `accept` stops there
